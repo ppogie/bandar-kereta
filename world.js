@@ -45,6 +45,21 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   };
   const palm=(x,z,h)=>{ const p=P(); for(let k=0;k<6;k++) b.box(x+Math.sin(k*.35)*.16,.1+h*(k+.5)/6,z,.2-.01*k,h/6,.2,'#7a5c46',0,p); for(let k=0;k<8;k++){ const a=k*Math.PI/4+.2, q=P(); for(let j=0;j<4;j++){ const g=new T.BoxGeometry(.62,.07,.34-.06*j); g.rotateZ(-.1-.42*j); g.translate(.3+j*.5,.18-.02*j-j*j*.13,0); g.rotateY(a); g.translate(x+.15,h+.1,z); b.add(g,j<2?'#4f8f56':'#3f7a50',0,q); } } };
   const bush=(x,z,s,c='#3f7a50')=>{ const g=new T.IcosahedronGeometry(s,1); g.scale(1.4,.8,1); g.translate(x,.1+s*.45,z); b.add(g,c,0,P()); };
+  if(n===-3.6){ // Pusat Kereta: bilik pameran kaca, pentas pusing, dua tapak sisi dan alas rare di belakang
+    const disc=(x,y,z,r,h,c,m=0)=>{ const g=new T.CylinderGeometry(r,r,h,40); g.translate(x,y,z); b.add(g,c,m,P()); };
+    box(0,-.3,4,70,.3,50,'#57606e'); for(let i=0;i<16;i++) for(let j=0;j<10;j++) if((i+j)%2) box(-22.5+i*3,.003,-8+j*3,3,.004,3,'#646e7d'); box(0,.004,3,2.4,.012,22,'#8b2433'); for(const s of[-1,1]) box(s*1.2,.005,3,.08,.014,22,'#f2c14e');
+    // dinding belakang, papan tanda dan tingkap ke bandar malam
+    box(0,0,-10.4,40,9,.5,'#2a3240'); box(0,0,-10.1,40,.5,.2,'#1b202b'); for(const s of[-1,1]) for(let i=0;i<3;i++){ const x=s*(9+i*3.6); box(x,1.1,-10.12,3.1,3.5,.06,'#e9e2d2'); box(x,1.25,-10.08,2.8,3.2,.05,'#26365e',2); for(let k=0;k<5;k++){ const h=.7+((k*7+i*3)%5)*.4; box(x-1.1+k*.55,1.25,-10.04,.48,h,.03,'#18233f',2); for(let q=0;q<h/.35-1;q++) if((k+q+i)%2) box(x-1.1+k*.55,1.4+q*.35,-10.02,.12,.12,.02,'#ffd98a',2); } box(x,2.8,-10.02,2.8,.07,.05,'#e9e2d2'); box(x,1.25,-10.02,.07,3.2,.05,'#e9e2d2'); }
+    box(0,5.2,-10,17,2,.3,'#17161c'); box(0,5.32,-9.83,16.6,1.76,.05,'#7d1230',2); text('PUSAT KERETA',0,5.62,-9.78,.215,'#ffe9b0'); for(let i=0;i<24;i++) for(const y of[5.18,7.1]) box(-8+i*.695,y,-9.78,.2,.13,.1,i%2?'#ffe14a':'#ff8a2c',2);
+    // alas rare
+    box(0,0,-7,6.2,.5,3.8,'#2b2438'); box(0,.5,-7,6.3,.07,3.9,'#f2c14e'); box(0,.36,-5.07,6.2,.12,.06,'#b98bff',2); box(0,.08,-5.06,1.7,.26,.04,'#17161c'); text('RARE',0,.1,-5.02,.045,'#ffe14a'); for(const s of[-1,1]) for(const q of[-1,1]) box(s*3,.57,-7+q*1.8,.1,2.7,.1,'#c8ccd6'); for(const q of[-1,1]) box(0,3.2,-7+q*1.8,6.1,.1,.1,'#c8ccd6'); for(const s of[-1,1]) box(s*3,3.2,-7,.1,.1,3.6,'#c8ccd6');
+    // pentas pusing
+    disc(0,.05,2.2,3.35,.1,'#26252d'); disc(0,.1,2.2,3.1,.1,'#e9e6ee'); disc(0,.105,2.2,2.5,.1,'#cfcad8'); for(let i=0;i<30;i++){ const a=i*Math.PI/15; box(Math.cos(a)*3.2,.1,2.2+Math.sin(a)*3.2,.17,.05,.17,i%2?'#ffe14a':'#ffffff',2); }
+    for(const s of[-1,1]){ box(s*8.6,0,-1.6,6.2,.14,3.6,'#3b3a45'); box(s*8.6,.14,-1.6,5.9,.03,3.3,'#d8d3e0'); box(s*8.6,.03,.22,6.2,.07,.05,'#38f0ff',2);
+      for(let i=0;i<4;i++){ box(s*(4.6),0,-5+i*2,.1,.85,.1,'#f2c14e'); if(i<3) box(s*4.6,.62,-4+i*2,.05,.07,2,'#c4304a'); }
+      // kaunter, pokok dan tiang
+      box(s*15,0,3,2,1.05,4,'#8d6240'); box(s*15,1.05,3,2.2,.08,4.2,'#e9e2d2'); box(s*15,1.13,2.2,.5,.42,.1,'#17161c'); box(s*14.94,1.2,2.27,.4,.3,.02,'#7fe6ff',2); box(s*13,0,-9.2,.7,.6,.7,'#e9e2d2'); for(let i=0;i<4;i++) bush(s*13+(i%2-.5)*.4,-9.2+(i>1?.3:-.1),.5+i*.06,i%2?'#4f9a58':'#3f8450'); box(s*12.2,0,3.6,.5,7,.5,'#e9e2d2'); }
+    return base.build(); }
   if(n===-3.5){ // tapak Car Meet: podium tiga tingkat, pentas pusing dan parkir di kiri kanan
     const nc=['#ff5fa2','#5fe0e8','#ffe14a','#8b6bff'], disc=(x,y,z,r,h,c,m=0)=>{ const g=new T.CylinderGeometry(r,r,h,40); g.translate(x,y,z); b.add(g,c,m,P()); };
     box(0,-.3,6,100,.3,60,'#454350'); for(let i=0;i<14;i++) for(let j=0;j<9;j++) if((i+j)%2) box(-19.5+i*3,.003,-7+j*3,3,.004,3,'#4c4a58'); box(0,-.3,-26,130,.29,10,'#3f6146');

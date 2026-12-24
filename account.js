@@ -16,13 +16,18 @@ export function account({url,supa,state,record,apply,busy,change}){
   // admin ditentukan oleh pelayan, bukan oleh nama
   o.kawan=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_kawan'):{ok:false};
   o.profil=async siapa=>sb&&o.me?post({siapa,id:o.me.id,token:o.me.token},'bk_profil'):{ok:false};
+  o.pasar=async()=>sb&&o.me?post({buat:'tengok',id:o.me.id,token:o.me.token},'bk_pasar'):{ok:false};
+  // jual beli: simpan dahulu, kemudian pelayan ubah simpanan. fn(r) membuat perubahan yang sama di sini sebelum apa-apa dihantar lagi
+  o.tukar=async(b,fn)=>{ if(!sb||!o.me) return {ok:false,ralat:'sesi'}; for(let i=0;sending&&i<80;i++) await new Promise(k=>setTimeout(k,100)); if(sending) return {ok:false,ralat:'talian'}; if(!held){ dirty=true; await push(); } if(!o.me) return {ok:false,ralat:'sesi'}; if(held) return {ok:false,ralat:'lama'}; if(dirty||sending||o.st!=='simpan') return {ok:false,ralat:'talian'};
+    sending=true; const m=o.me, r=await post({...b,id:m.id,token:m.token,versi:m.versi},'bk_pasar'); sending=false; if(o.me!==m) return {ok:false,ralat:'sesi'};
+    if(r.ok){ if(r.versi!=null){ m.versi=r.versi; keep(); fn(r); } } else if(r.ralat==='lama'){ m.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } } else lost(r.ralat); return r; };
   o.meet=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_meet'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
   async function semak(){ const m=o.me, r=await o.urus({buat:'semak'}); if(o.me===m&&o.admin!==(r.admin===true)){ o.admin=r.admin===true; change(); } }
   o.daftar=(n,p)=>login('daftar',n,p); o.masuk=(n,p)=>login('masuk',n,p);
   o.keluar=async()=>{ if(!o.me) return; await push(); const m=o.me; out(); post({buat:'keluar',id:m.id,token:m.token}); };
   const body=()=>({buat:'simpan',id:o.me.id,token:o.me.token,versi:o.me.versi,progress:JSON.stringify(state()),rekod:record(),minit:Math.round(sec/6)/10});
-  async function push(){ clearTimeout(timer); timer=0; if(!o.me||!dirty||sending) return; sending=true; dirty=false; const s=sec, r=await post(body()); sending=false; if(!o.me) return;
+  async function push(){ clearTimeout(timer); timer=0; if(!o.me||!dirty||sending||held) return; sending=true; dirty=false; const s=sec, r=await post(body()); sending=false; if(!o.me) return;
     if(r.ok){ sec-=s; o.me.versi=r.versi; keep(); set('simpan'); } else if(r.ralat==='lama'){ o.me.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } set('simpan'); } else if(!lost(r.ralat)){ dirty=true; set('gagal'); later(60000); } if(dirty&&!timer) later(); }
   const later=(t=40000)=>{ clearTimeout(timer); timer=setTimeout(push,t); };
   o.saved=()=>{ if(!o.me) return; dirty=true; if(!timer&&!sending) later(); };
