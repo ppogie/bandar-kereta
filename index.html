@@ -145,6 +145,18 @@ h1{margin:0;font-size:30px;line-height:1;font-weight:700;text-shadow:0 3px 0 var
  #rot>div{padding:12px 18px}#rot svg{width:54px;height:54px}
 }
 @media (max-width:400px) and (orientation:portrait){#clA{font-size:23px}#clTm{font-size:17px}#clK{font-size:18px}}
+
+/* bar ubah suai */
+body.mg #bar,body.mg #goal,body.mg #day,body.mg #bSet,body.mg #bCam,body.mg #bFs,body.mg #bFlr,body.mg h1,body.mg #bName{display:none!important}
+#panel.gar{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(980px,calc(100% - 24px));max-height:none;overflow:visible;padding:8px 10px 10px;touch-action:none}
+.gh{display:flex;align-items:center;gap:6px}.gh .sq{width:38px;min-width:38px;min-height:38px;height:38px;padding:0}#panel .gh h2{font-size:19px;margin:0;min-width:104px;text-align:center;white-space:nowrap}#panel .gh p{flex:1;margin:0;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt{display:flex;gap:4px;margin:0 auto}.gt button,.gs button{min-height:38px;padding:0 13px;font-size:15px;background:#3a3748;white-space:nowrap;flex:none}#gX{margin-left:auto;background:#4a4656}.gt+#gX{margin-left:0}
+.gs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain}.gs::-webkit-scrollbar{display:none}#gCh{margin-top:7px}#gCh button{min-height:32px;font-size:14px;padding:0 11px;background:none;color:var(--mute)}#gCh button[aria-pressed=true]{color:#17161f;background:var(--ink);outline:0;font-weight:600}
+.gb{display:flex;align-items:center;gap:10px;margin-top:7px}.go{flex:1;min-width:0}.go .sw,.go .rm{display:flex;gap:6px}.go .sw button{width:44px;min-height:44px;flex:none}.go .sw .auto{width:auto;padding:0 10px}.go button{min-height:44px}.go .rm button{padding:0 12px;font-size:15px}.go .rm small{font-size:12px;margin:1px 0 0}
+.go>button b{font-weight:500;display:block;line-height:1.1}.go>button small{display:block;color:var(--gold);font-size:12px;line-height:1.1}.go .pip{display:flex;gap:2px;margin:2px 0;justify-content:center}.go .pip i{width:9px;height:5px}.go button:disabled{opacity:.5}
+.ga{display:flex;gap:7px;flex:none}#panel .ga .act{width:auto;margin:0;min-height:44px;font-size:15px;padding:0 14px;position:static;white-space:nowrap}.ga .sm{min-height:44px;padding:0 12px;font-size:14px}.gp{flex:none;color:var(--gold);font-weight:600;font-size:15px}
+@media(max-width:700px) and (orientation:portrait){.gh{flex-wrap:wrap}#panel .gh h2{flex:1}.gt{order:5;width:100%;gap:4px}.gt button{flex:1;padding:0;font-size:14px}.gt+#gX{margin-left:0}#panel .gh p{order:5;flex-basis:100%;text-align:center}.gb{flex-wrap:wrap;gap:7px}.go{flex-basis:100%}.gb:has(.gp) .go{flex-basis:0}.ga{width:100%}#panel .ga .act{flex:1}}
+@media(orientation:landscape) and (max-height:520px){#panel.gar{width:calc(100% - var(--sl) - var(--sr));bottom:var(--sb);right:auto;top:auto;padding:5px 9px 7px}.gh .sq,.gt button{min-height:34px;height:34px;font-size:14px}#panel .gh h2{font-size:17px}#gCh{margin-top:4px}#gCh button{min-height:28px;font-size:13px}.gb{margin-top:4px}.go button,.go .sw button,#panel .ga .act,.ga .sm{min-height:40px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
