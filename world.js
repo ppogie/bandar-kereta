@@ -119,14 +119,14 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
     { const g=new T.CylinderGeometry(.55,.5,.012,10); g.scale(1.4,1,.8); g.translate(-4.9,.01,1.3); b.add(g,'#4b4850',0,P()); }
     for(let i=0;i<14;i++) box(-6.2+i*.28,.012,2.7+Math.sin(i*.8)*.35,.3,.05,.07,'#d8302f');
     return base.build(); }
-  if(n===0){ // jubin trek lumba, panjang 48 m
-    const W=48; box(0,-.3,-9,W,.3,18,'#6f6a72'); box(0,-.3,4.6,W,.31,8,'#45444f'); box(0,-.3,24,W,.36,31,'#3f6146'); box(0,-.3,9.6,W,.42,1.6,'#8b8488');
-    for(let x=-W/2+3;x<W/2;x+=6) box(x,.005,4.5,3,.02,.13,'#e8dfc4'); box(0,.005,1.1,W,.02,.1,'#f1e6cc'); box(0,.005,8,W,.02,.1,'#f1e6cc');
+  if(n===0||n===-8){ // jubin trek lumba, panjang 48 m; -8 = empat lorong
+    const W=48, E=n?3.4:0; box(0,-.3,-9,W,.3,18,'#6f6a72'); box(0,-.3,4.6+E/2,W,.31,8+E,'#45444f'); box(0,-.3,24+E,W,.36,31,'#3f6146'); box(0,-.3,9.6+E,W,.42,1.6,'#8b8488');
+    for(let x=-W/2+3;x<W/2;x+=6) for(const z of n?[3.73,6.28,8.83]:[4.5]) box(x,.005,z,3,.02,.13,'#e8dfc4'); box(0,.005,1.1,W,.02,.1,'#f1e6cc'); box(0,.005,8+E,W,.02,.1,'#f1e6cc');
     for(let x=-W/2+1,k=0;x<W/2;x+=2,k++) box(x,0,.45,2,.5,.22,k%2?'#f1e6cc':'#c4483a');
     for(let k=0;k<8;k++) shop(-21+k*6,5.6,k); for(let k=0;k<4;k++){ const x=-18+k*12; box(x,0,.05,.14,5,.14,'#33323c'); box(x,4.95,-.2,.12,.12,.9,'#33323c'); box(x,4.84,-.5,.34,.12,.5,'#fff0b8',2); }
-    for(let k=0;k<15;k++) bush(-22.6+k*3.2,11+(k%3)*.5,.6+(k%4)*.1,k%2?'#3f7a50':'#376b4b');
+    for(let k=0;k<15;k++) bush(-22.6+k*3.2,11+E+(k%3)*.5,.6+(k%4)*.1,k%2?'#3f7a50':'#376b4b');
     return base.build(); }
-  if(n===-1||n===-2){ const st=n===-1; for(let i=0;i<8;i++) for(let j=0;j<(st?1:3);j++) box(j*.5,.012,1.5+i*.85,.5,.02,.85,(i+j)%2||st?'#f4efe2':'#1b1a20');
+  if(n===-1||n===-2||n===-9||n===-9.5){ const st=n===-1||n===-9; for(let i=0;i<(n<-8?12:8);i++) for(let j=0;j<(st?1:3);j++) box(j*.5,.012,1.5+i*.85,.5,.02,.85,(i+j)%2||st?'#f4efe2':'#1b1a20');
     for(const x of[-2.6,2.6]) box(x,0,.1,.2,4.2,.2,'#33323c'); box(0,3.1,.12,6,1.5,.2,st?'#31545c':'#c4483a'); box(0,4.6,.12,6.2,.1,.3,'#f1e6cc'); box(0,3.05,.12,6.2,.1,.3,'#f1e6cc'); text(st?'MULA':'TAMAT',0,3.35,.24,.19,'#ffe7a3'); return base.build(); }
   // tanah
   box(0,-.3,-10,170,.3,16,'#6f6a72');                      // kawasan belakang

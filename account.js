@@ -14,6 +14,7 @@ export function account({url,supa,state,record,apply,busy,change}){
   const lost=r=>{ if(r==='sesi'||r==='sekat'){ out(); o.why=r; change(); return true; } return false; };
   async function login(kind,nama,pin){ const r=await post({buat:kind,nama,pin}); if(!r.ok) return r.ralat; o.me={id:r.id,nama:r.nama,token:r.token,versi:r.versi}; o.why=''; keep(); if(r.progress) take(r.progress); else { apply(null,r.nama); dirty=true; later(500); } set('simpan'); semak(); return ''; }
   // admin ditentukan oleh pelayan, bukan oleh nama
+  o.kawan=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_kawan'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
   async function semak(){ const m=o.me, r=await o.urus({buat:'semak'}); if(o.me===m&&o.admin!==(r.admin===true)){ o.admin=r.admin===true; change(); } }
   o.daftar=(n,p)=>login('daftar',n,p); o.masuk=(n,p)=>login('masuk',n,p);

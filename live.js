@@ -1,10 +1,10 @@
-// Lumba serentak guna kod bilik: 2 pemain (drag) atau sampai 4 pemain (4x4).
+// Lumba serentak guna kod bilik: sampai 4 pemain, drag race atau 4x4.
 // Semua tetamu bersambung kepada tuan bilik. Tuan bilik simpan senarai pemain dan sampaikan keadaan setiap kereta kepada yang lain.
 // Laman web sendiri: PeerJS (WebRTC terus antara pelayar). Versi claude.ai: bilik artifact.
-const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='bandar-kereta-v2-', num=v=>typeof v==='number'&&Number.isFinite(v);
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='bandar-kereta-v3-', num=v=>typeof v==='number'&&Number.isFinite(v);
 export const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>ABC[n%ABC.length]).join('');
-export const CAP={drag:2,'4x4':4};
+export const CAP={drag:4,'4x4':4};
 export function live({hello,check,change,start,lost}){
   // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
   const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
