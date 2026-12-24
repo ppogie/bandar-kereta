@@ -470,6 +470,37 @@ const RARE_G={
   for(const s of[-1,1]){ const h=new T.ConeGeometry(.06,.34,5); h.rotateZ(-1.2); h.rotateY(s*-.3); put(b,h,F+.12,.22,s*.8,GD,0,50); b.box(mid,.15,s*(.9+W*.5),len,.1,.18,BK,0,45); const n=6; for(let i=0;i<n;i++) b.add(ext([[-.13,.0],[.13,.0],[.05,.2],[-.16,.12]],-.02,.02).translate(mid-len/2+len*(i+.5)/n,.2,s*(.95+W*.5)),i%2?red:'#c93a4a',0,51+i%2); b.box(mid,.125,s*(.995+W*.5),len-.1,.022,.015,fir,2,75); }
   for(let i=-3;i<4;i++) b.box(R-.07,.22,i*.21,.28,.2,.035,i%2?red:BK,0,45); b.box(R-.03,.37,0,.05,.03,1.4,fir,2,75); return b.build(); }
 };
+// ekzos tambahan
+const pp=(b,x,y,z,r,l,c,m=0,p=82,rz=0,ry=0)=>{ for(const [q,k,cl,mm,pt] of[[r,l,c,m,p],[r*.72,.02,'#07070a',0,p+1]]){ const g=new T.CylinderGeometry(q,q,k,12); g.rotateZ(Math.PI/2); if(pt!==p) g.translate(-l/2-.006,0,0); g.rotateZ(rz); g.rotateY(ry); put(b,g,x,y,z,cl,mm,pt); } };
+const poly=(b,x,y,z,pts,k,l,c,p)=>{ for(const [q,d,cl,o,pt] of[[k,l,c,0,p],[k*.62,.02,'#07070a',-l/2-.008,p+1]]) b.add(ext(pts.map(([u,v])=>[u*q,v*q]),-d/2,d/2).rotateY(Math.PI/2).translate(x+o,y,z),cl,0,pt); };
+const HEART=[[0,-.5],[.5,.04],[.5,.3],[.34,.46],[.14,.46],[0,.3],[-.14,.46],[-.34,.46],[-.5,.3],[-.5,.04]], STAR=Array.from({length:10},(_,i)=>{ const a=Math.PI/2+i*Math.PI/5, r=i%2?.26:.56; return [Math.cos(a)*r,Math.sin(a)*r]; });
+Object.assign(RARE_G,{
+ ex9(b,t){ const {R}=dim(t); for(let i=0;i<6;i++) pp(b,R-.05,.26,-.45+i*.18,.07,.32,CH); b.box(R+.02,.26,0,.1,.05,1.1,BK,0,84); return b.build(); },
+ ex10(b,t){ const {R}=dim(t); for(const s of[-1,1]){ b.box(R-.04,.26,s*.5,.3,.17,.3,CH,0,82); b.box(R-.195,.26,s*.5,.012,.12,.25,'#07070a',0,83); b.box(R-.203,.26,s*.5,.01,.13,.025,CH,0,84); } return b.build(); },
+ ex11(b,t){ const {R}=dim(t); pp(b,R-.1,.3,.45,.19,.5,CH); pp(b,R+.1,.3,.45,.21,.1,'#4a63d8',0,84); pp(b,R-.02,.3,.45,.205,.06,'#b04ad0',0,86); return b.build(); },
+ ex12(b,t){ const {R}=dim(t); for(const s of[-1,1]) for(let i=0;i<2;i++){ const z=s*(.4+i*.2), l=1.05+i*.22, a=-.72; pp(b,R-.02-Math.cos(a)*l*.36,.3-Math.sin(a)*l*.5,z,.055,l,i?GD:CH,0,82+i*2,a); b.box(R+.02,.4,z,.09,.06,.05,BK,0,88); } return b.build(); },
+ ex13(b,t){ const {R}=dim(t); for(const [y,z] of[[.24,-.14],[.24,.14],[.45,0]]) pp(b,R-.07,y,z,.1,.3,CH); b.add(ext([[-.32,-.13],[.32,-.13],[.0,.36]],-.02,.02).rotateY(Math.PI/2).translate(R+.0,.28,0),BK,0,84); return b.build(); },
+ ex14(b,t){ const {R}=dim(t); for(const s of[-1,1]) poly(b,R-.07,.29,s*.48,HEART,.3,.3,'#ff6fae',82); return b.build(); },
+ ex15(b,t){ const {R}=dim(t); for(const s of[-1,1]) poly(b,R-.07,.29,s*.48,STAR,.3,.3,GD,82); return b.build(); },
+ ex16(b,t){ const {R}=dim(t); for(const s of[-1,1]) for(const [k,c] of[[.36,'#38f0ff'],[.62,'#ff4fa3']]){ pp(b,R-.05,.27,s*k,.09,.32,BK); const g=new T.TorusGeometry(.1,.022,6,16); g.rotateY(Math.PI/2); put(b,g,R-.215,.27,s*k,c,2,84); } return b.build(); },
+ ex17(b,t){ const {R}=dim(t); for(let i=0;i<7;i++){ const q=i-3, h=1.12-Math.abs(q)*.15, x=R-.1, z=q*.15, g=new T.CylinderGeometry(.058,.058,h,10); g.rotateX(q*.05); put(b,g,x,.22+h/2,z,i%2?GD:CH,0,82); put(b,new T.CylinderGeometry(.042,.042,.014,10),x,.23+h,z+q*.05*h/2,'#07070a',0,84); } b.box(R-.06,.3,0,.2,.12,1.16,BK,0,86); return b.build(); },
+ ex18(b,t){ const {W}=dim(t), mid=(t.ax[0]+t.ax[1])/2, len=t.ax[1]-t.ax[0]-1.0, z=.93+W; for(const s of[-1,1]){ for(let i=0;i<2;i++) pp(b,mid+.02+i*.05,.2+i*.12,s*z,.055,len+.2,CH,0,82); for(let i=0;i<5;i++) b.box(mid-len/2+.12+i*(len-.24)/4,.33,s*(z+.05),.12,.025,.03,BK,0,84); for(const q of[-1,1]) b.box(mid+q*len*.35,.24,s*(z-.08),.07,.22,.12,BK,0,86); } return b.build(); },
+ ex19(b,t){ const {R}=dim(t), jd='#2f9e57', dk='#1d6b3a'; for(const s of[-1,1]){ const z=s*.5,y=.31; pp(b,R+.02,y,z,.09,.2,dk); b.box(R-.14,y+.06,z,.22,.12,.22,jd,0,84); b.box(R-.29,y+.05,z,.16,.08,.17,jd,0,85); b.box(R-.27,y-.07,z,.2,.045,.16,jd,0,86,(X,q,Z)=>[X,q+(X-R+.17)*.35,Z]); b.box(R-.26,y-.01,z,.12,.06,.11,'#ff7a2c',2,87); for(const q of[-1,1]){ b.box(R-.17,y+.13,z+q*.075,.05,.05,.04,'#ffe45c',2,88); const h=new T.ConeGeometry(.03,.17,6); h.rotateZ(-.9); put(b,h,R-.02,y+.18,z+q*.08,GD,0,89); b.box(R-.355,y+.0,z+q*.055,.03,.05,.025,'#fff3dc',0,90); } } return b.build(); }
+});
+// skirt GT: sisi kiri kanan dan bibir depan yang sepadan. kit = ada bodykit, jadi skirt diletak lebih ke luar dan tanpa bibir
+function skirt(b,t,opt,kit){ const {F,W}=dim(t), a=t.ax[0]+.44, c=t.ax[1]-.44, L=c-a, mid=(a+c)/2, z0=.76, z=.93+W+(kit?.09:0), red='#e2433f', cy='#38f0ff', pk='#ff4fa3';
+  const side=(pts,col,m,p,zz=z)=>{ for(const s of[-1,1]) b.add(ext(pts,s>0?z0:-zz,s>0?zz:-z0),col,m,p); }, strip=(y,h,col,m,p,l=L-.06,o=.008)=>{ for(const s of[-1,1]) b.box(mid,y,s*(z+o),l,h,.014,col,m,p); }, lip=(col,m,line,lm)=>{ if(kit) return; b.box(F-.04,.125,0,.42,.045,1.84,col,m,45); if(line) b.box(F+.17,.135,0,.02,.025,1.78,line,lm,46); for(const s of[-1,1]) b.box(F-.1,.2,s*.92,.3,.13,.03,col,m,45); };
+  if(opt===1){ side([[a,.1],[c,.1],[c,.2],[a,.27]],'#fff',1,45); strip(.115,.03,BK,0,46); lip('#fff',1,BK,0); }
+  if(opt===2){ side([[a,.09],[c,.09],[c,.15],[a,.17]],BK,0,45); for(let i=0;i<6;i++) for(const s of[-1,1]) b.add(ext([[0,0],[.13,0],[.02,.17],[-.03,.17]],-.014,.014).translate(a+.12+i*(L-.24)/5-.05,.13,s*(z-.02)),i%2?red:BK,0,47); lip(BK,0,red,0); }
+  if(opt===3){ side([[a,.09],[c,.09],[c,.2],[c-.2,.23],[a+.2,.27],[a,.31]],'#26262e',0,45); for(let i=0;i<9;i++) for(const s of[-1,1]) b.box(a+.1+i*(L-.2)/8,.17,s*(z+.004),.045,.12,.01,GY,0,46+i%2,(X,q,Z)=>[X+(q-.17)*.5,q,Z]); strip(.1,.02,red,0,48); lip('#26262e',0,red,0); }
+  if(opt===4){ side([[a,.08],[c,.08],[c,.12],[a,.12]],BK,0,45,z+.05); side([[a+.08,.2],[c-.08,.17],[c-.08,.21],[a+.08,.25]],'#fff',1,47); for(let i=0;i<4;i++) for(const s of[-1,1]) b.box(a+.2+i*(L-.4)/3,.16,s*(z-.03),.05,.1,.04,CH,0,48); lip(BK,0,CH,0); }
+  if(opt===5){ side([[a,.1],[c,.1],[c,.14],[a+.45,.24],[a+.12,.44],[a-.02,.46]],'#fff',1,45); strip(.11,.025,BK,0,46); for(const s of[-1,1]) b.add(ext([[a+.05,.24],[a+.3,.2],[a+.1,.37]],-.006,.006).translate(0,0,s*(z+.004)),BK,0,47); lip('#fff',1,BK,0); }
+  if(opt===6){ side([[a,.1],[c,.1],[c,.3],[a,.3]],'#fff',1,45); for(let i=0;i<4;i++) for(const s of[-1,1]) b.box(a+.14+i*.09,.21,s*(z+.004),.045,.12,.012,BK,0,46+i%2); strip(.125,.03,GD,0,48); lip('#fff',1,GD,0); }
+  if(opt===7){ side([[a,.1],[c,.1],[c,.16],[a+.5,.2],[a,.2]],BK,0,45); for(const s of[-1,1]){ b.add(ext([[a-.02,.2],[a+.5,.2],[a+.42,.42],[a-.02,.5]],s>0?z0:-z-.02,s>0?z+.02:-z0),'#fff',1,47); b.add(ext([[0,0],[.02,0],[-.05,.18],[-.07,.18]],s>0?z0+.03:-z+.01,s>0?z-.01:-z0-.03).translate(a+.5,.21,0),'#07070a',0,48); b.box(a+.2,.3,s*(z+.024),.2,.025,.01,red,0,49); } lip(BK,0,red,0); }
+  if(opt===8){ side([[a,.09],[c,.09],[c-.05,.2],[a+.05,.24]],BK,0,45); for(const s of[-1,1]){ b.box(mid,.1,s*(z+.01),L-.05,.03,.016,s>0?cy:pk,2,74); for(let i=0;i<5;i++) b.box(a+.2+i*(L-.4)/4,.165,s*(z+.006),.1,.02,.014,s>0?pk:cy,2,75,(X,q,Z)=>[X,q+(X-a-.2-i*(L-.4)/4)*.6,Z]); } lip(BK,0,cy,2); }
+  if(opt===9){ side([[a,.1],[c,.1],[c,.22],[a,.25]],CH,0,45); strip(.2,.02,'#8f98ad',0,46); strip(.13,.03,'#ffffff',0,47); lip(CH,0,'#ffffff',0); }
+  if(opt===10){ side([[a,.12],[c,.12],[c,.21],[a,.26]],BK,0,45); const n=9; for(let i=0;i<n;i++) for(const s of[-1,1]) b.add(ext([[-.07,.13],[.07,.13],[-.05,.035]],-.02,.02).translate(a+.08+i*(L-.16)/(n-1),0,s*(z-.02)),i%2?GD:CH,0,47); strip(.2,.02,GD,0,48); lip(BK,0,GD,0); }
+  return b.build(); }
 // sayap tambahan: x,y = tapak sayap (hujung bumbung untuk hatchback, but untuk yang lain)
 const wg=t=>{ const {R,roof}=dim(t); return {R,roof,x:roof?t.top[2][0]+.12:R+.28,y:roof?t.top[2][1]-.04:.85,w:roof?.7:.8}; };
 const plate=(b,x,y,z,pts,c,m=0,p=42,k=.02)=>b.add(ext(pts.map(([a,q])=>[x+a,y+q]),z-k,z+k),c,m,p);
@@ -487,6 +518,7 @@ Object.assign(RARE_G,{
 });
 export function modGeo(key,slot,opt,noHood,noRoof){
   const t=TYPES[key], b=new Builder(), R=t.rear, F=t.front, blk='#1b1a20', roof=t.spoil==='roof'||t.roof;
+  if(slot==='sk') return skirt(b,t,opt,noHood);
   if(RARE_G[slot+opt]) return RARE_G[slot+opt](b,t);
   if(slot==='bn'||slot==='rf'||slot==='ex'||slot==='ac') return extra(b,t,slot,opt);
   if(opt>3) return more(b,t,slot,opt);

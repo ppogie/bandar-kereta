@@ -28,6 +28,8 @@ export const S={
 const loops={};
 export function loop(k,level,{f=900,q=.6,type='bandpass',v=.08}={}){ if(!C||C.state!=='running') return; let l=loops[k]; if(!l){ if(level<=.001) return; const s=C.createBufferSource(), b=C.createBiquadFilter(), g=C.createGain(); s.buffer=noise; s.loop=true; b.type=type; b.Q.value=q; g.gain.value=0; s.connect(b).connect(g).connect(fx); s.start(); l=loops[k]={b,g}; } l.b.frequency.setTargetAtTime(f,C.currentTime,.08); l.g.gain.setTargetAtTime(level*v,C.currentTime,.07); }
 // watak enjin setiap kereta: p nada melahu (Hz), r julat putaran, g kasar, c kecerahan, v kuat
+// watak bunyi setiap ekzos: [nada, cerah, garau, kuat]
+const EXS=[[1,1,0,1],[1,1.3,0,1.22],[.86,1.2,.12,1.35],[1.04,1.45,0,1.22],[1.08,1.65,0,1.2],[.95,1.4,.15,1.3],[1,1.35,.05,1.22],[.8,1,.3,1.35],[1.15,1.9,.1,1.4],[1.1,1.7,0,1.28],[.96,1.25,.05,1.2],[.72,1.05,.3,1.5],[1.2,1.6,.25,1.4],[1.03,1.5,.05,1.25],[1.25,1.35,-.08,1.05],[1.16,1.55,0,1.15],[1.06,1.8,.05,1.25],[.9,1.75,.1,1.35],[.84,1.3,.25,1.4],[.76,.95,.4,1.5]];
 export const ENG={senja:{p:33,r:5.4,g:.4,c:.85,v:1.05},taufan:{p:30,r:6,g:.5,c:1,v:1.1},hatch:{p:36,r:5.6,g:.12,c:1},sedan:{p:34,r:5.2,g:.1,c:.9},wagon:{p:32,r:5,g:.12,c:.85},coupe:{p:40,r:6.2,g:.1,c:1.15},cili:{p:50,r:6,g:.18,c:1.2,v:.8},pikap:{p:26,r:4,g:.5,c:.6},van:{p:29,r:4.2,g:.34,c:.65},rimba:{p:27,r:4.4,g:.42,c:.7},bara:{p:38,r:6,g:.16,c:1.05},kubik:{p:35,r:5.8,g:.36,c:.95,v:1.1},pelanduk:{p:42,r:6.4,g:.26,c:1.1,v:1.05},otai:{p:25,r:5.2,g:.75,c:.75,v:1.25},mawar:{p:44,r:7,g:.05,c:1.35},taring:{p:31,r:6.4,g:.3,c:1.15,v:1.2},helang:{p:33,r:6,g:.38,c:1.05,v:1.1}};
 export class Engine{
   constructor(){ this.on=false; }
@@ -36,9 +38,9 @@ export class Engine{
     const s=this.s=C.createBufferSource(), sb=this.sb=C.createBiquadFilter(), sg=this.sg=C.createGain(); s.buffer=noise; s.loop=true; sb.type='bandpass'; sb.Q.value=.8; sg.gain.value=0; s.connect(sb).connect(sg).connect(g); s.start();
     const w=this.w=C.createOscillator(), wg=this.wg=C.createGain(); w.type='sine'; wg.gain.value=0; w.connect(wg).connect(g); w.start(); pan?g.connect(pan).connect(fx):g.connect(fx); this.on=true; }
   // n putaran 0..1, load pedal 0..1, vol 0..1
-  set(kind,n,load,vol,{ex=0,turbo=0,pan=0}={}){ if(!C||C.state!=='running') return; if(!this.on){ if(vol<=.001) return; this.make(); } const e=ENG[kind]||ENG.hatch, t=C.currentTime, k=.035, f=e.p*(ex===2?.88:1)*(1+(e.r-1)*Math.min(1.06,Math.max(0,n)))*(n>1?1+Math.sin(t*150)*.03:1);
-    for(const o of this.o) o.frequency.setTargetAtTime(f*o.m,t,k); this.l.frequency.setTargetAtTime(f*.25,t,k); this.lg.gain.setTargetAtTime(e.g*(.75-.4*n),t,k); this.lp.frequency.setTargetAtTime((260+1900*n*n+700*load)*e.c*(ex?1.3:1),t,.05); this.sb.frequency.setTargetAtTime(500+2600*n,t,.05); this.sg.gain.setTargetAtTime(.05+.16*load*n,t,.05);
-    this.w.frequency.setTargetAtTime(1500+5200*n*n,t,.12); this.wg.gain.setTargetAtTime(turbo*.022*n*load,t,.09); this.g.gain.setTargetAtTime(vol*.15*(e.v||1)*(ex?1.22:1)*(.55+.45*load),t,.05); this.pan?.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,pan)),t,.1); }
+  set(kind,n,load,vol,{ex=0,turbo=0,pan=0}={}){ if(!C||C.state!=='running') return; if(!this.on){ if(vol<=.001) return; this.make(); } const e=ENG[kind]||ENG.hatch, X=EXS[ex]||EXS[0], t=C.currentTime, k=.035, f=e.p*X[0]*(1+(e.r-1)*Math.min(1.06,Math.max(0,n)))*(n>1?1+Math.sin(t*150)*.03:1);
+    for(const o of this.o) o.frequency.setTargetAtTime(f*o.m,t,k); this.l.frequency.setTargetAtTime(f*.25,t,k); this.lg.gain.setTargetAtTime(Math.max(.03,e.g+X[2])*(.75-.4*n),t,k); this.lp.frequency.setTargetAtTime((260+1900*n*n+700*load)*e.c*X[1],t,.05); this.sb.frequency.setTargetAtTime(500+2600*n,t,.05); this.sg.gain.setTargetAtTime(.05+.16*load*n,t,.05);
+    this.w.frequency.setTargetAtTime(1500+5200*n*n,t,.12); this.wg.gain.setTargetAtTime(turbo*.022*n*load,t,.09); this.g.gain.setTargetAtTime(vol*.15*(e.v||1)*X[3]*(.55+.45*load),t,.05); this.pan?.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,pan)),t,.1); }
   off(){ if(this.on) this.g.gain.setTargetAtTime(0,C.currentTime,.08); } }
 /* ---------- muzik: penjujuk 16 langkah ---------- */
 const hz=m=>440*Math.pow(2,(m-69)/12), R=null;

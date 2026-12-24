@@ -5,7 +5,7 @@ export const PERF={enj:{name:'Enjin',desc:'Kuasa bertambah banyak',base:120},tur
 // statistik kereta: kuasa, gear, cengkaman (kit dan sayap besar tambah cengkaman)
 const GRIP={helang:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
 export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; return s; };
-const base=(k,o)=>({pow:BASE[k]*(1+.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0)),gear:o.gear||0,grip:(o.tyr||0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
+const base=(k,o)=>({pow:BASE[k]*(1+.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0)),gear:o.gear||0,grip:(o.tyr||0)+(o.sk?.1:0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
 export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true; r.nt=.9+.45*l; return true; };
 export const PMAX=4, perfCost=(k,l)=>Math.round(PERF[k].base*Math.pow(1.75,l)/5)*5;
 export const RIVALS=[
