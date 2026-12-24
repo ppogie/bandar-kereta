@@ -7,7 +7,7 @@ export const THEMES=[
  {name:'Garang Trek',tips:[['Kit Trek',.35,o=>o.kit===3],['Sayap Trek atau GT',.3,(o,k)=>k==='taring'||k==='helang'||o.sp===3||o.sp===1],['Bonet bukan asal',.2,o=>o.bn>0],['Tinted',.15,o=>o.tn>0]]},
  {name:'Warna Gula',tips:[['Kemasan Mutiara atau Metalik',.4,o=>o.fin===2||o.fin===3],['Warna pink, hijau epal atau biru laut',.35,o=>[8,11,12,15].includes(o.paint)],['Sticker',.25,o=>o.st>0]]},
  {name:'Rali Kampung',tips:[['Ketinggian Tinggi',.35,o=>o.ht===1||o.ht===3],['Lampu rali atau papan luncur',.35,o=>o.rf===3||o.rf===2],['Petir R4, Rimba 4x4 atau Kerbau',.3,(o,k)=>['helang','rimba','pikap'].includes(k)]]},
- {name:'Otai Klasik',tips:[['Kereta gaya lama',.35,(o,k)=>['otai','bara','hatch','sedan','wagon','coupe'].includes(k)],['Jalur lumba atau dua tona',.35,o=>o.st===1||o.st===2],['Ekzos bukan asal',.3,o=>o.ex>0]]}];
+ {name:'Otai Klasik',tips:[['Kereta gaya lama',.35,(o,k)=>['otai','bara','pelanduk','hatch','sedan','wagon','coupe'].includes(k)],['Jalur lumba atau dua tona',.35,o=>o.st===1||o.st===2],['Ekzos bukan asal',.3,o=>o.ex>0]]}];
 export const theme=w=>THEMES[((w|0)%THEMES.length+THEMES.length)%THEMES.length];
 export const themeScore=(w,o,k)=>theme(w).tips.reduce((s,[,b,f])=>s+(f(o,k)?b:0),0);
 export const marks=(w,o,k,modVal,hype)=>({gaya:Math.round(6+24*Math.min(1,modVal/3200)),tema:Math.round(40*themeScore(w,o,k)),sorak:Math.round(30*Math.min(1,hype))});

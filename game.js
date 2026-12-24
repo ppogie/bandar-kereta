@@ -314,7 +314,7 @@ let started=false;
 /* ---------- kereta saya ---------- */
 load(); let mine=null, view=S.cur, open='';
 const meshes=new Map(); let D=norm(), gtab='cat', gsec='paint', rtab='lawan'; // D = pilihan yang sedang dicuba
-function setMine(k){ view=k; const ix=Object.keys(TYPES).indexOf(k); D=norm(S.cars[k]||(TYPES[k].admin?{paint:TYPES[k].dp,rim:TYPES[k].dr,ht:2}:TYPES[k].ltd?{paint:LTD_PAINT,rim:LTD_RIM}:{paint:TYPES[k].dp??(ix+1&7),rim:ix%4})); if(!mine){ mine=new Car(k,D.paint,D.rim); mine.mat=new T.Mesh(matG,imat); mine.g.add(mine.mat); mine.x=PD.x; mine.z=PD.z; mine.lift=PD.y; } mine.setType(k); dress(); mine.pose(1,0); if(stu) ST.ent=1; }
+function setMine(k){ view=k; const ix=Object.keys(TYPES).indexOf(k); D=norm(S.cars[k]||(TYPES[k].admin?{paint:TYPES[k].dp,rim:TYPES[k].dr,ht:2}:TYPES[k].ltd?{paint:LTD_PAINT,rim:LTD_RIM}:{paint:TYPES[k].dp??(ix+1&7),rim:TYPES[k].dr??ix%4})); if(!mine){ mine=new Car(k,D.paint,D.rim); mine.mat=new T.Mesh(matG,imat); mine.g.add(mine.mat); mine.x=PD.x; mine.z=PD.z; mine.lift=PD.y; } mine.setType(k); dress(); mine.pose(1,0); if(stu) ST.ent=1; }
 const HUE=new T.Color(), HUE2=new T.Color('#20d8ff'), glow=i=>shared.uGlowC.value.copy(i===10?HUE.set('#ff3f8e').lerp(HUE2,.5+.5*Math.sin(clock*2.2)).multiplyScalar(.55+.45*Math.abs(Math.sin(clock*4.4))):i===5?HUE.setHSL(clock*.22%1,.9,.55):HUE.set(MODS.gl.c[i||0]));
 function dress(){ for(const [it,m] of meshes) if(ITEMS[it.t].car) m.visible=ITEMS[it.t].car!==view; mine.setPaint(D.paint); mine.setRim(D.rim); mine.setMods(D); mine.pose(.001,0); glow(D.gl); }
 const rm=n=>'RM'+n.toLocaleString('ms-MY');
