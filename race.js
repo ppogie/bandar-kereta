@@ -32,3 +32,7 @@ export function spec(k,o){ const s=stats(k,o), key=[s.pow.toFixed(4),s.gear,s.gr
 export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r); let a;
   if(r.sh>0){ r.sh-=dt; a=-.6; } else { const tq=n>=1?0:Math.max(.35,1-1.7*(n-.78)**2); a=7.4*r.pow*tq*Math.pow(TOP[0]/TOP[r.g],.75); if(r.bt>0){ r.bt-=dt; a*=r.boost; } if(r.nt>0){ r.nt-=dt; a*=1.32; } a=Math.min(a,5.6+1.1*r.tyr+(r.bt>0?.8:0)+(r.nt>0?1.2:0)); }
   a-=.0011*r.v*r.v; r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }
+
+// masa 402 m terbaik yang kereta ini boleh capai: mula tepat, gear tepat, NOS digunakan
+const MSA=new Map();
+export function masa402(k,o){ const s=stats(k,o), key=[s.pow.toFixed(4),s.gear,s.grip.toFixed(2),o.nos||0].join(); if(MSA.has(key)) return MSA.get(key); const r=runner(s.pow,s.gear,s.grip); let t=0; while(r.x<DIST&&t<40){ if(t>=.1&&!r.on) launch(r,.1); if(rpm(r)>=.92&&r.g<4&&r.sh<=0) shift(r); if(r.v>14) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } MSA.set(key,t); return t; }
