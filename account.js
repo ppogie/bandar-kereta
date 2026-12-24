@@ -16,6 +16,8 @@ export function account({url,supa,state,record,apply,busy,change}){
   // admin ditentukan oleh pelayan, bukan oleh nama
   o.kawan=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_kawan'):{ok:false};
   o.profil=async siapa=>sb&&o.me?post({siapa,id:o.me.id,token:o.me.token},'bk_profil'):{ok:false};
+  o.flush=()=>{ dirty=true; return push(); };
+  o.malam=async buat=>sb&&o.me?post({buat,id:o.me.id,token:o.me.token},'bk_malam'):{ok:false};
   o.pasar=async()=>sb&&o.me?post({buat:'tengok',id:o.me.id,token:o.me.token},'bk_pasar'):{ok:false};
   // jual beli: simpan dahulu, kemudian pelayan ubah simpanan. fn(r) membuat perubahan yang sama di sini sebelum apa-apa dihantar lagi
   o.tukar=async(b,fn)=>{ if(!sb||!o.me) return {ok:false,ralat:'sesi'}; for(let i=0;sending&&i<80;i++) await new Promise(k=>setTimeout(k,100)); if(sending) return {ok:false,ralat:'talian'}; if(!held){ dirty=true; await push(); } if(!o.me) return {ok:false,ralat:'sesi'}; if(held) return {ok:false,ralat:'lama'}; if(dirty||sending||o.st!=='simpan') return {ok:false,ralat:'talian'};
