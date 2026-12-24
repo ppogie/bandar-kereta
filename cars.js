@@ -79,6 +79,9 @@ export const TYPES={
   pelanduk:{name:'Pelanduk 70',desc:'Pikap retro kecil, rendah dan lincah',price:15000,dp:9,dr:11,rear:-2.14,front:2.04,ax:[-1.32,1.3],tp:.17,lift:-.05,ws:1.07,wz:.79,
     deck:[[-2.11,.83],[-.64,.83]],cy:.855,nose:[[.96,.85],[1.84,.815],[1.96,.74],[2.0,.56]],top:[[-.68,.82],[-.6,1.28],[-.49,1.34],[.24,1.35],[.37,1.32],[.92,.82]],
     win:[[[-.5,.9],[-.46,1.26],[.24,1.27],[.66,.9]]],sep:[],doors:[-.56,.8],handle:[-.38],spoil:'none',seat:'#c99a5b',custom:pelanduk},
+  kubik:{name:'Kubik X',desc:'4x4 kotak mini, rendah dan ganas',price:30000,adm:true,dp:5,dr:12,rear:-1.74,front:1.78,ax:[-1.13,1.13],tp:.09,lift:-.01,ws:1.16,wz:.92,
+    deck:[[-1.71,.9]],nose:[[.66,.94],[1.58,.91],[1.7,.86],[1.74,.56]],cy:.94,top:[[-1.71,.82],[-1.68,1.47],[-1.6,1.53],[.16,1.55],[.29,1.51],[.6,.84]],
+    win:[[[-1.56,.98],[-1.54,1.4],[-.98,1.42],[-.98,.98]],[[-.76,.96],[-.76,1.43],[.12,1.44],[.4,.96]]],sep:[],doors:[-.82,.56],handle:[-.64],spoil:'none',roof:1,seat:'#ef6a1f',custom:kubik},
   mawar:{name:'Mawar GT',desc:'Edisi terhad, comel tapi laju',price:0,ltd:true,modern:true,rear:-1.72,front:1.74,ax:[-1.1,1.13],tp:.25,lift:.0,ws:1.1,wz:.77,
     deck:[[-1.7,.84]],cy:.88,nose:[[.94,.87],[1.3,.84],[1.52,.77],[1.66,.66],[1.71,.52]],top:[[-1.68,.82],[-1.6,1.12],[-1.44,1.31],[-1.16,1.4],[-.5,1.44],[-.04,1.42],[.1,1.375],[.86,.84]],
     win:[[[-1.4,.93],[-1.36,1.12],[-1.22,1.25],[-.96,1.32],[-.62,1.34],[-.62,.91]],[[-.53,.91],[-.53,1.34],[-.12,1.33],[.14,1.25],[.38,1.08],[.55,.91]]],sep:[],doors:[-.58,.74],handle:[-.4],spoil:'none',roof:1,seat:'#ffe3ee',custom:mawar}
@@ -87,7 +90,7 @@ export const TYPES={
 TYPES.taring={name:'Harimau W',desc:'Kereta admin, satu sahaja di bandar',price:0,ltd:true,admin:true,dp:16,dr:8,rear:-2.08,front:2.16,ax:[-1.32,1.4],tp:.36,lift:-.03,ws:1.15,wz:.86,
   deck:[[-2.04,.86],[-1.3,.92]],cy:.78,nose:[[1.12,.77],[1.66,.7],[2.02,.58],[2.13,.46]],top:[[-1.86,.86],[-1.1,1.02],[-.5,1.13],[-.2,1.15],[.12,1.14],[.28,1.1],[1.12,.75]],
   win:[[[-.86,.88],[-.52,1.05],[-.16,1.085],[.14,1.07],[.72,.84]]],sep:[],doors:[-.56,.84],handle:[-.4],spoil:'none',seat:'#f2c14e',custom:harimau};
-export const COMMON=Object.keys(TYPES).filter(k=>!TYPES[k].ltd);
+export const COMMON=Object.keys(TYPES).filter(k=>!TYPES[k].ltd&&!TYPES[k].adm);
 // fender kembung sewarna badan, tepi menirus ke dalam
 const flare=(b,ax,cy,s,r0,r1,z0,z1,a0,part=55)=>{ const N=12, out=[], inn=[]; for(let i=0;i<=N;i++){ const a=-a0+(Math.PI+2*a0)*i/N; out.push([ax+Math.cos(a)*r1,cy+Math.sin(a)*r1]); inn.push([ax+Math.cos(a)*r0,cy+Math.sin(a)*r0]); } b.add(ext([...out,...inn.reverse()],Math.min(s*z0,s*z1),Math.max(s*z0,s*z1)),'#fff',1,part,(x,y,z)=>{ const d=Math.hypot(x-ax,y-cy); return d>(r0+r1)/2&&Math.abs(z)>(z0+z1)/2?[x,y,s*(z1-.09)]:[x,y,z]; }); };
 const tube=(b,x,y,z,r,l,c,m=0,part=57)=>{ const g=new T.CylinderGeometry(r,r,l,12); g.rotateZ(Math.PI/2); g.translate(x,y,z); b.add(g,c,m,part); };
@@ -163,6 +166,34 @@ function pelanduk(b,R,F,taper){
   b.box(F+.04,.43,0,.13,.1,1.68,blk,0,45); b.box(F+.11,.43,0,.015,.03,1.64,stl,0,46); b.box(F+.01,.25,0,.06,.17,1.5,'#fff',1,47); b.box(F+.045,.25,0,.02,.09,.74,blk,0,48); for(const s of[-1,1]) tube(b,F+.05,.26,s*.55,.065,.03,'#ffd21f',2,17); b.box(F+.03,.14,0,.26,.04,1.7,blk,0,45); b.box(F+.12,.33,0,.015,.09,.38,'#f4f1e6',0,19);
   for(const s of[-1,1]) for(let i=0;i<4;i++) b.box(1.06+i*.075,.868-i*.004,s*.34,.035,.016,.3,blk,0,32); b.box(1.42,.848,0,.92,.016,.16,gold,0,31,(x,y,z)=>[x,y-(x-1.42)*.04,z]);
   b.box(R-.04,.42,0,.13,.1,1.66,blk,0,45); b.box(R-.11,.42,0,.015,.03,1.62,stl,0,46); b.box(R-.06,.56,0,.03,.1,.38,'#f4f1e6',0,19); tube(b,R-.04,.22,.52,.055,.26,stl);
+}
+// Kubik X: 4x4 kotak mini rekaan sendiri. Lampu piksel empat petak dengan bilah cahaya, fender bersudut berbolt, tiang belakang bersirip, tangga sisi dan sayap bumbung
+function kubik(b,R,F,taper){
+  const blk='#15141a', gry='#3f3d48', stl='#ccd0da', led='#eafcff', red='#ff2f3d', ylw='#ffcf33';
+  // muka: panel gelap, lampu piksel 2x2 dan bilah cahaya
+  b.box(F-.03,.72,0,.08,.25,1.6,blk,0,18); for(const s of[-1,1]){ for(let i=0;i<2;i++) for(let j=0;j<2;j++) b.box(F+.02,.67+j*.1,s*(.56+i*.12),.04,.075,.09,led,2,16); b.box(F+.015,.72,s*.78,.05,.18,.04,'#ff9a2a',2,17); } b.box(F+.02,.785,0,.03,.022,.92,led,2,16); for(let i=-4;i<5;i++) b.box(F+.015,.685,i*.1,.03,.11,.045,gry,0,19);
+  // bampar tebal sewarna badan, dua mulut serong dan plat bawah
+  b.add(ext([[F-.2,.6],[F+.14,.56],[F+.17,.36],[F+.06,.17],[F-.2,.17]],-.9,.9),'#fff',1,45); b.box(F+.165,.37,0,.03,.17,.78,blk,0,46); for(let i=-2;i<3;i++) b.box(F+.185,.37,i*.15,.012,.15,.03,gry,0,47); for(const s of[-1,1]){ b.add(ext([[-.1,-.1],[.1,-.1],[.14,.1],[-.03,.1]],-.02,.02).rotateY(Math.PI/2).scale(1,1,s).translate(F+.165,.38,s*.64),blk,0,46); b.box(F+.185,.44,s*.63,.02,.035,.12,ylw,2,17); }
+  b.box(F+.05,.13,0,.34,.045,1.86,blk,0,48); b.box(F+.2,.13,0,.03,.02,1.7,ylw,0,49); b.box(F+.19,.49,0,.015,.09,.36,'#f4f1e6',0,20); for(const s of[-1,1]) b.box(F+.19,.24,s*.24,.05,.07,.07,red,0,50);
+  // bonet: panel tengah timbul dengan empat bilah
+  b.add(ext([[.72,.93],[1.52,.905],[1.44,.96],[.8,.985]],-.36,.36),'#fff',1,31); for(let i=0;i<4;i++) b.box(.96+i*.1,.988-i*.0045,0,.05,.014,.5,blk,0,32); for(const s of[-1,1]) b.box(1.1,.945,s*.62,.7,.02,.05,blk,0,33);
+  for(const s of[-1,1]){
+    // fender bersudut lebar dengan bibir hitam dan bolt
+    for(const ax of[-1.13,1.13]){ const inn=Array.from({length:9},(_,i)=>{ const a=-.18+(Math.PI+.36)*i/8; return [ax+Math.cos(a)*.42,.38+Math.sin(a)*.42]; }); b.add(ext([[ax-.62,.24],[ax-.56,.66],[ax-.36,.87],[ax+.36,.87],[ax+.56,.66],[ax+.62,.24],[ax+.44,.24],...inn,[ax-.44,.24]],s>0?.76:-1.04,s>0?1.04:-.76),'#fff',1,55); b.add(ext([[ax-.62,.22],[ax-.56,.64],[ax-.36,.85],[ax+.36,.85],[ax+.56,.64],[ax+.62,.22],[ax+.55,.22],[ax+.5,.62],[ax+.33,.79],[ax-.33,.79],[ax-.5,.62],[ax-.55,.22]],s>0?1.035:-1.065,s>0?1.065:-1.035),blk,0,56); for(const [u,v] of[[-.53,.5],[-.44,.72],[0,.82],[.44,.72],[.53,.5]]) b.box(ax+u,v,s*1.07,.04,.04,.02,stl,0,57); }
+    // pijak kaki, ekzos sisi
+    b.box(0,.2,s*.95,1.06,.09,.2,blk,0,45); b.box(0,.25,s*1.0,1.0,.02,.12,gry,0,46); for(const z of[0,.11]) tube(b,-.42+z*1.0,.3,s*.98,.045,.2,stl,0,58);
+    // garis pintu, bilah tiang belakang
+    b.box(-.1,.905,s*.785,1.5,.035,.03,blk,0,27); for(let i=0;i<3;i++) b.box(-.87,1.08+i*.11,s*.752,.1,.05,.02,blk,0,28);
+    // rel bumbung dan lampu belakang piksel menegak
+    b.box(-.7,1.6,s*.6,1.7,.04,.05,blk,0,34); for(const x of[-1.45,-.7,.05]) b.box(x,1.565,s*.6,.07,.06,.06,blk,0,34); b.box(R-.0,.92,s*.7,.05,.5,.17,blk,0,18); for(let i=0;i<4;i++) b.box(R-.03,.75+i*.115,s*.7,.03,.08,.12,i===3?'#ff9a2a':red,2,16);
+    // sayap bumbung
+    b.add(ext([[-1.5,1.5],[-1.98,1.5],[-2.04,1.7],[-1.62,1.62]],s>0?.7:-.735,s>0?.735:-.7),blk,0,42);
+  }
+  b.add(ext([[-1.68,1.47],[-1.6,1.54],[.16,1.562],[.3,1.52],[.3,1.54],[.17,1.585],[-1.6,1.563],[-1.69,1.49]],-.68,.68),blk,0,13,taper);
+  b.box(-1.8,1.64,0,.4,.04,1.42,blk,0,43,(x,y,z)=>[x,y-(x+1.8)*.16,z]); b.box(-1.99,1.68,0,.03,.05,1.4,ylw,0,44); for(const z of[-.42,-.14,.14,.42]) b.box(.2,1.63,z,.1,.09,.2,led,2,36); b.box(.16,1.63,0,.05,.12,1.14,blk,0,35);
+  // tangga sisi kiri dan bampar belakang
+  for(const x of[-1.5,-1.26]) b.box(x,1.2,-.8,.03,.62,.03,stl,0,40); for(let i=0;i<4;i++) b.box(-1.38,.96+i*.16,-.8,.24,.03,.03,stl,0,40);
+  b.add(ext([[R+.2,.6],[R-.12,.56],[R-.14,.24],[R+.2,.2]],-.88,.88),'#fff',1,45); b.box(R-.135,.34,0,.04,.18,1.1,blk,0,46); for(let i=-2;i<3;i++) b.box(R-.17,.27,i*.2,.1,.13,.03,gry,0,47); b.box(R-.03,.78,0,.03,.13,.42,'#f4f1e6',0,20); b.box(R-.02,1.12,0,.03,.34,1.0,blk,3,21); b.box(R-.165,.47,0,.015,.03,.7,red,2,16);
 }
 // Petir R4: sedan rali. Rekaan sendiri: topeng gelap dengan lampu kilat, dua lampu kabut bulat, sayap dua tingkat dan panah kilat di sisi
 function petir(b,R,F,taper){
@@ -266,7 +297,7 @@ export function wheel(){
   const b=new Builder(), g=new T.CylinderGeometry(WR,WR,.2,28); g.rotateX(Math.PI/2);
   b.add(g,'#15151a',4,30); return b.build();
 }
-export const LOADED=['cili','van','rimba']; // kereta yang bumbungnya dah ada barang
+export const LOADED=['cili','van','rimba','kubik']; // kereta yang bumbungnya dah ada barang
 // Kit Trek: bodykit litar rekaan Bandar Kereta, ikut bentuk setiap kereta
 function trek(b,t,key,slot,noHood,noRoof){
   const R=t.rear, F=t.front, blk='#16151c', gry='#3b3a45', acc='#d8302f', cowl=t.top[t.top.length-1][0], roof=t.spoil==='roof'||t.roof;

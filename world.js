@@ -45,6 +45,23 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   };
   const palm=(x,z,h)=>{ const p=P(); for(let k=0;k<6;k++) b.box(x+Math.sin(k*.35)*.16,.1+h*(k+.5)/6,z,.2-.01*k,h/6,.2,'#7a5c46',0,p); for(let k=0;k<8;k++){ const a=k*Math.PI/4+.2, q=P(); for(let j=0;j<4;j++){ const g=new T.BoxGeometry(.62,.07,.34-.06*j); g.rotateZ(-.1-.42*j); g.translate(.3+j*.5,.18-.02*j-j*j*.13,0); g.rotateY(a); g.translate(x+.15,h+.1,z); b.add(g,j<2?'#4f8f56':'#3f7a50',0,q); } } };
   const bush=(x,z,s,c='#3f7a50')=>{ const g=new T.IcosahedronGeometry(s,1); g.scale(1.4,.8,1); g.translate(x,.1+s*.45,z); b.add(g,c,0,P()); };
+  if(n===-3.5){ // tapak Car Meet: podium tiga tingkat, pentas pusing dan parkir di kiri kanan
+    const nc=['#ff5fa2','#5fe0e8','#ffe14a','#8b6bff'], disc=(x,y,z,r,h,c,m=0)=>{ const g=new T.CylinderGeometry(r,r,h,40); g.translate(x,y,z); b.add(g,c,m,P()); };
+    box(0,-.3,6,100,.3,60,'#454350'); for(let i=0;i<14;i++) for(let j=0;j<9;j++) if((i+j)%2) box(-19.5+i*3,.003,-7+j*3,3,.004,3,'#4c4a58'); box(0,-.3,-26,130,.29,10,'#3f6146');
+    // dinding papan tanda
+    box(0,0,-10.4,19,.5,1.2,'#26252d'); box(0,.5,-10.6,18,6.1,.4,'#17161c'); box(0,1,-10.37,17.2,3.2,.05,'#231a3d',2); for(let i=0;i<9;i++) box(-7.6+i*1.9,1.0,-10.33,.95,.5+((i*7)%5)*.5,.03,['#5a2f7a','#7a2f66','#2f5a7a'][i%3],2);
+    box(0,4.35,-10.36,16.6,1.9,.06,'#d6337c'); box(0,4.47,-10.32,16.2,1.66,.05,'#2a1238',2); text('CAR MEET',0,4.62,-10.26,.26,'#ffe14a'); for(const s of[-1,1]){ box(s*9.3,0,-10.3,.34,7.4,.34,'#8f98ad'); for(let i=0;i<7;i++) box(s*9.3,.7+i*.95,-10.08,.24,.24,.1,nc[i%4],2); } box(0,7.2,-10.3,19,.26,.34,'#8f98ad'); for(let i=0;i<12;i++){ box(-8.2+i*1.5,6.82,-10.1,.44,.4,.44,'#26252d'); box(-8.2+i*1.5,6.7,-9.95,.36,.12,.36,nc[i%4],2); }
+    // podium: 1 di tengah, 2 kiri, 3 kanan
+    for(const [x,h,c,d,t] of[[0,1.45,'#f2c14e','#a87a1c','1'],[-5.75,.95,'#d6dbe6','#8b93a6','2'],[5.75,.6,'#d08a52','#8a5226','3']]){ box(x,0,-6.2,5.5,h,3.5,'#2b2933'); box(x,h,-6.2,5.6,.07,3.6,c); box(x,h-.14,-4.42,5.5,.12,.06,c,2); box(x,0,-4.42,5.5,.1,.06,d); box(x,h*.5-.3,-4.43,.95,.62,.05,d); text(t,x,h*.5-.24,-4.39,.1,'#fff6d8'); for(const s of[-1,1]) box(x+s*2.72,0,-4.44,.08,h,.05,c); }
+    // pentas pusing
+    disc(0,.05,2.2,3.35,.1,'#26252d'); disc(0,.1,2.2,3.1,.1,'#3b3a45'); for(let i=0;i<30;i++){ const a=i*Math.PI/15; box(Math.cos(a)*3.2,.1,2.2+Math.sin(a)*3.2,.17,.05,.17,nc[i%4],2); } box(0,.005,-2.6,2,.015,3,'#8e2440'); for(const s of[-1,1]) box(s*1,.006,-2.6,.07,.02,3,'#f2c14e');
+    // petak parkir serong, tali merah dan khemah
+    for(const s of[-1,1]) for(let i=0;i<5;i++) b.box(s*10.6,.012,-3.1+i*3.3,4.8,.014,.09,'#f1e6cc',0,P(),(u,v,q)=>[u,v,q+(u-s*10.6)*s*-.35]); for(const s of[-1,1]) for(let i=0;i<5;i++){ const x=s*(4.6+i*.0), z=-.6+i*1.5; box(x,.0,z,.1,.85,.1,'#f2c14e'); if(i<4) box(x,.62,z+.75,.05,.07,1.5,'#c4304a'); }
+    for(const [x,z,c,t] of[[-17,-5.6,'#d8302f','SATAY'],[17,-5.6,'#17b8a6','AIR'],[-17,.6,'#8b4ae0','RIM'],[17,.6,'#e8b431','CAT']]){ for(const s of[-1,1]) for(const q of[-1,1]) box(x+s*1.7,0,z+q*1.2,.1,2.4,.1,'#e9e2d2'); for(let i=0;i<8;i++) b.box(x-1.65+i*.47,2.62,z,.47,.12,2.9,i%2?'#f4efe2':c,0,P(),(X,Y,Z)=>[X,Y+(1.45-Math.abs(Z-z))*.45,Z]); box(x,0,z+.9,3.2,.95,.5,'#8d6240'); box(x,.95,z+.9,3.3,.07,.6,'#e9e2d2'); box(x,.2,z-1.1,3.2,1.9,.06,'#f0c676',2); box(x,2.02,z+1.38,2.8,.62,.06,'#241f2c'); text(t,x,2.1,z+1.44,.09,'#fff1c2'); for(let i=0;i<4;i++) box(x-1.1+i*.7,1.02,z+.9,.24,.26,.24,nc[i]); }
+    // lampu berjuntai
+    for(const s of[-1,1]) for(const z of[-9,9.5]) box(s*14,0,z,.16,6,.16,'#33323c'); for(const z of[-9]) for(let i=1;i<28;i++){ const u=i/28; box(-14+28*u,5.85-Math.sin(u*Math.PI)*1.1,z,.17,.19,.17,nc[i%4],2); } for(const s of[-1,1]) for(let i=1;i<12;i++){ const u=i/12; box(s*14,5.85-Math.sin(u*Math.PI)*.8,-9+18.5*u,.17,.19,.17,nc[(i+1)%4],2); }
+    for(let x=-44;x<44;x+=2.4) bush(x,-20.5,.95,'#33604a'); for(const x of[-21.5,-26,21.5,26]) palm(x,-8.5,5);
+    return base.build(); }
   if(n===-4){ // tapak Event Sabtu
     box(0,-.3,6,90,.3,50,'#4b4956'); for(let i=-9;i<10;i++) if(Math.abs(i)>1) box(i*3.2,.004,-3.4,.1,.01,5,'#d9d2c0'); for(let i=-9;i<10;i++) box(i*3.2,.004,9.5,.1,.01,5,'#d9d2c0'); box(0,-.3,-22,120,.28,8,'#3f6146');
     // pentas dan skrin
