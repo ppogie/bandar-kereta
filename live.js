@@ -1,0 +1,96 @@
+// Lumba serentak guna kod bilik: 2 pemain (drag) atau sampai 4 pemain (4x4).
+// Semua tetamu bersambung kepada tuan bilik. Tuan bilik simpan senarai pemain dan sampaikan keadaan setiap kereta kepada yang lain.
+// Laman web sendiri: PeerJS (WebRTC terus antara pelayar). Versi claude.ai: bilik artifact.
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='bandar-kereta-v2-', num=v=>typeof v==='number'&&Number.isFinite(v);
+export const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>ABC[n%ABC.length]).join('');
+export const CAP={drag:2,'4x4':4};
+export function live({hello,check,change,start,lost}){
+  // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
+  const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
+    get op(){ return o.ps[0]?.p||null; }, get s(){ return o.ps[0]?.s||null; }, get fin(){ return o.ps[0]?.fin||0; }, get full(){ return o.ps.length+1>=CAP[o.mode]; }};
+  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place;
+  const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
+  const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=m=>{ if(cast) return cast(m); for(const p of o.ps) try{ p.link.send(m); }catch(e){} };
+  const me=()=>{ const {name,type,look,c4}=hello(); return {name,type,look,c4}; };
+  const raw=m=>{ const r={name:m.name,type:m.type,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
+  function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} hub=cast=peer=null; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
+  o.leave=()=>{ const p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
+  // --- keadaan kereta
+  const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):null;
+  const okFin=f=>num(f)&&f>8&&f<(o.mode==='4x4'?1200:120);
+  const take=(p,m)=>{ const q=tidy(m); if(q&&(!p[q.t]||q.r>p[q.t].r)) p[q.t]=q; };
+  // tuan bilik: satu bungkusan berisi keadaan terkini semua orang
+  function flush(){ clearTimeout(relayT); relayT=0; relay=performance.now(); const one=(i,s,f)=>({i,...(s?{s}:{}),...(f?{f}:{})}); all({t:'u',n:o.n,a:[one(o.id,mine.s,mine.f),...o.ps.map(p=>one(p.id,p.c||p.s,p.fin))]}); }
+  function pass(gap){ const w=gap-(performance.now()-relay); if(w<=0) flush(); else relayT||=setTimeout(flush,w); }
+  const GAP=()=>cast?110:55;
+  o.push=(m,gap=70,t='s')=>{ const now=performance.now(); if(now-sent<gap) return; sent=now; m={...m,t}; if(o.host){ mine.s=m; pass(GAP()); } else toHost({...m,n:o.n}); };
+  o.finish=f=>{ if(o.host){ mine.f=f; for(const d of[0,250,700]) setTimeout(()=>{ if(mine.f===f) flush(); },d); } else for(const d of[0,250,700]) setTimeout(()=>toHost({t:'f',f,n:o.n}),d); };
+  // --- senarai bilik (tuan bilik sahaja yang menentukan)
+  function roster(){ if(!o.host) return; const m={t:'ro',md:o.mode,tw:hello().tw,full:o.full,a:[{i:o.id,r:o.ready,p:me()},...o.ps.map(p=>({i:p.id,r:p.ready,p:p.raw}))]}, k=JSON.stringify(m); if(k!==rosterSig){ rosterSig=k; all(m); } }
+  const settle=()=>{ roster(); set(o.ps.length?'sambung':'tunggu'); };
+  function begin(t){ o.ready=false; mine={}; sent=0; for(const p of o.ps){ p.ready=false; p.s=p.c=null; p.fin=0; } start(t); change(); }
+  function go(){ if(o.host&&o.ready&&o.ps.length&&o.ps.length<CAP[o.mode]&&o.ps.every(p=>p.ready)){ roster(); o.n++; o.slot=0; all({t:'go',n:o.n,a:[o.id,...o.ps.map(p=>p.id)]}); begin(-3.6); roster(); } }
+  o.setReady=v=>{ o.ready=v; if(o.host){ roster(); change(); go(); } else { toHost({t:'hi',i:o.id,...me()}); toHost({t:'rd',v,md:o.mode}); change(); } };
+  o.setMode=v=>{ if(!o.host||o.mode===v||o.ps.length+1>CAP[v]) return; o.mode=v; o.ready=false; for(const p of o.ps) p.ready=false; roster(); change(); };
+  o.refresh=()=>{ if(o.st!=='sambung') return; if(o.host) roster(); else toHost({t:'hi',i:o.id,...me()}); };
+  function gone(p){ if(!o.ps.includes(p)) return; o.ps=o.ps.filter(q=>q!==p); try{ p.link?.close(); }catch(e){} settle(); lost(p.id); go(); }
+  // mesej daripada tetamu kepada tuan bilik. g = {link, p}: p diisi selepas diterima masuk
+  function fromGuest(g,m){ if(!m||typeof m!=='object') return; const p=g.p; if(p) p.seen=Date.now();
+    if(m.t==='hi'){ const q=check(m), r=raw(m); if(!q||!r||typeof m.i!=='string'||m.i.length!==10) return; if(p){ p.p=q; p.raw=r; roster(); return change(); }
+      if(o.full||o.ps.some(x=>x.id===m.i)||m.i===o.id){ try{ g.link.send({t:'no'}); }catch(e){} return g.refuse?.(); }
+      g.p={id:m.i,link:g.link,p:q,raw:r,ready:false,s:null,c:null,fin:0,seen:Date.now()}; o.ps=[...o.ps,g.p]; rosterSig=''; settle(); }
+    else if(!p) return;
+    else if(m.t==='pi'){ if(num(m.k)) try{ p.link.send({t:'po',k:m.k,i:p.id}); }catch(e){} }
+    else if(m.t==='rd'){ if(m.md!==o.mode) return; p.ready=!!m.v; roster(); change(); go(); }
+    else if((m.t==='s'||m.t==='c')&&m.n===o.n){ take(p,m); pass(GAP()); }
+    else if(m.t==='f'&&m.n===o.n){ if(okFin(m.f)&&!p.fin){ p.fin=m.f; flush(); } }
+    else if(m.t==='by') gone(p); }
+  // mesej daripada tuan bilik kepada tetamu
+  function fromHost(m){ if(!m||typeof m!=='object') return; seen=Date.now(); const inn=o.st==='sambung';
+    if(m.t==='ro'&&Array.isArray(m.a)){ const a=m.a.slice(0,4), k=a.findIndex(x=>x?.i===o.id); if(k<0){ if(inn) drop('Awak dah terkeluar dari bilik.'); else if(m.full) drop('Bilik dah penuh.'); return; }
+      const md=m.md==='4x4'?'4x4':'drag'; if(md!==o.mode){ o.mode=md; o.ready=false; } o.tw=String(m.tw||''); const old=o.ps, now=[]; for(const x of a){ if(!x||x.i===o.id||typeof x.i!=='string') continue; const q=check(x.p||{}); if(!q) continue; const w=old.find(p=>p.id===x.i)||{id:x.i,s:null,c:null,fin:0}; w.p=q; w.ready=!!x.r; now.push(w); } o.ps=now; place=k; if(!inn) set('sambung'); else change(); for(const p of old) if(!now.includes(p)) lost(p.id); }
+    else if(m.t==='po'){ if(m.i===o.id&&num(m.k)) o.lat+=(lim((Date.now()-m.k)/2000,0,.5)-o.lat)*.3; }
+    else if(m.t==='no'){ if(!inn) drop('Bilik dah penuh.'); }
+    else if(m.t==='go'){ if(inn&&Array.isArray(m.a)&&num(m.n)&&m.n>o.n&&m.a.includes(o.id)){ o.n=m.n; o.slot=m.a.indexOf(o.id); begin(-3.6+o.lat); } }
+    else if(m.t==='u'){ if(m.n===o.n&&Array.isArray(m.a)) for(const x of m.a.slice(0,4)){ const p=o.ps.find(p=>p.id===x?.i); if(!p) continue; if(x.s) take(p,x.s); if(okFin(x.f)) p.fin=x.f; } }
+    else if(m.t==='by') drop('Tuan bilik dah tutup bilik.'); }
+  function openHost(){ o.ps=[]; seen=Date.now(); clearInterval(beat); beat=setInterval(()=>{ all({t:'pi'}); const now=Date.now(); for(const p of [...o.ps]) if(now-p.seen>9000) gone(p); },1000); set('tunggu'); }
+  function upGuest(l){ hub=l; seen=Date.now(); const hi=()=>toHost({t:'hi',i:o.id,...me()}); hi(); clearInterval(beat); beat=setInterval(()=>{ toHost({t:'pi',k:Date.now()}); if(o.st!=='sambung') hi(); if(Date.now()-seen>9000) drop('Sambungan dengan tuan bilik terputus.'); },1000); }
+  // --- PeerJS
+  let lib; const load=()=>lib??=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='vendor/peerjs.min.js'; s.onload=()=>ok(); s.onerror=()=>{ lib=null; no(Error('x')); }; document.head.append(s); });
+  const wire=c=>({send:m=>c.open&&c.send(m),close:()=>c.close()});
+  function guestIn(c,my){ const g={link:wire(c),p:null,refuse:()=>setTimeout(()=>c.close(),300)}; c.on('data',m=>{ if(my===run) fromGuest(g,m); }); c.on('close',()=>{ if(my===run&&g.p) gone(g.p); }); }
+  async function viaPeer(host,my){ try{ await load(); }catch(e){ return drop('Fail sambungan tak dapat dimuatkan.'); } if(my!==run) return; const P=globalThis.Peer, opt=globalThis.PEER_OPTS||{};
+    peer=host?new P(PRE+o.code,opt):new P(opt); const p=peer; let tries=0, up=false;
+    const call=()=>{ if(my!==run||hub) return; const c=p.connect(PRE+o.code,{reliable:true}); c.on('open',()=>{ if(my===run) upGuest(wire(c)); }); c.on('data',m=>{ if(my===run) fromHost(m); }); c.on('close',()=>{ if(my===run&&hub) drop('Sambungan dengan tuan bilik terputus.'); }); };
+    p.on('open',()=>{ if(my!==run) return; if(!host) return call(); if(!up){ up=true; openHost(); } });
+    p.on('connection',c=>{ if(my===run&&host) guestIn(c,my); });
+    p.on('disconnected',()=>{ if(my===run&&!p.destroyed) setTimeout(()=>{ if(my===run&&!p.destroyed&&p.disconnected) p.reconnect(); },900); });
+    p.on('error',e=>{ if(my!==run) return; if(e.type==='unavailable-id'&&host&&!up){ p.destroy(); o.code=newCode(); viaPeer(true,my); } else if(e.type==='peer-unavailable'){ if(host) return; if(++tries<10) setTimeout(call,2500); else drop('Bilik tak dijumpai. Semak kod, dan pastikan kawan buka game.'); } else if(!hub&&!up&&['network','server-error','socket-error','browser-incompatible','webrtc'].includes(e.type)) drop('Tak dapat sambung ke pelayan. Semak internet dan cuba lagi.'); }); }
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(peer&&peer.disconnected&&!peer.destroyed) peer.reconnect?.(); seen=Date.now(); for(const p of o.ps) p.seen=seen; });
+  // --- versi claude.ai: satu ruang bersama untuk semua yang sedang buka game. Kehadiran (presence) setiap orang membawa nama, bilik dan mesejnya.
+  const KEYS=['ro','hi','pi','po','rd','go','u','s','c','f','no','by']; let L=null, q=0, onPeers=null; o.net='mula'; o.online=[];
+  const pres=p=>L.presence(p).catch(e=>{ if(e?.code!=='upstream_error'){ o.net='gagal'; o.code2=e?.code||'?'; change(); } });
+  o.connect=async()=>{ if(!globalThis.claude?.use) return; const slow=setTimeout(()=>{ if(!L){ o.net='lambat'; change(); } },12000); try{ L=await claude.use('room'); }catch(e){} clearTimeout(slow); if(!L){ o.net='tiada'; change(); return; }
+    const dead=e=>{ o.net='gagal'; o.code2=e?.code||'?'; if(o.st!=='idle') drop('Sambungan bilik terputus.'); else change(); }; let sig='';
+    const read=()=>{ const ps=L.peers(); o.online=ps.filter(p=>!p.sameTab&&p.kind!=='agent').map(p=>({peer:p.peer,name:String(p.presence?.me?.n||'Pemain'),rm:cleanCode(p.presence?.rm?.c),host:!!p.presence?.rm?.h,free:!p.presence?.rm?.b})); const k=JSON.stringify(o.online)+L.connected(); if(k!==sig){ sig=k; change(); } onPeers?.(ps); };
+    o.net='ok'; L.onConnection(c=>{ o.net=c?'ok':'putus'; change(); },dead); L.onPeers(read,dead); setInterval(read,700); o.rename(); change(); };
+  o.rename=()=>{ if(L) pres({me:{n:hello().name}}); };
+  async function viaRoom(host,my){ for(let k=0;k<100&&!L&&o.net!=='tiada'&&my===run;k++) await new Promise(r=>setTimeout(r,300)); if(my!==run) return; if(!L) return drop('Tak dapat sambung. Pastikan awak log masuk Claude, dan pemilik game dah jemput awak melalui e-mel.');
+    const clear=()=>pres(Object.fromEntries([...KEYS,'rm'].map(k=>[k,null]))), put=m=>pres({[m.t]:{...m,q:++q}}), t0=Date.now(), from=new Map();
+    const fresh=(p,f)=>{ let got=from.get(p.peer); if(!got) from.set(p.peer,got={}); for(const t of KEYS){ const m=p.presence[t]; if(m&&typeof m==='object'&&m.q!==got[t]){ got[t]=m.q; f(m); if(my!==run) return; } } };
+    await clear(); if(my!==run) return; pres({rm:{c:o.code,h:host,b:false}}); peer={destroy:()=>{ if(onPeers===look) onPeers=null; clear(); }}; const l={send:put,close:()=>{}}, guests=new Map(); let shut=false, boss=null;
+    const inRoom=p=>!p.sameTab&&cleanCode(p.presence?.rm?.c)===o.code;
+    const look=ps=>{ if(my!==run) return;
+      if(host){ if(shut!==o.full){ shut=o.full; pres({rm:{c:o.code,h:true,b:shut}}); }
+        for(const p of ps) if(inRoom(p)&&!p.presence.rm.h){ let g=guests.get(p.peer); if(!g||(g.p&&!o.ps.includes(g.p))){ if(g&&p.presence.hi?.i===g.p.id) continue; guests.set(p.peer,g={link:l,p:null}); } fresh(p,m=>fromGuest(g,m)); if(!g.p&&!o.full&&p.presence.hi) fromGuest(g,p.presence.hi); if(my!==run) return; }
+        for(const [k,g] of guests) if(!ps.some(p=>p.peer===k&&inRoom(p))){ guests.delete(k); from.delete(k); if(g.p) gone(g.p); } return; }
+      const p=ps.find(p=>boss?p.peer===boss&&inRoom(p):inRoom(p)&&p.presence.rm.h); if(!p){ if(boss) return drop('Tuan bilik dah keluar.'); if(Date.now()-t0>30000) drop('Bilik tak dijumpai. Kalau nama kawan tak muncul dalam senarai, dia belum bersambung ke game ini.'); return; }
+      if(!boss){ boss=p.peer; upGuest(l); } fresh(p,fromHost); };
+    onPeers=look; if(host){ cast=put; openHost(); } look(L.peers()); }
+  const via=(h,my)=>globalThis.claude?.use?viaRoom(h,my):viaPeer(h,my);
+  o.create=()=>{ drop(); o.host=true; o.id=uid(); o.n=0; o.code=newCode(); set('buka'); via(true,++run); };
+  o.join=c=>{ c=cleanCode(c); if(c.length!==5) return set('idle','Kod bilik ada 5 aksara.'); drop(); o.host=false; o.id=uid(); o.n=0; o.code=c; set('cari'); via(false,++run); };
+  return o; }

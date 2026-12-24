@@ -1,0 +1,28 @@
+// Fizik drag race: dikongsi oleh pemain dan lawan. Tiada grafik di sini.
+export const DIST=402, TOP=[13,22,32,43,56];
+export const BASE={hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,mawar:1.27,taring:1.3};
+export const PERF={enj:{name:'Enjin',desc:'Kuasa bertambah banyak',base:120},tur:{name:'Turbo',desc:'Kuasa tambahan',base:180},wgt:{name:'Ringankan badan',desc:'Lebih ringan, lebih cepat',base:100},gear:{name:'Kotak gear',desc:'Tukar gear lebih cepat',base:90},tyr:{name:'Tayar lumba',desc:'Lebih cengkaman ketika mula',base:70},nos:{name:'NOS',desc:'Butang pecutan sekali setiap lumba',base:300}};
+// statistik kereta: kuasa, gear, cengkaman (kit dan sayap besar tambah cengkaman)
+const GRIP={helang:.9,rimba:.5}; // pacuan semua roda
+export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; return s; };
+const base=(k,o)=>({pow:BASE[k]*(1+.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0)),gear:o.gear||0,grip:(o.tyr||0)+([0,.15,.3,.7,.5,.2,.45,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45][o.sp||0]||0)});
+export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true; r.nt=.9+.45*l; return true; };
+export const PMAX=4, perfCost=(k,l)=>Math.round(PERF[k].base*Math.pow(1.75,l)/5)*5;
+export const RIVALS=[
+ {name:'Si Comel',type:'hatch',paint:6,rim:2,st:0,pow:.84,q:.3,prize:30},
+ {name:'Abang Teh Tarik',type:'sedan',paint:3,rim:1,st:2,pow:.93,q:.4,prize:60},
+ {name:'Kak Wagon',type:'wagon',paint:4,rim:2,st:0,pow:1.0,q:.5,prize:100,kit:1},
+ {name:'Budak Rempit',type:'hatch',paint:5,rim:0,st:3,pow:1.07,q:.55,prize:180,sp:1},
+ {name:'Tauke Rim',type:'sedan',paint:7,rim:1,st:1,pow:1.14,q:.6,prize:300,kit:1,gl:1},
+ {name:'Cikgu Drift',type:'coupe',paint:1,rim:3,st:4,pow:1.22,q:.65,prize:500,sp:1},
+ {name:'Ribut Petang',type:'wagon',paint:2,rim:0,st:1,pow:1.33,q:.7,prize:900,kit:2,sp:1},
+ {name:'Hantu Highway',type:'sedan',paint:1,rim:3,st:2,pow:1.45,q:.75,prize:1600,kit:2,gl:4},
+ {name:'Puteri Nitro',type:'coupe',paint:6,rim:2,st:1,pow:1.58,q:.8,prize:2800,kit:1,sp:2,gl:2},
+ {name:'Raja Bandar',type:'coupe',paint:7,rim:0,st:3,pow:1.72,q:.85,prize:5000,kit:2,sp:2,gl:1}];
+export const runner=(pow,gear=0,tyr=0)=>({pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
+export const rpm=r=>r.v/TOP[r.g];
+export function launch(r,react){ if(r.on) return; r.on=true; const q=react<.28?2:react<.6?1:0; r.bt=q===2?.9:q?.5:0; r.boost=q===2?1.25:1.1; return q; }
+export function shift(r){ if(!r.on||r.sh>0||r.g>=4) return -1; const n=rpm(r), q=n>=.88&&n<=.965?2:n>=.78?1:0; r.g++; r.sh=.3-.045*r.gear; r.bt=q===2?.8:q?.4:0; r.boost=q===2?1.24:1.07; return q; }
+export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r); let a;
+  if(r.sh>0){ r.sh-=dt; a=-.6; } else { const tq=n>=1?0:Math.max(.35,1-1.7*(n-.78)**2); a=7.4*r.pow*tq*Math.pow(TOP[0]/TOP[r.g],.75); if(r.bt>0){ r.bt-=dt; a*=r.boost; } if(r.nt>0){ r.nt-=dt; a*=1.32; } a=Math.min(a,5.6+1.1*r.tyr+(r.bt>0?.8:0)+(r.nt>0?1.2:0)); }
+  a-=.0011*r.v*r.v; r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }

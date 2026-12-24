@@ -1,0 +1,27 @@
+// Akaun pemain di laman web sendiri: disimpan dalam Supabase (fungsi bk), atau Google Sheet melalui Apps Script.
+const AK='bk-akaun';
+export const PERANTI=(()=>{ const u=navigator.userAgent; return /iPhone|iPod/.test(u)?'iPhone':/iPad|Tablet/.test(u)||(/Android/.test(u)&&!/Mobile/.test(u))?'Tablet':/Android/.test(u)?'Android':'Komputer'; })();
+export function account({url,supa,state,record,apply,busy,change}){
+  const loc=/^http:\/\/(localhost|127\.0\.0\.1):\d+$/, sb=supa&&(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(supa.url||'')||loc.test(supa.url||''))&&supa.key?supa:null;
+  const o={on:!!sb||/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url||'')||/^http:\/\/(localhost|127\.0\.0\.1):\d+\/exec$/.test(url||''),me:null,st:'tiada'};
+  let dirty=false,timer=0,sending=false,held=null,sec=0,last=0;
+  try{ const m=JSON.parse(localStorage.getItem(AK)); if(m?.id&&m.token) o.me=m; }catch(e){}
+  const keep=()=>{ try{ o.me?localStorage.setItem(AK,JSON.stringify(o.me)):localStorage.removeItem(AK); }catch(e){} };
+  const set=s=>{ if(o.st!==s){ o.st=s; change(); } };
+  const post=async b=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),25000); try{ const q={...b,peranti:PERANTI}, r=sb?await fetch(sb.url+'/rest/v1/rpc/bk',{method:'POST',headers:{'Content-Type':'application/json',apikey:sb.key},body:JSON.stringify({q}),signal:c.signal}):await fetch(url,{method:'POST',body:JSON.stringify(q),redirect:'follow',signal:c.signal}); const j=await r.json(); return typeof j?.ok==='boolean'?j:{ok:false,ralat:'pelayan'}; }catch(e){ return {ok:false,ralat:'talian'}; }finally{ clearTimeout(t); } };
+  const take=p=>{ held=null; try{ const s=JSON.parse(p); if(s?.cars) apply(s,o.me.nama); }catch(e){} };
+  const out=()=>{ o.me=null; keep(); set('tiada'); };
+  const lost=r=>{ if(r==='sesi'||r==='sekat'){ out(); o.why=r; change(); return true; } return false; };
+  async function login(kind,nama,pin){ const r=await post({buat:kind,nama,pin}); if(!r.ok) return r.ralat; o.me={id:r.id,nama:r.nama,token:r.token,versi:r.versi}; o.why=''; keep(); if(r.progress) take(r.progress); else { apply(null,r.nama); dirty=true; later(500); } set('simpan'); return ''; }
+  o.daftar=(n,p)=>login('daftar',n,p); o.masuk=(n,p)=>login('masuk',n,p);
+  o.keluar=async()=>{ if(!o.me) return; await push(); const m=o.me; out(); post({buat:'keluar',id:m.id,token:m.token}); };
+  const body=()=>({buat:'simpan',id:o.me.id,token:o.me.token,versi:o.me.versi,progress:JSON.stringify(state()),rekod:record(),minit:Math.round(sec/6)/10});
+  async function push(){ clearTimeout(timer); timer=0; if(!o.me||!dirty||sending) return; sending=true; dirty=false; const s=sec, r=await post(body()); sending=false; if(!o.me) return;
+    if(r.ok){ sec-=s; o.me.versi=r.versi; keep(); set('simpan'); } else if(r.ralat==='lama'){ o.me.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } set('simpan'); } else if(!lost(r.ralat)){ dirty=true; set('gagal'); later(60000); } if(dirty&&!timer) later(); }
+  const later=(t=40000)=>{ clearTimeout(timer); timer=setTimeout(push,t); };
+  o.saved=()=>{ if(!o.me) return; dirty=true; if(!timer&&!sending) later(); };
+  o.tick=()=>{ if(!o.me) return; const n=performance.now(); if(!document.hidden&&last) sec+=Math.min(2,(n-last)/1000); last=n; if(held&&!busy()) take(held); };
+  o.start=async()=>{ if(!o.on||!o.me) return; set('sambung'); const r=await post({buat:'mula',id:o.me.id,token:o.me.token,versi:o.me.versi}); if(!o.me) return; if(r.ok){ o.me.nama=r.nama; o.me.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } set('simpan'); } else if(!lost(r.ralat)) set('gagal'); };
+  addEventListener('visibilitychange',()=>{ if(document.hidden&&o.me&&(dirty||sec>30)&&!sending){ dirty=true; push(); } });
+  return o; }
+export const RALAT={talian:'Tak dapat sambung. Semak internet awak.',sibuk:'Pelayan sibuk. Cuba sekejap lagi.',nama:'Username 3 hingga 12 aksara: huruf, nombor, ruang, - atau _',pin:'PIN mesti 6 nombor',ada:'Username itu dah diambil. Pilih nama lain, atau tekan Log masuk.',salah:'Username atau PIN salah',kunci:'Terlalu banyak cubaan. Tunggu 10 minit.',sekat:'Akaun ini disekat oleh pemilik game.',sesi:'Sila log masuk semula.',pelayan:'Pelayan ada masalah. Cuba lagi.',permintaan:'Pelayan ada masalah. Cuba lagi.'};
