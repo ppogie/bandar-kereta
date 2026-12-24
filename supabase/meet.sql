@@ -1,4 +1,4 @@
--- Car Meet: terbuka sendiri bila 50 pemain mendaftar. Hantar kereta, undi, 3 teratas naik podium.
+-- Car Meet: terbuka sendiri bila 30 pemain mendaftar. Hantar kereta, undi, 3 teratas naik podium.
 create table if not exists public.meet (no int primary key, mula timestamptz not null default now(), tamat timestamptz not null);
 create table if not exists public.meet_kereta (
   no int not null references public.meet(no) on delete cascade, id text not null references public.pemain(id) on delete cascade,
@@ -17,7 +17,7 @@ revoke all on public.meet, public.meet_kereta, public.meet_undi from public, ano
 create or replace function public.bk_meet(q jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
-  perlu constant int := 50; hari constant interval := interval '7 days'; had constant int := 3;
+  perlu constant int := 30; hari constant interval := interval '7 days'; had constant int := 3;
   me public.pemain; m public.meet; k public.meet_kereta; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex');
   buat text := coalesce(q->>'buat', ''); n int; jum int; buka boolean; tempat int; hadiah int := 0;
 begin
