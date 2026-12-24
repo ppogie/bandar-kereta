@@ -23,6 +23,9 @@ export const runner=(pow,gear=0,tyr=0)=>({pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,
 export const rpm=r=>r.v/TOP[r.g];
 export function launch(r,react){ if(r.on) return; r.on=true; const q=react<.28?2:react<.6?1:0; r.bt=q===2?.9:q?.5:0; r.boost=q===2?1.25:1.1; return q; }
 export function shift(r){ if(!r.on||r.sh>0||r.g>=4) return -1; const n=rpm(r), q=n>=.88&&n<=.965?2:n>=.78?1:0; r.g++; r.sh=.3-.045*r.gear; r.bt=q===2?.8:q?.4:0; r.boost=q===2?1.24:1.07; return q; }
+// angka untuk dipaparkan: dikira dengan fizik lumba yang sama, tukar gear pada masa terbaik
+const SPEC=new Map();
+export function spec(k,o){ const s=stats(k,o), key=[s.pow.toFixed(4),s.gear,s.grip.toFixed(2)].join(); let q=SPEC.get(key); if(q) return q; const r=runner(s.pow,s.gear,s.grip); launch(r,0); let h=0; for(let i=0;i<4200;i++){ if(rpm(r)>.93) shift(r); stepRunner(r,1/60); if(!h&&r.v*3.6>=100) h=r.t; } q={hp:Math.round(s.pow*150),top:Math.round(r.v*3.6),h}; SPEC.set(key,q); return q; }
 export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r); let a;
   if(r.sh>0){ r.sh-=dt; a=-.6; } else { const tq=n>=1?0:Math.max(.35,1-1.7*(n-.78)**2); a=7.4*r.pow*tq*Math.pow(TOP[0]/TOP[r.g],.75); if(r.bt>0){ r.bt-=dt; a*=r.boost; } if(r.nt>0){ r.nt-=dt; a*=1.32; } a=Math.min(a,5.6+1.1*r.tyr+(r.bt>0?.8:0)+(r.nt>0?1.2:0)); }
   a-=.0011*r.v*r.v; r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }
