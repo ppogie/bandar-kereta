@@ -32,6 +32,6 @@ export function stepD(d,dt){ const ev=[], was=Math.floor(d.t); d.t+=dt; if(d.t<0
   return ev; }
 function bank(d,ev){ if(d.pend<=0) return; d.last=Math.round(d.pend); d.score+=d.last; if(d.last>d.bestC) d.bestC=d.last; d.pend=0; d.chain=0; d.mult=1; ev.push('simpan'); }
 export const stars=(i,s)=>TRACKS[i].star.filter(v=>s>=v).length;
-export const DPAY=[0,30,70,160,350,700,1200], DK=[.15,.35,.7,1.2];
+export const DPAY=[0,30,70,160,350,700,1200,1800,2500], DK=[.15,.35,.7,1.2];
 // pemandu automatik, untuk ujian
 export function auto(d,look=9){ const N=d.P.length, o=d.P[(d.at+look)%N], e=wrap(Math.atan2(-(o.z-d.z),o.x-d.x)-d.a); let k=0; for(let q=2;q<16;q++) k+=d.P[(d.at+q)%N].k; const g=e-d.diff*.3-d.w*.08; d.L=g>.09; d.R=g<-.09; d.D=Math.abs(k)>(d.dk||.45); }

@@ -127,7 +127,7 @@ begin
   update public.pemain_rahsia x set versi = x.versi + 1, progress = pr where x.id = p.id;
   update public.pemain x set akhir_main = now(),
     minit = x.minit + public.bk_had(q->'minit', 0, least(30, extract(epoch from now() - x.akhir_main) / 60 + 1)::numeric, 1),
-    duit = public.bk_had(r->'duit', 0, 1e12), tahap_kedai = public.bk_had(r->'tahap', 1, 6), bil_kereta = public.bk_had(r->'kereta', 1, 99),
+    duit = public.bk_had(r->'duit', 0, 1e12), tahap_kedai = public.bk_had(r->'tahap', 1, 12), bil_kereta = public.bk_had(r->'kereta', 1, 99),
     kereta_utama = left(regexp_replace(coalesce(r->>'utama', ''), '[^A-Za-z0-9 ]', '', 'g'), 20),
     drag_terbaik = case when dr >= 8 then dr end, lawan_dikalahkan = public.bk_had(r->'lawan', 0, 99), bintang_drift = public.bk_had(r->'drift', 0, 99),
     gunung_terbaik = case when gu >= 30 then gu end, pelanggan = public.bk_had(r->'layan', 0, 1e9)

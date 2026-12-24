@@ -6,8 +6,9 @@ export const KAD={
   gunung:['Cara panjat gunung',[['<span class="tns r">GAS</span>','Tahan <b>GAS</b> untuk mendaki, <b>BREK</b> untuk perlahan atau undur.'],['<span class="tns">◀ ▶</span>','Kawal arah. Elak batu, lubang dan tepi jalan runtuh.'],['<span class="tns">Set semula</span>','Tersangkut atau jatuh? Tekan <b>Set semula</b> untuk balik ke kem terakhir.']]]};
 export const BUKU=[
   ['Bengkel','Kereta masuk, tekan gelembung untuk mula kerja. Tekan berulang kali untuk siap cepat, kemudian tekan lagi untuk kutip duit. Kotak kiri atas ialah matlamat. Bila bertukar kuning, tekan untuk ambil hadiah.'],
-  ['Cepat kaya','Buka <b>Naik taraf</b>. Beli Mesin cuci dulu, kemudian buka kerja Tukar tayar, Tukar minyak dan Servis enjin sebab bayarannya lebih tinggi. Besarkan bengkel untuk tambah petak. <b>Pekerja robot</b> buat kerja tanpa awak tekan.'],
+  ['Cepat kaya','Buka <b>Naik taraf</b>. Beli Mesin cuci dulu, kemudian buka kerja Tukar tayar, Tukar minyak, Servis enjin dan Servis elektrik sebab bayarannya lebih tinggi. Besarkan bengkel untuk tambah petak. <b>Pekerja robot</b> buat kerja tanpa awak tekan.'],
   ['VIP dan serpihan rare','Pelanggan <b>VIP</b> bayar 4 kali ganda kalau siap dalam 45 saat, dan beri 1 serpihan. Kumpul 15 serpihan untuk bina Kapsul 60 di Pusat kereta.'],
+  ['Kereta elektrik','Buka kerja <b>Servis elektrik</b> di Naik taraf, dan kereta elektrik mula datang tukar bateri. Lepas itu pasang <b>Pengecas elektrik</b> di tempat letak kereta sebelah kanan. Kereta elektrik cas sendiri dan terus bayar, awak tak perlu tekan apa-apa.'],
   ['Kereta dan enjin','Buka <b>Kereta saya</b>. Tekan &lt; dan &gt; untuk tengok kereta lain. Bahagian <b>Enjin</b> buat kereta lebih laju. Tekan warna atau barang untuk cuba dulu, duit hanya ditolak bila tekan Pasang.'],
   ['Drag race','Tekan <b>Jalan!</b> sebaik lampu hijau. Tukar gear bila jarum dalam <b>zon hijau</b>. Guna <b>NOS</b> selepas kereta mula laju. Kalau kalah, naik taraf enjin, turbo dan tayar.'],
   ['Drift','Tahan <b>DRIFT</b> sambil membelok. Lagi lama dan lagi serong, lagi banyak mata. Sambung drift untuk naikkan combo, tapi jangan langgar tepi.'],

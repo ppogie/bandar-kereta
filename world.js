@@ -6,7 +6,7 @@ export const FONT={A:'01110 10001 11111 10001 10001',B:'11110 10001 11110 10001 
 0:'01110 10011 10101 11001 01110',1:'00100 01100 00100 00100 01110',2:'11110 00001 01110 10000 11111',3:'11110 00001 01110 00001 11110',4:'10010 10010 11111 00010 00010',5:'11111 10000 11110 00001 11110',6:'01110 10000 11110 10001 01110',7:'11111 00001 00010 00100 00100',8:'01110 10001 01110 10001 01110',9:'01110 10001 01111 00001 01110',
 '-':'000 000 111 000 000',_:'0000 0000 0000 0000 1111',' ':'000 000 000 000 000'};
 // Petak 1-2 asal; petak 3-4 dibina ke kiri bila garaj dibesarkan. n = bilangan petak.
-export const BAYS=[4.3,-4.3,-12.8,-21.3,-29.8,-38.3], BZ=-3.4, AZ=-3.9, ANG=Math.PI/3, LOTX=13.7, STEP=8.5, ROW=4, F2=4.4;
+export const BAYS=[4.3,-4.3,-12.8,-21.3,-29.8,-38.3,-46.8,-55.3], BZ=-3.4, AZ=-3.9, ANG=Math.PI/3, LOTX=13.7, STEP=8.5, ROW=4, F2=4.4;
 // n = tahap kedai (petak kerja). Tingkat 1: bengkel. Tingkat 2: showroom, hanya bila sr dibina.
 // petak servis menyerong 60 darjah: lorong (z=3) > selekoh jejari 4 > garis lurus ke tengah petak
 const AR=4, AS=(3-AZ-AR*(1-Math.cos(ANG)))/Math.sin(ANG), AC=AR*ANG; export const AP=AC+AS, AX=AR*Math.sin(ANG)+AS*Math.cos(ANG); // panjang laluan, jarak x dari mula selekoh ke petak
@@ -21,8 +21,8 @@ export const upRows=n=>Math.ceil(n/2)+1, slotZ=(n,r)=>-1.6+(backWall(n)+1.6)/upR
 export const pod=(n,sr)=>sr?{x:slotX(0),y:F2+.23,z:slotZ(n,0)}:{x:LOTX,y:.05,z:-3.2};
 // kereta lain di tempat letak: [x, z, arah]
 export const PARKED=[[13.7,-9.2,0],[27.5,-6.2,Math.PI],[27.5,-12.2,Math.PI],[13.7,-12.2,0]];
-const street=n=>{ const L=leftEdge(n); return [L-11.2,L-20,21.5,33].slice(0,7-n); };
-export const lamps=(n,sr)=>{ const pd=pod(n,sr); const a=[...BAYS.slice(0,n).map(x=>[x,3.6,-4,5.6]),[pd.x,pd.y+3.4,pd.z,4.2],...street(n).map(x=>[x,4.6,.2,5.5])]; while(a.length<8) a.push([0,-99,0,1]); return a; };
+const street=n=>{ const L=leftEdge(n); return [L-11.2,L-20,21.5,33].slice(0,Math.max(0,7-n)); };
+export const lamps=(n,sr)=>{ const pd=pod(n,sr); const a=[...BAYS.slice(0,n).map(x=>[x,3.6,-4,5.6]),[pd.x,pd.y+3.4,pd.z,4.2],...street(n).map(x=>[x,4.6,.2,5.5])]; while(a.length<8) a.push([0,-99,0,1]); return a.slice(0,8); };
 export const driftLamps=id=>{ const Q=path(id), N=Q.length, m=Math.round(N/20), a=[]; for(let k=0;k<m;k++){ const o=Q[Math.floor((k+.5)*N/m)], s=k%2?1:-1; a.push([o.x+o.nx*s*(HW+2.4),4.6,o.z+o.nz*s*(HW+2.4)]); } return a; };
 export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   const L=leftEdge(n), GW=9-L, GX=(L+9)/2, BK=backWall(n), DP=-1.5-BK;
@@ -160,20 +160,21 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
     return base.build(); }
   if(n===-1||n===-2||n===-9||n===-9.5){ const st=n===-1||n===-9; for(let i=0;i<(n<-8?12:8);i++) for(let j=0;j<(st?1:3);j++) box(j*.5,.012,1.5+i*.85,.5,.02,.85,(i+j)%2||st?'#f4efe2':'#1b1a20');
     for(const x of[-2.6,2.6]) box(x,0,.1,.2,4.2,.2,'#33323c'); box(0,3.1,.12,6,1.5,.2,st?'#31545c':'#c4483a'); box(0,4.6,.12,6.2,.1,.3,'#f1e6cc'); box(0,3.05,.12,6.2,.1,.3,'#f1e6cc'); text(st?'MULA':'TAMAT',0,3.35,.24,.19,'#ffe7a3'); return base.build(); }
-  // tanah
-  box(0,-.3,-10,170,.3,16,'#6f6a72');                      // kawasan belakang
-  box(0,-.3,-.7,170,.36,3.4,'#8b8488');                    // kaki lima
-  for(let x=-82;x<82;x+=2.4) box(x,.055,.93,1.2,.02,.16,(Math.round((x+82)/2.4)%2)?'#e9e2d2':'#2b2a31');
-  box(0,-.3,4.6,170,.3,7.4,'#4a4954');                     // jalan
-  for(let x=-82;x<82;x+=3.4) box(x,-.005,4.6,1.7,.02,.13,'#e8dfc4');
-  box(0,-.005,1.3,170,.02,.09,'#c9a544'); box(0,-.005,7.95,170,.02,.09,'#c9a544');
-  box(0,-.3,9.4,170,.4,2.2,'#8b8488');
-  for(let x=-82;x<82;x+=2.4) box(x,.095,8.38,1.2,.02,.14,(Math.round((x+82)/2.4)%2)?'#e9e2d2':'#2b2a31');
-  box(0,-.3,45,170,.38,69,'#3f6146');
+  // tanah. EX = panjang tambahan ke kiri untuk kedai tahap 7 dan 8
+  const EX=Math.max(0,-43-L), XA=-82-Math.ceil(EX/20.4)*20.4;
+  box(-EX/2,-.3,-10,170+EX,.3,16,'#6f6a72');                      // kawasan belakang
+  box(-EX/2,-.3,-.7,170+EX,.36,3.4,'#8b8488');                    // kaki lima
+  for(let x=XA;x<82;x+=2.4) box(x,.055,.93,1.2,.02,.16,(Math.round((x+82)/2.4)%2)?'#e9e2d2':'#2b2a31');
+  box(-EX/2,-.3,4.6,170+EX,.3,7.4,'#4a4954');                     // jalan
+  for(let x=XA;x<82;x+=3.4) box(x,-.005,4.6,1.7,.02,.13,'#e8dfc4');
+  box(-EX/2,-.005,1.3,170+EX,.02,.09,'#c9a544'); box(-EX/2,-.005,7.95,170+EX,.02,.09,'#c9a544');
+  box(-EX/2,-.3,9.4,170+EX,.4,2.2,'#8b8488');
+  for(let x=XA;x<82;x+=2.4) box(x,.095,8.38,1.2,.02,.14,(Math.round((x+82)/2.4)%2)?'#e9e2d2':'#2b2a31');
+  box(-EX/2,-.3,45,170+EX,.38,69,'#3f6146');
   // bukaan masuk garaj
   box(GX,.052,-.7,GW+2,.02,3.3,'#77727b');
   // rupa bangunan ikut tahap: 1 pondok zink, 2-3 garaj, 4+ pusat kereta
-  const Q=n===1?{w:'#a9b0b5',t:'#8d959b',b:'#8a5a3a',f:'#6f6a70',r:'#8a5a44',s:'#5b3a26',trim:'#b98552'}:n<4?{w:'#d9c9a8',t:'#f1e6cc',b:'#3f7f86',f:'#85818c',r:'#6d3a37',s:'#8e2420',trim:'#f1e6cc'}:{w:'#e8e4e0',t:'#ffffff',b:'#24456b',f:'#8f909c',r:'#2f3a52',s:'#16243b',trim:'#ffcf5a'};
+  const Q=n===1?{w:'#a9b0b5',t:'#8d959b',b:'#8a5a3a',f:'#6f6a70',r:'#8a5a44',s:'#5b3a26',trim:'#b98552'}:n<4?{w:'#d9c9a8',t:'#f1e6cc',b:'#3f7f86',f:'#85818c',r:'#6d3a37',s:'#8e2420',trim:'#f1e6cc'}:n>6?{w:'#dfe5ee',t:'#ffffff',b:'#3b2168',f:'#8b8da3',r:'#2a2142',s:'#23113e',trim:'#38f0ff'}:{w:'#e8e4e0',t:'#ffffff',b:'#24456b',f:'#8f909c',r:'#2f3a52',s:'#16243b',trim:'#ffcf5a'};
   const MZ=(BK-1.6)/2, sx=s=>GX+s*(GW/2+.15);
   box(GX,.06,-1.5-DP/2,GW+.4,.03,DP,Q.f,8);
   if(n>1) for(let r=0;r<Math.ceil(n/2);r++) for(let c=0;c<n;c++) if((r+c)%2&&c>=washN(n)) box(slotX(c),.075,-5-ROW*(r+.5),STEP,.012,ROW,n<4?'#77737f':'#a2a3b0',8);
@@ -240,13 +241,13 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   for(const x of BAYS.slice(0,svc&&n>1?washN(n):n)){ for(const s of[-1,1]) box(x+s*2.95,.092,-3.4,.09,.015,2.6,'#f1e6cc'); box(x,.092,-4.75,5.9,.015,.09,'#f1e6cc'); }
   b=city;
   // rumah kedai
-  let i=0; for(let x=(n<6?L-STEP:L)-22.8;x>-82;x-=5.4) shop(x,5.2,i++); i=3; for(let x=33.4;x<82;x+=5.4) shop(x,5.2,i++);
+  let i=0; for(let x=(n<6?L-STEP:L)-22.8;x>-82-EX;x-=5.4) shop(x,5.2,i++); i=3; for(let x=33.4;x<82;x+=5.4) shop(x,5.2,i++);
   // lampu jalan (kekal dalam lapisan bandar)
   for(const x of street(n)){ box(x,.05,.55,.14,5,.14,'#33323c'); box(x,.05,.55,.3,.4,.3,'#33323c'); box(x,4.95,.2,.12,.12,1.1,'#33323c'); box(x,4.84,-.15,.34,.12,.5,'#fff0b8',2); }
   // pokok, pasu, kon
   palm((n<6?L-STEP:L)-1.2,-3,4.6); b=base; palm(-26,10.2,3.6); palm(27,10.4,3.4);
-  for(let x=-80,k=0;x<80;x+=3.1,k++){ bush(x,10.9+(k%3)*.35,.55+(k%4)*.09,k%2?'#3f7a50':'#376b4b'); if(k%2) for(let j=0;j<3;j++) box(x-.4+j*.4,.62+(j%2)*.13,11.25+(k%3)*.35,.13,.13,.13,'#e2433f'); }
-  for(let x=-80,k=0;x<80;x+=7.3,k++){ bush(x,15+(k%2)*2.6,1+(k%3)*.25,'#2f5c43'); bush(x+3,20+(k%3)*2,1.3,'#2b533f'); }
+  for(let x=-80-EX,k=0;x<80;x+=3.1,k++){ bush(x,10.9+(k%3)*.35,.55+(k%4)*.09,k%2?'#3f7a50':'#376b4b'); if(k%2) for(let j=0;j<3;j++) box(x-.4+j*.4,.62+(j%2)*.13,11.25+(k%3)*.35,.13,.13,.13,'#e2433f'); }
+  for(let x=-80-EX,k=0;x<80;x+=7.3,k++){ bush(x,15+(k%2)*2.6,1+(k%3)*.25,'#2f5c43'); bush(x+3,20+(k%3)*2,1.3,'#2b533f'); }
   const cone=(x,z)=>{ const g=new T.CylinderGeometry(.04,.19,.55,8); g.translate(x,.36,z); b.add(g,'#f0672a',0,P()); box(x,.06,z,.44,.05,.44,'#f0672a'); const h=new T.CylinderGeometry(.095,.13,.13,8); h.translate(x,.37,z); b.add(h,'#f7f1e2',0,P()); };
   cone(10.2,-2.4); cone(L-.9,-2.6);
   for(const x of[11.9,18.5]){ box(x,.05,-1.1,.7,.45,.5,'#a8583f'); bush(x,-1.1,.42); }
@@ -274,7 +275,7 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   b=city; box(LOTX,.034,-3.2,5.2,.012,2.7,'#6a5a3a'); box(PM+9.3,.03,-1.9,.12,3.1,.12,'#33323c'); box(PM+9.3,2.3,-1.82,1.5,1.5,.1,'#1f5fa8'); text('P',PM+9.3,2.58,-1.74,.19,'#ffffff');
   strip(PM+PW/2+27,53,.32,G2,-9.2,RZ+2.8); for(let q=0;q<12;q++) tree(PM+PW/2+1+(q*6.1)%40,-11.5-(q*4.3)%Math.max(3,-RZ-15),1+(q%3)*.2);
   // pagar hidup di hujung
-  b=city; for(let x=-84,q=0;x<84;x+=2.1,q++) if(!(BK-ROW<-15.5&&x>L-STEP-1&&x<10.5)) bush(x,-17.2,.85+(q%3)*.13,q%2?'#3f7a50':'#376b4b');
+  b=city; for(let x=-84-EX,q=0;x<84;x+=2.1,q++) if(!(BK-ROW<-15.5&&x>L-STEP-1&&x<10.5)) bush(x,-17.2,.85+(q%3)*.13,q%2?'#3f7a50':'#376b4b');
   // sebelah belakang jalan
   for(let q=0;q<60;q++){ const x=-60+(q*17.3)%118, z=RZ-5.5-(q*7.7)%30; b=lot; q%3?tree(x,z,1+(q%4)*.2):bush(x,z,1.1+(q%4)*.2,'#376b4b'); }
   return {base:base.build(),city:city.build(),roof:roof.build(),lot:lot.build(),up:upF.build(),top:top.build()};

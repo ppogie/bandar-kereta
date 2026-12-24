@@ -1,12 +1,13 @@
 // Buku garaj: tahap tanpa had, misi berganti, album pelanggan. Logik sahaja, tiada grafik.
 import {COMMON,NPC} from './cars.js';
-export const XP={cuci:1,tayar:2,minyak:3,enjin:5}, ALBUM=[...COMMON,...NPC], TIER=[1,10,50,200], TW=[1,4,10,30], VIPT=45, SERP=15;
+export const XP={cuci:1,tayar:2,minyak:3,enjin:5,ev:7}, ALBUM=[...COMMON,...NPC], TIER=[1,10,50,200], TW=[1,4,10,30], VIPT=45, SERP=15;
 export const VNAME=['Datuk Enjin','Puan Laju','Tauke Emas','Cik Turbo','Kapten Drift','Prof Piston','Nenek Racer','Tok Penghulu'];
 const RANK=[[1,'Bengkel baru'],[5,'Bengkel kampung'],[10,'Bengkel pekan'],[15,'Bengkel bandar'],[20,'Otai bengkel'],[30,'Lagenda bengkel'],[50,'Dewa bengkel']];
 export const need=n=>20+12*n, rank=n=>RANK.filter(r=>n>=r[0]).pop()[1];
 export const level=xp=>{ let n=1; while(xp>=need(n)){ xp-=need(n); n++; } return {n,xp,of:need(n)}; };
 const M={ // teks, asas bilangan, berat hadiah, syarat, lumba?
   cuci:['Cuci {n} kereta',8,4,()=>true],tayar:['Tukar tayar {n} kali',7,5,s=>s.jobs.includes('tayar')],minyak:['Tukar minyak {n} kali',6,5,s=>s.jobs.includes('minyak')],enjin:['Servis {n} enjin',5,6,s=>s.jobs.includes('enjin')],
+  ev:['Servis {n} kereta elektrik',4,7,s=>s.jobs.includes('ev')],cas:['Cas {n} kereta elektrik',4,6,s=>s.chg>0],
   layan:['Layan {n} pelanggan',18,6,()=>true],vip:['Layan {n} pelanggan VIP',2,8,s=>s.served>=15],puncak:['Layan {n} pelanggan masa waktu puncak',4,6,s=>s.served>=30],
   drag:['Menang drag race {n} kali',2,6,()=>true,1],drift:['Habiskan {n} pusingan drift',2,6,s=>s.beat>=1,1],gunung:['Sampai puncak gunung {n} kali',1,7,s=>s.beat>=2,1]};
 export function buku(s){ // pastikan simpanan lengkap; pemain lama terus dapat tahap ikut pelanggan yang pernah dilayan
