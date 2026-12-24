@@ -15,6 +15,7 @@ export const S={
   splash:()=>{ hit({t:.5,f:1500,to:500,q:.6,v:.22,atk:.01}); hit({t:.8,f:3200,to:1200,q:.8,v:.08,atk:.06}); },
   clunk:()=>{ hit({t:.06,f:420,q:2,v:.3}); beep(95,.07,'sine',.16,50); },
   bov:(k=1)=>{ hit({t:.16+.06*k,f:3800,to:1100,q:1.6,v:.05+.05*k}); for(let i=0;i<3;i++) hit({t:.05,f:2600-i*400,q:4,v:.05*k,at:C?C.currentTime+.1+i*.055:0}); },
+  letup:()=>letup(3,1),
   pop:()=>{ hit({t:.09,f:500,to:160,q:.8,v:.32,type:'lowpass'}); },
   nos:()=>{ hit({t:1.5,f:5200,to:2400,q:.8,v:.13,atk:.05}); beep(120,1.1,'sawtooth',.035,420); },
   wrench:(n=9)=>{ if(!ok()) return; for(let i=0;i<n;i++) burst({t:.034,f:1900+Math.random()*500,q:3,v:.13,at:C.currentTime+i*.042}); },
@@ -32,15 +33,25 @@ export function loop(k,level,{f=900,q=.6,type='bandpass',v=.08}={}){ if(!C||C.st
 // watak bunyi setiap ekzos: [nada, cerah, garau, kuat]
 const EXS=[[1,1,0,1],[1,1.3,0,1.22],[.86,1.2,.12,1.35],[1.04,1.45,0,1.22],[1.08,1.65,0,1.2],[.95,1.4,.15,1.3],[1,1.35,.05,1.22],[.8,1,.3,1.35],[1.15,1.9,.1,1.4],[1.1,1.7,0,1.28],[.96,1.25,.05,1.2],[.72,1.05,.3,1.5],[1.2,1.6,.25,1.4],[1.03,1.5,.05,1.25],[1.25,1.35,-.08,1.05],[1.16,1.55,0,1.15],[1.06,1.8,.05,1.25],[.9,1.75,.1,1.35],[.84,1.3,.25,1.4],[.76,.95,.4,1.5]];
 export const ENG={daulat:{p:29,r:6.4,g:.04,c:.95,v:.9,w:.01},belalang:{p:46,r:6.4,g:.16,c:1.3,v:1.05,w:.014},volta:{p:118,r:7.6,g:0,c:1.9,v:.62,o:['sine','sine','triangle'],w:.034},halilintar:{p:39,r:7.4,g:.28,c:1.7,v:1.15,o:['sawtooth','sawtooth','square'],w:.018},kapsul:{p:64,r:6.8,g:.85,c:1.5,v:.95,o:['triangle','sine','square'],w:.03},senja:{p:33,r:5.4,g:.4,c:.85,v:1.05},taufan:{p:30,r:6,g:.5,c:1,v:1.1},hatch:{p:36,r:5.6,g:.12,c:1},sedan:{p:34,r:5.2,g:.1,c:.9},wagon:{p:32,r:5,g:.12,c:.85},coupe:{p:40,r:6.2,g:.1,c:1.15},cili:{p:50,r:6,g:.18,c:1.2,v:.8},pikap:{p:26,r:4,g:.5,c:.6},van:{p:29,r:4.2,g:.34,c:.65},rimba:{p:27,r:4.4,g:.42,c:.7},bara:{p:38,r:6,g:.16,c:1.05},kubik:{p:35,r:5.8,g:.36,c:.95,v:1.1},pelanduk:{p:42,r:6.4,g:.26,c:1.1,v:1.05},otai:{p:25,r:5.2,g:.75,c:.75,v:1.25},mawar:{p:44,r:7,g:.05,c:1.35},taring:{p:31,r:6.4,g:.3,c:1.15,v:1.2},helang:{p:33,r:6,g:.38,c:1.05,v:1.1}};
+// watak letupan ekzos: k kuat, d dalam (lebih besar lebih rendah). Ekzos asal hanya letup kecil
+export const letupan=ex=>{ const X=EXS[ex]||EXS[0]; return ex?{k:.55+.5*(X[3]-1)+X[2]*.4,d:1/Math.min(1.12,X[0]),n:3+Math.round((X[3]-1)*6)}:{k:.26,d:.85,n:1}; };
+// satu letupan: tendangan bass, badan hingar rendah dan retak tajam di hadapan
+function bang(at,k,d){ k=Math.min(.78,k); const o=C.createOscillator(), w=C.createWaveShaper(), g=C.createGain(), L=.13+.1*d; w.curve=TANH; o.type='sine'; o.frequency.setValueAtTime(190/d,at); o.frequency.exponentialRampToValueAtTime(44/d,at+L*.8); g.gain.setValueAtTime(.0001,at); g.gain.exponentialRampToValueAtTime(.34*k,at+.004); g.gain.exponentialRampToValueAtTime(.0001,at+L); o.connect(w).connect(g).connect(fx); o.start(at); o.stop(at+L+.03);
+  burst({t:.1+.05*d,f:420/d,to:110/d,q:.7,v:.42*k,type:'lowpass',at,atk:.002}); burst({t:.035,f:1500+Math.random()*900,to:600,q:.9,v:.2*k,at,atk:.001}); }
+const TANH=Float32Array.from({length:257},(_,i)=>Math.tanh((i-128)/128*3.2));
+// letup-letup: n letupan dengan jarak rawak, makin lama makin perlahan. Pulangkan masa setiap satu (saat) untuk api
+export function letup(ex,n,k=1){ const q=letupan(ex), T=[]; let t=0; for(let i=0;i<n;i++){ T.push(t); t+=.045+Math.random()*.085+(Math.random()<.25?.09:0); } if(ok()) T.forEach((u,i)=>bang(C.currentTime+.005+u,q.k*k*(1-.55*i/n)*(.75+Math.random()*.4),q.d*(.9+Math.random()*.25))); return T; }
 export class Engine{
   constructor(){ this.on=false; }
   make(){ const g=this.g=C.createGain(), lp=this.lp=C.createBiquadFilter(), am=this.am=C.createGain(), pan=this.pan=C.createStereoPanner?C.createStereoPanner():null; g.gain.value=0; lp.type='lowpass'; lp.Q.value=1.2; am.gain.value=1; this.o=[['sawtooth',1,.5],['square',.5,.34],['sawtooth',2.01,.16]].map(([t,m,v])=>{ const o=C.createOscillator(), q=C.createGain(); o.type=t; q.gain.value=v; o.connect(q).connect(lp); o.start(); o.m=m; return o; });
     const l=this.l=C.createOscillator(), lg=this.lg=C.createGain(); l.type='triangle'; l.connect(lg).connect(am.gain); l.start(); lp.connect(am).connect(g);
+    // bass dalam: setengah nada enjin, dihangatkan supaya masih kedengaran pada pembesar suara telefon
+    const b=this.b=C.createOscillator(), bw=C.createWaveShaper(), bg=this.bg=C.createGain(), bl=C.createBiquadFilter(); b.type='sine'; bw.curve=TANH; bl.type='lowpass'; bl.frequency.value=420; bg.gain.value=0; b.connect(bw).connect(bl).connect(bg).connect(am); b.start();
     const s=this.s=C.createBufferSource(), sb=this.sb=C.createBiquadFilter(), sg=this.sg=C.createGain(); s.buffer=noise; s.loop=true; sb.type='bandpass'; sb.Q.value=.8; sg.gain.value=0; s.connect(sb).connect(sg).connect(g); s.start();
     const w=this.w=C.createOscillator(), wg=this.wg=C.createGain(); w.type='sine'; wg.gain.value=0; w.connect(wg).connect(g); w.start(); pan?g.connect(pan).connect(fx):g.connect(fx); this.on=true; }
   // n putaran 0..1, load pedal 0..1, vol 0..1
   set(kind,n,load,vol,{ex=0,turbo=0,pan=0}={}){ if(!C||C.state!=='running') return; if(!this.on){ if(vol<=.001) return; this.make(); } const e=ENG[kind]||ENG.hatch, X=EXS[ex]||EXS[0], t=(this.e!==e&&(this.e=e,this.o.forEach((o,i)=>o.type=(e.o||['sawtooth','square','sawtooth'])[i])),C.currentTime), k=.035, f=e.p*X[0]*(1+(e.r-1)*Math.min(1.06,Math.max(0,n)))*(n>1?1+Math.sin(t*150)*.03:1);
-    for(const o of this.o) o.frequency.setTargetAtTime(f*o.m,t,k); this.l.frequency.setTargetAtTime(f*.25,t,k); this.lg.gain.setTargetAtTime(Math.max(.03,e.g+X[2])*(.75-.4*n),t,k); this.lp.frequency.setTargetAtTime((260+1900*n*n+700*load)*e.c*X[1],t,.05); this.sb.frequency.setTargetAtTime(500+2600*n,t,.05); this.sg.gain.setTargetAtTime(.05+.16*load*n,t,.05);
+    for(const o of this.o) o.frequency.setTargetAtTime(f*o.m,t,k); this.l.frequency.setTargetAtTime(f*.25,t,k); this.b.frequency.setTargetAtTime(Math.max(34,f*.5),t,k); this.bg.gain.setTargetAtTime(kind==='volta'?0:(ex?Math.min(.42,.32+.25*(X[3]-1)+.2*X[2]):.12)*(.6+.4*load),t,.06); this.lg.gain.setTargetAtTime(Math.max(.03,e.g+X[2])*(.75-.4*n),t,k); this.lp.frequency.setTargetAtTime((260+1900*n*n+700*load)*e.c*X[1],t,.05); this.sb.frequency.setTargetAtTime(500+2600*n,t,.05); this.sg.gain.setTargetAtTime(.05+.16*load*n,t,.05);
     this.w.frequency.setTargetAtTime(1500+5200*n*n,t,.12); this.wg.gain.setTargetAtTime((turbo*.022+(e.w||0))*n*Math.max(load,e.w?.5:0),t,.09); this.g.gain.setTargetAtTime(vol*.15*(e.v||1)*X[3]*(.55+.45*load),t,.05); this.pan?.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,pan)),t,.1); }
   off(){ if(this.on) this.g.gain.setTargetAtTime(0,C.currentTime,.08); } }
 /* ---------- muzik: penjujuk 16 langkah ---------- */
