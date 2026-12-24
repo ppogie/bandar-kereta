@@ -6,8 +6,11 @@ export const FONT={A:'01110 10001 11111 10001 10001',B:'11110 10001 11110 10001 
 0:'01110 10011 10101 11001 01110',1:'00100 01100 00100 00100 01110',2:'11110 00001 01110 10000 11111',3:'11110 00001 01110 00001 11110',4:'10010 10010 11111 00010 00010',5:'11111 10000 11110 00001 11110',6:'01110 10000 11110 10001 01110',7:'11111 00001 00010 00100 00100',8:'01110 10001 01110 10001 01110',9:'01110 10001 01111 00001 01110',
 '-':'000 000 111 000 000',_:'0000 0000 0000 0000 1111',' ':'000 000 000 000 000'};
 // Petak 1-2 asal; petak 3-4 dibina ke kiri bila garaj dibesarkan. n = bilangan petak.
-export const BAYS=[4.3,-4.3,-12.8,-21.3,-29.8,-38.3], BZ=-3.4, LOTX=13.7, STEP=8.5, ROW=4, F2=4.4;
+export const BAYS=[4.3,-4.3,-12.8,-21.3,-29.8,-38.3], BZ=-3.4, AZ=-3.9, ANG=Math.PI/3, LOTX=13.7, STEP=8.5, ROW=4, F2=4.4;
 // n = tahap kedai (petak kerja). Tingkat 1: bengkel. Tingkat 2: showroom, hanya bila sr dibina.
+// petak servis menyerong 60 darjah: lorong (z=3) > selekoh jejari 4 > garis lurus ke tengah petak
+const AR=4, AS=(3-AZ-AR*(1-Math.cos(ANG)))/Math.sin(ANG), AC=AR*ANG; export const AP=AC+AS, AX=AR*Math.sin(ANG)+AS*Math.cos(ANG); // panjang laluan, jarak x dari mula selekoh ke petak
+export const slant=(bx,s)=>{ const x0=bx-AX; if(s<=0) return [x0+s,3,0]; if(s<AC){ const a=s/AR; return [x0+AR*Math.sin(a),3-AR*(1-Math.cos(a)),a]; } const r=s-AC; return [x0+AR*Math.sin(ANG)+r*Math.cos(ANG),3-AR*(1-Math.cos(ANG))-r*Math.sin(ANG),ANG]; };
 export const backWall=n=>-5-ROW*Math.ceil(n/2);
 export const leftEdge=n=>-9-STEP*(n-2);
 // zon: petak paling kanan untuk cuci, selebihnya servis. wallX = kedudukan dinding pembahagi.
@@ -19,7 +22,7 @@ export const PARKED=[[13.7,-9.2,0],[27.5,-6.2,Math.PI],[27.5,-12.2,Math.PI],[13.
 const street=n=>{ const L=leftEdge(n); return [L-11.2,L-20,21.5,33].slice(0,7-n); };
 export const lamps=(n,sr)=>{ const pd=pod(n,sr); const a=[...BAYS.slice(0,n).map(x=>[x,3.6,-4,5.6]),[pd.x,pd.y+3.4,pd.z,4.2],...street(n).map(x=>[x,4.6,.2,5.5])]; while(a.length<8) a.push([0,-99,0,1]); return a; };
 export const driftLamps=id=>{ const Q=path(id), N=Q.length, m=Math.round(N/20), a=[]; for(let k=0;k<m;k++){ const o=Q[Math.floor((k+.5)*N/m)], s=k%2?1:-1; a.push([o.x+o.nx*s*(HW+2.4),4.6,o.z+o.nz*s*(HW+2.4)]); } return a; };
-export function world(n=2,sign='GARAJ BANDAR',sr=false){
+export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false){
   const L=leftEdge(n), GW=9-L, GX=(L+9)/2, BK=backWall(n), DP=-1.5-BK;
   const base=new Builder(), city=new Builder(), roof=new Builder(), lot=new Builder(), upF=new Builder(), top=new Builder(); let b=base; let part=1; const P=()=>part=part%200+1;
   const box=(x,y,z,w,h,d,c,m=0)=>b.box(x,y+h/2,z,w,h,d,c,m,P());
@@ -152,7 +155,7 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false){
     { const g=new T.CylinderGeometry(.34,.34,.16,14); g.rotateZ(Math.PI/2); g.translate(WX+.16,1.35,zc); b.add(g,'#d8302f',0,P()); const h=new T.CylinderGeometry(.2,.2,.2,12); h.rotateZ(Math.PI/2); h.translate(WX+.17,1.35,zc); b.add(h,'#26252d',0,P()); box(WX+.2,.1,zc+.3,.06,1.2,.06,'#26252d'); }
     // nama zon di dinding belakang
     for(const [t,x,c] of[['CUCI',wc,'#2f7fa8'],['SERVIS',sc,'#b5432c']]){ box(x,3.5,BK-.02,t.length*.9+.7,.74,.08,c); text(t,x,3.56,BK+.05,.12,'#ffffff'); } }
-  box(GX,.095,-5.02,GW,.012,.1,'#f2c230');
+  if(svc&&n>1) box((9+WX)/2,.095,-5.02,9-WX,.012,.1,'#f2c230'),box((WX+L)/2,.095,-6.75,WX-L,.012,.1,'#f2c230'); else box(GX,.095,-5.02,GW,.012,.1,'#f2c230');
   for(let i=L;i<8.9;i+=1.8) box(i+.9,.065,-1.62,.9,.04,.16,'#f2c230');
   if(n===1){ for(let i=0;i<19;i++) box(L+.25+i*.5,.06,BK-.2,.5,4.2,i%2?.26:.34,i%2?Q.w:Q.t); for(const x of[1.6,5.2]) box(x,.06+x*.1,BK-.02,1,.8,.05,'#9a6a4a'); box(GX,.06,BK-.02,GW,.3,.08,Q.b); }
   else { box(GX,.06,BK-.2,GW+.4,4.2,.3,Q.w); box(GX,.06,BK-.04,GW+.4,1.25,.05,Q.b); box(GX,1.3,BK-.03,GW+.4,.1,.07,Q.t); }
@@ -173,7 +176,8 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false){
     b=top; for(const s of[-1,1]) box(sx(s),F2+.62,MZ,.26,3.3,-1.6-BK,'#e9e2da'); for(let x=L;x<9.1;x+=STEP/2) box(x,F2+.16,-1.62,.1,3.7,.1,'#dff1f4'); box(GX,F2+2.75,-1.62,GW,.07,.08,'#dff1f4');
     box(GX,F2+3.9,MZ,GW+1,.3,-1.84-BK,Q.r); for(let i=L+1;i<9;i+=2) box(i,F2+4.2,MZ,.1,.06,-2-BK,'#8f98ad'); for(let c=0;c<n;c++) box(slotX(c),F2+3.8,-3.4,3.4,.1,.2,'#fff2c4',2); gear(F2+4.2); board(F2+3.7,1.2,sign,.17); }
   b=base;
-  for(const x of BAYS.slice(0,n)){ for(const s of[-1,1]) box(x+s*2.95,.092,-3.4,.09,.015,2.6,'#f1e6cc'); box(x,.092,-4.75,5.9,.015,.09,'#f1e6cc'); }
+  if(svc&&n>1) for(const x of BAYS.slice(washN(n),n)){ const c=Math.cos(ANG), s=Math.sin(ANG), mk=(lx,lz,w,d,col,y=.099)=>b.box(lx,y,lz,w,.015,d,col,0,P(),(u,v,q)=>[x+u*c+q*s,v,AZ-u*s+q*c]); mk(.05,0,5,2.7,'#5d5964',.09); for(const e of[-1,1]) mk(.05,e*1.42,5,.1,'#ffcf5a'); mk(2.55,0,.1,2.94,'#ffcf5a'); for(const e of[-1,1]) for(const q of[-1,1]) mk(q*1.3,e*1.9,.62,.62,'#4a4652'); }
+  for(const x of BAYS.slice(0,svc&&n>1?washN(n):n)){ for(const s of[-1,1]) box(x+s*2.95,.092,-3.4,.09,.015,2.6,'#f1e6cc'); box(x,.092,-4.75,5.9,.015,.09,'#f1e6cc'); }
   b=city;
   // rumah kedai
   let i=0; for(let x=(n<6?L-STEP:L)-22.8;x>-82;x-=5.4) shop(x,5.2,i++); i=3; for(let x=33.4;x<82;x+=5.4) shop(x,5.2,i++);
