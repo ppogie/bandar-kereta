@@ -57,7 +57,7 @@ const RARE=[['ac',7],['ac',8],['ac',9],['ac',10],['kit',8],['sp',8],['bn',7],['r
 const EVN={enj:'Motor elektrik',tur:'Bateri',gear:'Kawalan kuasa',nos:'Boost'}, pfN=(k,t)=>TYPES[t]?.ev&&EVN[k]||PERF[k].name;
 const LOOK=['paint','rim',...Object.keys(MODS)], hideMod=(k,t)=>(k==='bn'&&t==='van')||(k==='rf'&&LOADED.includes(t))||(k==='sp'&&(t==='taring'||t==='helang'))||((k==='ex'||k==='fl')&&!!TYPES[t]?.ev);
 // harga aksesori ikut kereta: kereta murah bayar sebahagian sahaja, tak pernah lebih daripada harga penuh
-const HK={hatch:.3,cili:.35,sedan:.4,wagon:.45,van:.5,pikap:.55,coupe:.6,rimba:.7,bara:.75,otai:.8,helang:.85,pelanduk:.9}, forCar=(c,n)=>Math.max(5,Math.round(n*(HK[c]||1)/5)*5);
+const HK={belalang:.62,hatch:.3,cili:.35,sedan:.4,wagon:.45,van:.5,pikap:.55,coupe:.6,rimba:.7,bara:.75,otai:.8,helang:.85,pelanduk:.9}, forCar=(c,n)=>Math.max(5,Math.round(n*(HK[c]||1)/5)*5);
 const modCost=(k,i,c)=>i?forCar(c,MODS[k].xc?.[i]||MODS[k].cost):0;
 const norm=o=>({...Object.fromEntries([...LOOK,...Object.keys(PERF)].map(k=>[k,0])),...o});
 const COST={paint:40,rim:60}, UPG={cuci:{name:'Mesin cuci',desc:'Cuci lebih laju',base:40},tayar:{name:'Alat bengkel',desc:'Tayar, minyak, enjin dan elektrik lebih laju',base:110},bayar:{name:'Nama baik',desc:'Bayaran naik 15%',base:90},kerja:{name:'Pekerja robot',desc:'Satu petak lagi berjalan sendiri',base:700,mul:2.5,max:8}};
