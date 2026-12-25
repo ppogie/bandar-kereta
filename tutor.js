@@ -10,6 +10,7 @@ export const BUKU=[
   ['VIP dan serpihan rare','Pelanggan <b>VIP</b> bayar 4 kali ganda kalau siap dalam 45 saat, dan beri 1 serpihan. Kumpul 15 serpihan untuk bina Kapsul 60 di Pusat kereta.'],
   ['Kereta elektrik','Buka kerja <b>Servis elektrik</b> di Naik taraf, dan kereta elektrik mula datang tukar bateri. Lepas itu pasang <b>Pengecas elektrik</b> di tempat letak kereta sebelah kanan. Kereta elektrik cas sendiri dan terus bayar, awak tak perlu tekan apa-apa.'],
   ['Kereta dan enjin','Buka <b>Kereta saya</b>. Tekan &lt; dan &gt; untuk tengok kereta lain. Bahagian <b>Enjin</b> buat kereta lebih laju. Tekan warna atau barang untuk cuba dulu, duit hanya ditolak bila tekan Pasang.'],
+  ['Tuning','Buka <b>Kereta saya</b>, kemudian <b>Enjin</b> dan <b>Tuning</b>. Beli Dyno sekali, dan semua kereta boleh dilaras. Ada tetapan berasingan untuk Drag, Drift dan Gunung. Tiada satu tetapan terbaik untuk semua: kereta asal suka gear pecut, kereta yang penuh naik taraf suka gear panjang. Boost tinggi buat zon hijau jadi kecil. Tekan <b>Uji Dyno</b> untuk tengok hasilnya.'],
   ['Drag race','Tekan <b>Jalan!</b> sebaik lampu hijau. Tukar gear bila jarum dalam <b>zon hijau</b>. Guna <b>NOS</b> selepas kereta mula laju. Kalau kalah, naik taraf enjin, turbo dan tayar.'],
   ['Drift','Tahan <b>DRIFT</b> sambil membelok. Lagi lama dan lagi serong, lagi banyak mata. Sambung drift untuk naikkan combo, tapi jangan langgar tepi.'],
   ['Panjat gunung','Perlukan kereta 4x4, atau sewa satu. Tahan <b>GAS</b> dan kawal arah sampai ke puncak. Set semula kalau jatuh.'],
