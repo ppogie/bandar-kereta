@@ -28,7 +28,7 @@ revoke all on function public.notis_kirim(text, text, text, text) from public, a
 create or replace function public.notis_malam() returns boolean
 language sql security definer set search_path = '' as $$
   select public.notis_kirim('malam', 'Drag Malam mula 15 minit lagi!',
-    case when (now() at time zone 'Asia/Kuala_Lumpur')::date = date '2026-12-25' then 'Kalahkan 5 lawan, menang RM10,000. Tutup pukul 12.' else 'Kalahkan 5 lawan, menang Halilintar GT dan RM10,000. Tutup pukul 12.' end) $$;
+    case when (now() at time zone 'Asia/Kuala_Lumpur')::date = date '2026-12-25' then 'Kalahkan 5 lawan, menang Gagak V8 (malam ini sahaja) dan RM15,000. Tutup pukul 12.' else 'Kalahkan 5 lawan, menang Halilintar GT dan RM10,000. Tutup pukul 12.' end) $$;
 revoke all on function public.notis_malam() from public, anon, authenticated;
 
 -- Car Meet dibuka: beritahu semua. Masalah notifikasi tidak boleh menghalang event
