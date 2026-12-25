@@ -6,16 +6,16 @@ export const KAD={
   gunung:['Cara panjat gunung',[['<span class="tns r">GAS</span>','Tahan <b>GAS</b> untuk mendaki, <b>BREK</b> untuk perlahan atau undur.'],['<span class="tns">◀ ▶</span>','Kawal arah. Elak batu, lubang dan tepi jalan runtuh.'],['<span class="tns">Set semula</span>','Tersangkut atau jatuh? Tekan <b>Set semula</b> untuk balik ke kem terakhir.']]]};
 export const BUKU=[
   ['Bengkel','Kereta masuk, tekan gelembung untuk mula kerja. Tekan berulang kali untuk siap cepat, kemudian tekan lagi untuk kutip duit. Kotak kiri atas ialah matlamat. Bila bertukar kuning, tekan untuk ambil hadiah.'],
-  ['Cepat kaya','Buka <b>Naik taraf</b>. Beli Mesin cuci dulu, kemudian buka kerja Tukar tayar, Tukar minyak, Servis enjin dan Servis elektrik sebab bayarannya lebih tinggi. Besarkan bengkel untuk tambah petak. <b>Pekerja robot</b> buat kerja tanpa awak tekan.'],
+  ['Cepat kaya','Buka <b>Garaj</b>. Beli Mesin cuci dulu, kemudian buka kerja Tukar tayar, Tukar minyak, Servis enjin dan Servis elektrik sebab bayarannya lebih tinggi. Besarkan bengkel untuk tambah petak. <b>Pekerja robot</b> buat kerja tanpa awak tekan.'],
   ['VIP dan serpihan rare','Pelanggan <b>VIP</b> bayar 4 kali ganda kalau siap dalam 45 saat, dan beri 1 serpihan. Kumpul 15 serpihan boleh bina <b>Kapsul 60</b>, 125 serpihan boleh bina <b>Jentayu</b>.'],
-  ['Kereta elektrik','Buka kerja <b>Servis elektrik</b> di Naik taraf, dan kereta elektrik mula datang tukar bateri. Lepas itu pasang <b>Pengecas elektrik</b> di tempat letak kereta sebelah kanan. Kereta elektrik cas sendiri dan terus bayar, awak tak perlu tekan apa-apa.'],
-  ['Kereta dan enjin','Buka <b>Kereta saya</b>. Tekan &lt; dan &gt; untuk tengok kereta lain. Bahagian <b>Enjin</b> buat kereta lebih laju. Tekan warna atau barang untuk cuba dulu, duit hanya ditolak bila tekan Pasang.'],
-  ['Tuning','Buka <b>Kereta saya</b>, kemudian <b>Enjin</b> dan <b>Tuning</b>. Beli Dyno sekali, dan semua kereta boleh dilaras. Ada tetapan berasingan untuk Drag, Drift dan Gunung. Tiada satu tetapan terbaik untuk semua: kereta asal suka gear pecut, kereta yang penuh naik taraf suka gear panjang. Boost tinggi buat zon hijau jadi kecil. Tekan <b>Uji Dyno</b> untuk tengok hasilnya.'],
+  ['Kereta elektrik','Buka kerja <b>Servis elektrik</b> di Garaj, dan kereta elektrik mula datang tukar bateri. Lepas itu pasang <b>Pengecas elektrik</b> di tempat letak kereta sebelah kanan. Kereta elektrik cas sendiri dan terus bayar, awak tak perlu tekan apa-apa.'],
+  ['Kereta dan enjin','Buka <b>Kereta</b>. Tekan &lt; dan &gt; untuk tengok kereta lain. Bahagian <b>Enjin</b> buat kereta lebih laju. Tekan warna atau barang untuk cuba dulu, duit hanya ditolak bila tekan Pasang.'],
+  ['Tuning','Buka <b>Kereta</b>, kemudian <b>Enjin</b> dan <b>Tuning</b>. Beli Dyno sekali, dan semua kereta boleh dilaras. Ada tetapan berasingan untuk Drag, Drift dan Gunung. Tiada satu tetapan terbaik untuk semua: kereta asal suka gear pecut, kereta yang penuh naik taraf suka gear panjang. Boost tinggi buat zon hijau jadi kecil. Tekan <b>Uji Dyno</b> untuk tengok hasilnya.'],
   ['Drag race','Tekan <b>Jalan!</b> sebaik lampu hijau. Tukar gear bila jarum dalam <b>zon hijau</b>. Guna <b>NOS</b> selepas kereta mula laju. Kalau kalah, naik taraf enjin, turbo dan tayar.'],
   ['Drift','Tahan <b>DRIFT</b> sambil membelok. Lagi lama dan lagi serong, lagi banyak mata. Sambung drift untuk naikkan combo, tapi jangan langgar tepi.'],
   ['Panjat gunung','Perlukan kereta 4x4, atau sewa satu. Tahan <b>GAS</b> dan kawal arah sampai ke puncak. Set semula kalau jatuh.'],
   ['Drag Malam','Setiap malam, 9 malam hingga 12. Kalahkan 5 lawan untuk dapat <b>Halilintar GT</b> dan RM10,000. Ada malam istimewa dengan hadiah lain. Panel Drag Malam tunjuk masa kereta awak dan apa yang perlu dinaik taraf. Tahap 5 dan 6 separuh harga mulai 8 malam.'],
-  ['Pusat kereta','Beli kereta terpakai, beli daripada pemain lain, atau jual kereta awak kepada kawan dan Global. Bila laku, tekan <b>Ambil duit</b>.'],
+  ['Pusat kereta','Tekan <b>Kedai</b>. Beli kereta terpakai, beli daripada pemain lain, atau jual kereta awak kepada kawan dan Global. Bila laku, tekan <b>Ambil duit</b>.'],
   ['Kawan','Tekan <b>Kawan</b> untuk tambah guna username dan melawat garaj mereka. Nak lumba sama-sama sampai 4 orang? Buka <b>Lumba</b>, kemudian <b>Online</b>.'],
   ['Bila game ditutup','Garaj terus bekerja sampai 2 jam atau lebih, ikut tahap garaj. Buka semula untuk ambil hasilnya.'],
   ['Akaun','Ingat username dan PIN 6 nombor awak. Guna untuk masuk dari telefon lain. PIN tak boleh ditetapkan semula sendiri.']];
@@ -27,10 +27,10 @@ export function tutor(d){ const {$,clamp}=d, S=()=>d.S(), bay=st=>d.bays().find(
     {el:()=>bay(['siap'])?.el,t:()=>'Siap! Tekan sekali lagi untuk <b>kutip duit</b>.',ok:()=>S().served>o.n0},
     {el:()=>$('#cash'),t:()=>'Ini <b>duit awak</b>. Guna untuk besarkan bengkel dan beli kereta.'},
     {el:()=>$('#goal'),t:()=>'Ini <b>matlamat</b> awak. Bila jadi kuning, tekan untuk ambil hadiah.'},
-    {el:()=>$('#bUp'),t:()=>'<b>Naik taraf</b>: beli mesin dan buka kerja baru yang bayar lebih tinggi.'},
-    {el:()=>$('#bGar'),t:()=>'<b>Kereta saya</b>: tukar warna, rim dan bodykit, atau kuatkan enjin.'},
+    {el:()=>$('#bUp'),t:()=>'<b>Garaj</b>: beli mesin dan buka kerja baru yang bayar lebih tinggi.'},
+    {el:()=>$('#bGar'),t:()=>'<b>Kereta</b>: tukar warna, rim dan bodykit, atau kuatkan enjin.'},
     {el:()=>$('#bRace'),t:()=>'<b>Lumba</b>: drag, drift, panjat gunung, atau lawan kawan. Menang dapat duit!'},
-    {el:()=>$('#bTu'),t:()=>'Terlupa cara main? Tekan <b>?</b> bila-bila masa. Selamat bermain!',b:'Mula main'}];
+    {el:()=>$('#bMn'),t:()=>'Hias garaj, tetapan dan <b>cara main</b> ada dalam menu ini. Selamat bermain!',b:'Mula main'}];
   const o={n0:0,kad:null}; let key='';
   const next=()=>{ const s=S(); s.tu=(s.tu|0)+1; if(s.tu===1) o.n0=s.served; if(s.tu>=P.length) tamat(true); key=''; d.tap(); d.save(); };
   const tamat=done=>{ const s=S(); s.tu=-1; key=''; $('#tu').hidden=true; document.body.classList.remove('tut'); if(done&&!s.tuh){ s.tuh=1; s.cash+=20; d.toast('Tutorial siap!','Hadiah RM20 untuk mula'); d.buy(); } d.save(); };
