@@ -23,6 +23,7 @@ export function account({url,supa,state,record,apply,busy,change}){
   o.tukar=async(b,fn)=>{ if(!sb||!o.me) return {ok:false,ralat:'sesi'}; for(let i=0;sending&&i<80;i++) await new Promise(k=>setTimeout(k,100)); if(sending) return {ok:false,ralat:'talian'}; if(!held){ dirty=true; await push(); } if(!o.me) return {ok:false,ralat:'sesi'}; if(held) return {ok:false,ralat:'lama'}; if(dirty||sending||o.st!=='simpan') return {ok:false,ralat:'talian'};
     sending=true; const m=o.me, r=await post({...b,id:m.id,token:m.token,versi:m.versi},'bk_pasar'); sending=false; if(o.me!==m) return {ok:false,ralat:'sesi'};
     if(r.ok){ if(r.versi!=null){ m.versi=r.versi; keep(); fn(r); } } else if(r.ralat==='lama'){ m.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } } else lost(r.ralat); return r; };
+  o.notis=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_notis'):{ok:false};
   o.meet=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_meet'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
   async function semak(){ const m=o.me, r=await o.urus({buat:'semak'}); if(o.me===m&&o.admin!==(r.admin===true)){ o.admin=r.admin===true; change(); } }
