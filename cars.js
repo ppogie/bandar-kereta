@@ -971,6 +971,14 @@ function bonetGagak(b,t,opt){ const at=dim(t).at, S=[-1,1], x0=.93, x1=1.6, bl='
   if(opt===14){ kep(1.0,1.46,.03,()=>.36,bl,0,61); kep(1.03,1.43,.036,()=>.32,'#0d1420',3,62); dua(s=>{ kep(1.07,1.39,.052,()=>.085,MR,0,63,s*.18); for(let i=0;i<4;i++) b.box(1.11+i*.08,at(1.11+i*.08)+.058,s*.18,.03,.012,.1,'#ff8a5c',2,64); }); kep(1.07,1.39,.05,()=>.05,ch,0,65); for(const x of[1.02,1.44]) dua(s=>b.box(x,at(x)+.036,s*.33,.03,.02,.03,ch,0,66)); }
   if(opt===15){ kep(x0,x1+.12,u=>.02+.07*Math.sin(Math.PI*Math.min(1,.25+u*.75)),u=>.15*(1-u)+.012,GD,0,61); kep(x0,x1+.02,.022,u=>.24*(1-u)+.03,bl,0,62); dua(s=>{ for(let i=0;i<3;i++) kep(1.0+i*.13,1.17+i*.13,.02,u=>.018+.03*(1-u),i===1?GD:UT,0,63+i,s*(.42-i*.055)); }); }
   return b.build(); }
+Object.assign(RARE_G,{
+ // Jerit: tong tunggal condong, hujung terbakar biru
+ ex20(b,t){ const {R}=dim(t); pp(b,R-.04,.29,.5,.125,.46,CH,0,82,.16); pp(b,R-.2,.316,.5,.13,.06,'#4a63d8',0,84,.16); pp(b,R-.13,.305,.5,.129,.05,'#b04ad0',0,86,.16); b.box(R+.02,.4,.5,.1,.05,.05,BK,0,88); b.box(R+.0,.285,.63,.18,.07,.012,MR,0,89); return b.build(); },
+ // Jerit kembar: dua laras setiap sisi, hujung dipotong serong
+ ex21(b,t){ const {R}=dim(t); for(const s of[-1,1]) for(const [z,q,l] of[[.38,.085,.3],[.58,.085,.4]]){ const g=new T.CylinderGeometry(q,q,l,12); g.rotateZ(Math.PI/2); g.translate(R-.06,.27,s*z); b.add(g,'#8f98ad',0,82,(x,y,w)=>[x<R-.06?x-(y-.27)*.7:x,y,w]); const h=new T.CylinderGeometry(q*.74,q*.74,.02,12); h.rotateZ(Math.PI/2); h.translate(R-.07-l/2,.27,s*z); b.add(h,'#07070a',0,83,(x,y,w)=>[x-(y-.27)*.7,y,w]); pp(b,R-.0,.27,s*z,q+.006,.05,'#ff8a1f',0,84); } return b.build(); },
+ // Jerit raja: corong besar emas di tengah dengan gelang panas menyala
+ ex22(b,t){ const {R}=dim(t), k=(x,r0,r1,l,c,m,p)=>{ const g=new T.CylinderGeometry(r0,r1,l,16); g.rotateZ(Math.PI/2); put(b,g,x,.32,0,c,m,p); }; k(R-.02,.13,.13,.24,CH,0,82); k(R-.17,.13,.19,.12,GD,0,83); k(R-.235,.155,.155,.014,'#07070a',0,84); k(R-.243,.075,.075,.012,'#ff7a2c',2,85); for(const [x,c] of[[-.05,'#4a63d8'],[.0,'#b04ad0'],[.05,GD2]]) k(R+x,.137,.137,.03,c,0,86+(x*20|0)); for(const s of[-1,1]) b.box(R+.02,.32,s*.2,.12,.06,.2,BK,0,90); return b.build(); }
+});
 const SPG=[3,6,8,13,14,15,16];
 export const KHUSUS={gagak:{kit:['Asal','Bibir malam','Bahu besi','Trek Gagak','Drift Gagak','Tuan besar','Rali Gagak','Siber Gagak','Raja Gagak'],
   sk:['Tiada','Bilah perak','Bulu tirus','Karbon litar','Dua tingkat','Cakar ungu','Corong V8','Bara merah','Garis emas','Neon ungu','Sayap Gagak'],
