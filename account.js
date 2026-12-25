@@ -25,6 +25,7 @@ export function account({url,supa,state,record,apply,busy,change}){
     if(r.ok){ if(r.versi!=null){ m.versi=r.versi; keep(); fn(r); } } else if(r.ralat==='lama'){ m.versi=r.versi; keep(); if(r.progress){ if(busy()) held=r.progress; else take(r.progress); } } else lost(r.ralat); return r; };
   o.hadiah=async buat=>sb&&o.me?post({buat,id:o.me.id,token:o.me.token},'bk_hadiah'):{ok:false};
   o.papan=async()=>sb&&o.me?post({id:o.me.id,token:o.me.token},'bk_papan'):{ok:false};
+  o.event=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_event'):{ok:false};
   o.notis=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_notis'):{ok:false};
   o.meet=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_meet'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
