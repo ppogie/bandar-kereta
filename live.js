@@ -12,8 +12,8 @@ export function live({hello,check,change,start,lost}){
   let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
   const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
   const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=(m,laju)=>{ if(cast) return cast(m); for(const p of o.ps) try{ laju&&p.link.laju?p.link.laju(m):p.link.send(m); }catch(e){} }, hostLaju=m=>{ try{ hub?.laju?hub.laju(m):hub?.send(m); }catch(e){} };
-  const me=()=>{ const {name,type,look,c4}=hello(); return {name,type,look,c4}; };
-  const raw=m=>{ const r={name:m.name,type:m.type,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
+  const me=()=>{ const {name,type,ty,vr,look,c4}=hello(); return {name,type,ty,vr,look,c4}; };
+  const raw=m=>{ const r={name:m.name,type:m.type,ty:m.ty,vr:m.vr,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
   function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} hub=cast=peer=null; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
   o.leave=()=>{ const p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
   // --- keadaan kereta
