@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Builder,TYPES,carBody,wheel,WR,modGeo,COMMON,NPC,LOADED,KH} from './cars.js';
+import {Builder,TYPES,carBody,wheel,WR,modGeo,COMMON,NPC,LOADED,KH,KHUSUS} from './cars.js';
 import {EVH,HMULA,hrJadual,hrTarikh,HGARAJ,hrRng} from './harian.js';
 import {G6,jejak,masa402,spec,DIST,BASE,PERF,PMAX,perfCost,RIVALS,runner,kf,rpm,launch,shift,stepRunner,stats,nos,TUNE,TSLOT,tuneOf,zon} from './race.js';
 import {online} from './online.js';
@@ -53,6 +53,7 @@ const MODS={
  hn:{name:'Hon',cost:60,opt:['Asal','Lori','Itik','Melodi','Kapal','Kereta api','Anjing','Robot','Tiga nada']},
  sk:{name:'Skirt GT',cost:150,opt:['Tiada','GT lurus','GT bersirip','GT karbon','Dua tingkat','GT tirus','Petak retro','Corong sisi','Neon','Krom','Gigi jerung'],xc:{3:450,4:300,7:500,8:700,9:350,10:400}}}; // bahagian baru mesti di hujung supaya simpanan lama kekal betul
 // Gaya siap: satu tekan, banyak bahagian. Yang tak disebut kembali asal
+const nmMod=(k,i,c)=>(k==='sk'&&c==='jentayu'?SKJ[i]:k==='kit'&&i===9?KH[c]?.n:KHUSUS[c]?.[k]?.[i])||MODS[k].opt[i];
 const SKJ=['Tiada','Bilah nipis','Bulu berlapis','Karbon litar','Dua bilah','Cakar','Corong pinggul','Bara api','Garis emas','Pinggul tinggi','Sayap Jentayu']; // Jentayu guna skirt sendiri, nombor sama dengan MODS.sk
 const STYLES={Drift:{paint:1,rim:13,rc:6,ty:1,st:10,stc:7,kit:4,sp:1,ht:2,cb:1,bn:3,ex:5,sm:7,fl:5},VIP:{paint:9,rim:9,rc:11,kit:5,sp:4,ht:2,cb:2,tn:1,ex:6,gl:8,sc:8},Rali:{paint:10,rim:7,rc:11,st:9,stc:3,kit:6,sp:5,ht:1,rf:3,bn:6,hl:1,br:1},Siber:{paint:7,fin:7,rim:10,rc:10,ty:4,kit:7,sp:7,gl:10,tn:6,hl:5,fl:6},Comel:{paint:15,fin:3,rim:2,rc:8,ty:3,st:11,stc:8,ac:4,gl:2,sc:7,hn:6,sm:7},Retro:{paint:3,rim:11,ty:3,st:8,rf:2,bn:1,ex:1},Asal:null};
 const GTAB={cat:['Cat',['paint','fin','st','stc','tn','sc']],roda:['Roda',['rim','rc','ty','br','ht','cb','sm']],badan:['Badan',['kit','sk','sp','bn','rf','ac','ex','fl']],lampu:['Lampu',['gl','hl','hn']],enjin:['Enjin',[]],rare:['Rare',[]]};
@@ -515,11 +516,11 @@ function panel(){ const p=$('#panel'); if(open==='set'&&admOn&&['ntT','ntI'].inc
    const sect=k=>{ if(k==='paint') return L('Warna',COST.paint)+`<div class="sw">${PAINT.map((c,i)=>i===LTD_PAINT&&(!t.ltd||t.admin)?'':`<button ${press(k,i)} style="background:${c}" aria-label="Warna ${i+1}"></button>`).join('')}</div>`;
     if(k==='rim') return L('Rim',COST.rim)+`<div class="rm t3">${RIMS.map((n,i)=>(i===LTD_RIM&&(!t.ltd||t.admin))||(i===ADM_RIM&&!t.admin)?'':`<button ${press(k,i)}>${n}</button>`).join('')}</div>`; if(!own||hideMod(k,view)) return ''; const m=MODS[k];
     if(m.c&&k!=='gl') return L(m.name,m.cost)+`<div class="sw n6">${m.opt.map((n,i)=>`<button ${press(k,i)} ${i?`style="background:${m.c[i]}"`:'class="auto"'} aria-label="${n}">${i?'':n}</button>`).join('')}</div>`;
-    return L(m.name,m.cost)+`<div class="rm t3">${(k==='sk'&&view==='jentayu'?SKJ:k==='kit'&&KH[view]?[...m.opt.slice(0,1),...[9,1,2,3,4,5,6,7,8].map(i=>i===9?KH[view].n:m.opt[i])]:m.opt).map((n,j)=>[n,k==='kit'&&j?j===1?9:j-1:j]).map(([n,i])=>`<button ${isRare(k,i)||(k==='kit'&&i===9)?'class="rr" ':''}${press(k,i)}><b>${n}</b>${m.xc?.[i]?`<small>${rm(modCost(k,i,view))}</small>`:''}</button>`).join('')}</div>`; };
+    return L(m.name,m.cost)+`<div class="rm t3">${(k==='kit'?[0,9,1,2,3,4,5,6,7,8]:m.opt.map((_,i)=>i)).map(i=>[nmMod(k,i,view),i]).map(([n,i])=>`<button ${isRare(k,i)||(k==='kit'&&i===9)?'class="rr" ':''}${press(k,i)}><b>${n}</b>${m.xc?.[i]?`<small>${rm(modCost(k,i,view))}</small>`:''}</button>`).join('')}</div>`; };
    const tab=own?gtab:'cat';
-   const secN=k=>k==='gaya'?'Gaya siap':k==='paint'?'Warna':k==='rim'?'Rim':k==='naik'?'Naik taraf':k==='tune'?'Tuning':k==='sk'&&view==='jentayu'?'Skirt Jentayu':MODS[k].name, secs=tab==='enjin'?['naik','tune']:tab==='rare'?[]:[...GTAB[tab][1].filter(k=>k==='paint'||(own&&(k==='rim'||!hideMod(k,view)))),...(own&&tab==='cat'?['gaya']:[])]; if(!secs.includes(gsec)) gsec=secs[0]||'';
+   const secN=k=>k==='gaya'?'Gaya siap':k==='paint'?'Warna':k==='rim'?'Rim':k==='naik'?'Naik taraf':k==='tune'?'Tuning':k==='sk'&&view==='jentayu'?'Skirt Jentayu':k==='sk'&&view==='gagak'?'Skirt Gagak':MODS[k].name, secs=tab==='enjin'?['naik','tune']:tab==='rare'?[]:[...GTAB[tab][1].filter(k=>k==='paint'||(own&&(k==='rim'||!hideMod(k,view)))),...(own&&tab==='cat'?['gaya']:[])]; if(!secs.includes(gsec)) gsec=secs[0]||'';
    const body=tab==='enjin'&&gsec==='tune'?tuneHTML(own):tab==='enjin'?`<button id="revB"><b>Dengar</b><small>enjin</small></button>`+Object.entries(PERF).map(([k,q])=>{ const l=own[k],c=perfHarga(k,l); return `<button class="pf" data-p="${k}" id="pf_${k}" title="${q.desc}" ${l>=PMAX||S.cash<c?'disabled':''}><b>${pfN(k,view)}</b><span class="pip">${Array.from({length:PMAX},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</span><small>${l>=PMAX?'Penuh':rm(c)}</small></button>`; }).join('')
-    :tab==='rare'?RARE.filter(([k])=>!hideMod(k,view)).map(([k,i])=>`<button class="rr" ${press(k,i)}><b>${MODS[k].opt[i]}</b><small>${own[k]===i?'Dipasang':rm(modCost(k,i,view))}</small></button>`).join('')
+    :tab==='rare'?RARE.filter(([k])=>!hideMod(k,view)).map(([k,i])=>`<button class="rr" ${press(k,i)}><b>${nmMod(k,i,view)}</b><small>${own[k]===i?'Dipasang':rm(modCost(k,i,view))}</small></button>`).join('')
     :gsec==='gaya'?Object.keys(STYLES).map(n=>`<button data-sty="${n}"><b>${n==='Asal'?'Kosongkan':n}</b></button>`).join('')+'<button id="rndB"><b>Rawak</b></button>':sect(gsec);
    const price=own&&gsec&&gsec!=='gaya'&&tab!=='enjin'?forCar(view,gsec==='paint'||gsec==='rim'?COST[gsec]:MODS[gsec].cost):0, act=!own||ch||view!==S.cur;
    const ox=$('#gOp')?.scrollLeft||0, cx=$('#gCh')?.scrollLeft||0, same=panel.gk===view+tab+gsec; panel.gk=view+tab+gsec;
