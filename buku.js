@@ -1,6 +1,6 @@
 // Buku garaj: tahap tanpa had, misi berganti, album pelanggan. Logik sahaja, tiada grafik.
 import {COMMON,NPC} from './cars.js';
-export const XP={cuci:1,tayar:2,minyak:3,enjin:5,ev:7}, ALBUM=[...COMMON,...NPC], TIER=[1,10,50,200], TW=[1,4,10,30], VIPT=45, SERP=15;
+export const XP={cuci:1,tayar:2,minyak:3,enjin:5,ev:7}, ALBUM=[...COMMON,...NPC], TIER=[1,10,50,200], TW=[1,4,10,30], VIPT=45, SERP=15, SPK={kapsul:15,jentayu:25};
 export const VNAME=['Datuk Enjin','Puan Laju','Tauke Emas','Cik Turbo','Kapten Drift','Prof Piston','Nenek Racer','Tok Penghulu'];
 const RANK=[[1,'Bengkel baru'],[5,'Bengkel kampung'],[10,'Bengkel pekan'],[15,'Bengkel bandar'],[20,'Otai bengkel'],[30,'Lagenda bengkel'],[50,'Dewa bengkel']];
 export const need=n=>20+12*n, rank=n=>RANK.filter(r=>n>=r[0]).pop()[1];
