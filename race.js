@@ -1,16 +1,20 @@
 // Fizik drag race: dikongsi oleh pemain dan lawan. Tiada grafik di sini.
 export const DIST=402, TOP=[13,22,32,43,56,71];
 // kereta dengan gear 6: nilai = tarikan gear itu. Gagak dikawal supaya tidak terlalu jauh di depan
-export const G6={gagak:.68,jentayu:1,taring:1,halilintar:1,daulat:1,mawar:1,taufan:1,otai:1,helang:1,coupe:1,senja:1,belalang:1,kubik:1,pelanduk:1,comel:1,bara:1};
-export const BASE={hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.2,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3,comel:1.24,gagak:1.867,jentayu:1.28};
+export const G6={benua:1,gagak:.68,jentayu:1,taring:1,halilintar:1,daulat:1,mawar:1,taufan:1,otai:1,helang:1,coupe:1,senja:1,belalang:1,kubik:1,pelanduk:1,comel:1,bara:1};
+export const BASE={benua:1.275,hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.2,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3,comel:1.24,gagak:1.867,jentayu:1.28};
 export const PERF={enj:{name:'Enjin',desc:'Kuasa bertambah banyak',base:120},tur:{name:'Turbo',desc:'Kuasa tambahan',base:180},wgt:{name:'Ringankan badan',desc:'Lebih ringan, lebih cepat',base:100},gear:{name:'Kotak gear',desc:'Tukar gear lebih cepat',base:90},tyr:{name:'Tayar lumba',desc:'Lebih cengkaman ketika mula',base:70},nos:{name:'NOS',desc:'Butang pecutan sekali setiap lumba',base:300}};
 // tuning: 3 slot (d drag, r drift, g gunung), nilai 0..10 disimpan terus dalam kereta. 5 = tengah
 export const TUNE={g:['Nisbah gear','Pecut cepat','Laju di hujung'],b:['Boost turbo','Stabil','Lebih kuasa'],t:['Tekanan tayar','Cengkam','Licin'],n:['Masa NOS','Pendek, kuat','Panjang, lembut'],s:['Suspensi','Lembut','Keras']};
+// kit khas (kit 9): fungsi ikut kereta. g = cengkaman, p = kuasa, ud = kurang rintangan angin
+const KHF={benua:'laju',hatch:'ringan',sedan:'litar',wagon:'niaga',coupe:'drift',cili:'ringan',pikap:'lasak',van:'niaga',belalang:'litar',rimba:'lasak',otai:'laju',bara:'drift',helang:'litar',volta:'laju',pelanduk:'niaga',daulat:'laju',kubik:'lasak',mawar:'litar',taring:'litar',senja:'drift',taufan:'litar',kapsul:'niaga',halilintar:'laju',comel:'ringan',gagak:'drift',jentayu:'laju'};
+export const KF={litar:{g:1.15,t:'Litar',d:'Cengkaman paling kuat. Mula drag lebih padu, drift dan 4x4 lebih stabil.'},laju:{g:.45,ud:.12,t:'Aero',d:'Rintangan angin kurang 12%. Lebih laju di hujung dan kelajuan maksimum naik.'},ringan:{g:.5,p:.035,t:'Ringan',d:'Badan lebih ringan: kuasa +3.5% dan mula lebih cepat.'},drift:{g:.55,dr:.25,t:'Drift',d:'Mata drift +25% dan mula drag lebih kemas.'},lasak:{g:.6,cl:.12,t:'Lasak',d:'Lebih tinggi dalam 4x4: lubang kurang terasa dan enjin lambat basah.'},niaga:{g:.35,by:.08,t:'Niaga',d:'Bayaran pelanggan +8% selagi ini kereta utama awak.'}};
+export const kf=(k,o)=>o?.kit===9?KF[KHF[k]]||KF.litar:null;
 export const TSLOT={d:['Drag','gbtns'],r:['Drift','gbts'],g:['Gunung','gbts']}, tuneOf=(o,l)=>{ const q={}; for(const p of 'gbtns'){ const v=o?.['t'+l+p]; q[p]=(Math.min(10,Math.max(0,Number.isFinite(v)?v:5))-5)/5; } return q; };
 export const zon=r=>{ const b=r.tu?.b||0; return [.88+(b>0?.024:.012)*b,.965-(b>0?.016:.008)*b]; };
 // statistik kereta: kuasa, gear, cengkaman (kit dan sayap besar tambah cengkaman)
-const GRIP={jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
-export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); s.g6=G6[k]||0; return s; };
+const GRIP={benua:.9,jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
+export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); s.g6=G6[k]||0; const q=kf(k,o); if(q){ s.grip+=q.g; s.pow*=1+(q.p||0); s.ud=q.ud||0; } return s; };
 const base=(k,o)=>({pow:BASE[k]*(1+.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0)),gear:o.gear||0,grip:(o.tyr||0)+(o.sk?.1:0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
 export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true; r.nt=(.9+.45*l)*(1+.4*(r.tu?.n||0)); return true; };
 // tahap 5 dan 6 ialah tahap lumba: jauh lebih mahal, untuk kejar masa bawah 10.5 saat
@@ -28,20 +32,20 @@ export const RIVALS=[
  {name:'Hantu Highway',type:'sedan',paint:1,rim:3,st:2,pow:1.45,q:.75,prize:1600,kit:2,gl:4},
  {name:'Puteri Nitro',type:'coupe',paint:6,rim:2,st:1,pow:1.58,q:.8,prize:2800,kit:1,sp:2,gl:2},
  {name:'Raja Bandar',type:'coupe',paint:7,rim:0,st:3,pow:1.72,q:.85,prize:5000,kit:2,sp:2,gl:1}];
-export const runner=(pow,gear=0,tyr=0,tu=null,g6=0)=>({g6,last:g6?5:4,tu,tk:1+.085*(tu?.g||0),pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
+export const runner=(pow,gear=0,tyr=0,tu=null,g6=0,ud=0)=>({g6,ud,last:g6?5:4,tu,tk:1+.085*(tu?.g||0),pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
 export const rpm=r=>r.v/(TOP[r.g]*r.tk);
 export function launch(r,react){ if(r.on) return; r.on=true; const q=react<.28?2:react<.6?1:0; r.bt=(q===2?.9:q?.5:0)*(1-.35*(r.tu?.s||0)); r.boost=q===2?1.25:1.1; return q; }
 export function shift(r){ if(!r.on||r.sh>0||r.g>=r.last) return -1; const n=rpm(r), z=zon(r), q=n>=z[0]&&n<=z[1]?2:n>=.78?1:0; r.g++; r.sh=(.3-.045*r.gear)*(1-.16*(r.tu?.s||0)); r.bt=q===2?.8:q?.4:0; r.boost=q===2?1.24:1.07; return q; }
 // angka untuk dipaparkan: dikira dengan fizik lumba yang sama, tukar gear pada masa terbaik
 const SPEC=new Map();
 export function spec(k,o){ const q=specG(k,o,true); if(!G6[k]) return q; const p=specG(k,o,false); return p.top>q.top?p:q; }
-function specG(k,o,enam){ const s=stats(k,o); if(!enam) s.g6=0; const key=[s.g6,s.pow.toFixed(4),s.gear,s.grip.toFixed(2),...Object.values(s.tu)].join(); let q=SPEC.get(key); if(q) return q; const r=runner(s.pow,s.gear,s.grip,s.tu,s.g6); launch(r,0); let h=0; for(let i=0;i<4200;i++){ if(rpm(r)>.93) shift(r); stepRunner(r,1/60); if(!h&&r.v*3.6>=100) h=r.t; } q={hp:Math.round(s.pow*150),top:Math.round(r.v*3.6),h}; SPEC.set(key,q); return q; }
+function specG(k,o,enam){ const s=stats(k,o); if(!enam) s.g6=0; const key=[s.ud||0,s.g6,s.pow.toFixed(4),s.gear,s.grip.toFixed(2),...Object.values(s.tu)].join(); let q=SPEC.get(key); if(q) return q; const r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); launch(r,0); let h=0; for(let i=0;i<4200;i++){ if(rpm(r)>.93) shift(r); stepRunner(r,1/60); if(!h&&r.v*3.6>=100) h=r.t; } q={hp:Math.round(s.pow*150),top:Math.round(r.v*3.6),h}; SPEC.set(key,q); return q; }
 const NOL={g:0,b:0,t:0,n:0,s:0};
 export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r), u=r.tu||NOL; let a;
   if(r.sh>0){ r.sh-=dt; a=-.6; } else { const tq=n>=1?0:Math.max(.35,1-1.7*(n-.78)**2)*(1+.024*u.b)*(1-.16*Math.max(0,u.b)*Math.max(0,.72-n)); a=7.4*r.pow*(r.g>4?r.g6:1)*tq*Math.pow(TOP[0]/(TOP[r.g]*r.tk),.75); if(r.bt>0){ r.bt-=dt; a*=r.boost; } if(r.nt>0){ r.nt-=dt; a*=1.32-.09*u.n; } a=Math.min(a,5.6+1.1*r.tyr-.7*u.t+(r.bt>0?.8:0)+(r.nt>0?1.2:0)); }
-  a-=.0011*(1-.2*u.t)*r.v*r.v; r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }
+  a-=.0011*(1-.2*u.t)*(1-(r.ud||0))*r.v*r.v; r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }
 
 // masa 402 m terbaik yang kereta ini boleh capai: mula tepat, gear tepat, NOS digunakan
 const MSA=new Map();
 export function masa402(k,o){ return G6[k]?Math.min(masaG(k,o,true),masaG(k,o,false)):masaG(k,o,true); }
-function masaG(k,o,enam){ const s=stats(k,o); if(!enam) s.g6=0; const key=[s.g6,s.pow.toFixed(4),s.gear,s.grip.toFixed(2),o.nos||0,...Object.values(s.tu)].join(); if(MSA.has(key)) return MSA.get(key); const r=runner(s.pow,s.gear,s.grip,s.tu,s.g6); let t=0; while(r.x<DIST&&t<40){ if(t>=.1&&!r.on) launch(r,.1); if(rpm(r)>=.92&&r.g<r.last&&r.sh<=0) shift(r); if(r.v>14) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } MSA.set(key,t); return t; }
+function masaG(k,o,enam){ const s=stats(k,o); if(!enam) s.g6=0; const key=[s.ud||0,s.g6,s.pow.toFixed(4),s.gear,s.grip.toFixed(2),o.nos||0,...Object.values(s.tu)].join(); if(MSA.has(key)) return MSA.get(key); const r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); let t=0; while(r.x<DIST&&t<40){ if(t>=.1&&!r.on) launch(r,.1); if(rpm(r)>=.92&&r.g<r.last&&r.sh<=0) shift(r); if(r.v>14) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } MSA.set(key,t); return t; }
