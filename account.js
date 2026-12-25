@@ -16,6 +16,7 @@ export function account({url,supa,state,record,apply,busy,change}){
   // admin ditentukan oleh pelayan, bukan oleh nama
   o.kawan=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_kawan'):{ok:false};
   o.profil=async siapa=>sb&&o.me?post({siapa,id:o.me.id,token:o.me.token},'bk_profil'):{ok:false};
+  o.cari=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_cari'):{ok:false};
   o.flush=()=>{ dirty=true; return push(); };
   o.malam=async buat=>sb&&o.me?post({buat,id:o.me.id,token:o.me.token},'bk_malam'):{ok:false};
   o.pasar=async()=>sb&&o.me?post({buat:'tengok',id:o.me.id,token:o.me.token},'bk_pasar'):{ok:false};
