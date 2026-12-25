@@ -9,9 +9,9 @@ export function live({hello,check,change,start,lost}){
   // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
   const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
     get op(){ return o.ps[0]?.p||null; }, get s(){ return o.ps[0]?.s||null; }, get fin(){ return o.ps[0]?.fin||0; }, get full(){ return o.ps.length+1>=CAP[o.mode]; }};
-  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place;
+  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
   const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
-  const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=m=>{ if(cast) return cast(m); for(const p of o.ps) try{ p.link.send(m); }catch(e){} };
+  const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=(m,laju)=>{ if(cast) return cast(m); for(const p of o.ps) try{ laju&&p.link.laju?p.link.laju(m):p.link.send(m); }catch(e){} }, hostLaju=m=>{ try{ hub?.laju?hub.laju(m):hub?.send(m); }catch(e){} };
   const me=()=>{ const {name,type,look,c4}=hello(); return {name,type,look,c4}; };
   const raw=m=>{ const r={name:m.name,type:m.type,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
   function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} hub=cast=peer=null; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
@@ -20,12 +20,12 @@ export function live({hello,check,change,start,lost}){
   const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
   const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):null;
   const okFin=f=>num(f)&&f>8&&f<(o.mode==='4x4'?1200:120);
-  const take=(p,m)=>{ const q=tidy(m); if(q&&(!p[q.t]||q.r>p[q.t].r)) p[q.t]=q; };
+  const take=(p,m)=>{ const q=tidy(m), w=q&&p[q.t]; if(!q||w&&q.r<=w.r) return; if(q.t==='s'){ const g=w?q.r-w.r:0; q.ac=g>.02&&g<1?lim((q.v-w.v)/g,-10,14):w?.ac||0; } p[q.t]=q; };
   // tuan bilik: satu bungkusan berisi keadaan terkini semua orang
-  function flush(){ clearTimeout(relayT); relayT=0; relay=performance.now(); const one=(i,s,f)=>({i,...(s?{s}:{}),...(f?{f}:{})}); all({t:'u',n:o.n,a:[one(o.id,mine.s,mine.f),...o.ps.map(p=>one(p.id,p.c||p.s,p.fin))]}); }
-  function pass(gap){ const w=gap-(performance.now()-relay); if(w<=0) flush(); else relayT||=setTimeout(flush,w); }
+  function flush(pasti=true){ clearTimeout(relayT); relayT=0; relay=performance.now(); const one=(i,s,f)=>({i,...(s?{s:{...s,ac:undefined}}:{}),...(f?{f}:{})}); all({t:'u',n:o.n,a:[one(o.id,mine.s,mine.f),...o.ps.map(p=>one(p.id,p.c||p.s,p.fin))]},!pasti); }
+  function pass(gap){ const w=gap-(performance.now()-relay); if(w<=0) flush(false); else relayT||=setTimeout(()=>flush(false),w); }
   const GAP=()=>cast?110:55;
-  o.push=(m,gap=70,t='s')=>{ const now=performance.now(); if(now-sent<gap) return; sent=now; m={...m,t}; if(o.host){ mine.s=m; pass(GAP()); } else toHost({...m,n:o.n}); };
+  o.push=(m,gap=70,t='s')=>{ const now=performance.now(); if(now-sent<gap) return; sent=now; m={...m,t}; if(o.host){ mine.s=m; pass(GAP()); } else hostLaju({...m,n:o.n}); };
   o.finish=f=>{ if(o.host){ mine.f=f; for(const d of[0,250,700]) setTimeout(()=>{ if(mine.f===f) flush(); },d); } else for(const d of[0,250,700]) setTimeout(()=>toHost({t:'f',f,n:o.n}),d); };
   // --- senarai bilik (tuan bilik sahaja yang menentukan)
   function roster(){ if(!o.host) return; const m={t:'ro',md:o.mode,tw:hello().tw,full:o.full,a:[{i:o.id,r:o.ready,p:me()},...o.ps.map(p=>({i:p.id,r:p.ready,p:p.raw}))]}, k=JSON.stringify(m); if(k!==rosterSig){ rosterSig=k; all(m); } }
@@ -60,11 +60,16 @@ export function live({hello,check,change,start,lost}){
   function upGuest(l){ hub=l; seen=Date.now(); const hi=()=>toHost({t:'hi',i:o.id,...me()}); hi(); clearInterval(beat); beat=setInterval(()=>{ toHost({t:'pi',k:Date.now()}); if(o.st!=='sambung') hi(); if(Date.now()-seen>9000) drop('Sambungan dengan tuan bilik terputus.'); },1000); }
   // --- PeerJS
   let lib; const load=()=>lib??=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='vendor/peerjs.min.js'; s.onload=()=>ok(); s.onerror=()=>{ lib=null; no(Error('x')); }; document.head.append(s); });
-  const wire=c=>({send:m=>c.open&&c.send(m),close:()=>c.close()});
-  function guestIn(c,my){ const g={link:wire(c),p:null,refuse:()=>setTimeout(()=>c.close(),300)}; c.on('data',m=>{ if(my===run) fromGuest(g,m); }); c.on('close',()=>{ if(my===run&&g.p) gone(g.p); }); }
+  // dua saluran: yang pasti sampai (bilik, mula, tamat) dan yang laju (kedudukan kereta). Paket kedudukan yang hilang dibiarkan sahaja,
+  // supaya ia tidak menahan paket yang lebih baru. Saluran laju hanya dipakai selepas terbukti kawan juga menerimanya.
+  const wire=(c,terima)=>{ let d=null, dengar=0, jam=0; const w={send:m=>c.open&&c.send(m),close:()=>{ clearInterval(jam); try{ d?.close(); }catch(e){} c.close(); },
+      laju:m=>{ if(d?.readyState==='open'&&Date.now()-dengar<5000){ if(d.bufferedAmount<8000) d.send(JSON.stringify(m)); } else if((c.dataChannel?.bufferedAmount||0)<6000) w.send(m); }, get cepat(){ return d?.readyState==='open'&&Date.now()-dengar<5000; }};
+    const buka=()=>{ if(d||!c.peerConnection) return; try{ d=c.peerConnection.createDataChannel('laju',{negotiated:true,id:100,ordered:false,maxRetransmits:0}); d.onmessage=e=>{ dengar=Date.now(); if(typeof e.data!=='string'||e.data.length>4000||e.data==='k') return; let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m&&['s','c','u'].includes(m.t)) terima(m); }; jam=setInterval(()=>{ if(!c.open&&d.readyState==='closed') return clearInterval(jam); if(d.readyState==='open') try{ d.send('k'); }catch(x){} },700); }catch(e){ d=null; } };
+    c.open?buka():c.on('open',buka); return w; };
+  function guestIn(c,my){ const g={link:wire(c,m=>{ if(my===run) fromGuest(g,m); }),p:null,refuse:()=>setTimeout(()=>c.close(),300)}; c.on('data',m=>{ if(my===run) fromGuest(g,m); }); c.on('close',()=>{ if(my===run&&g.p) gone(g.p); }); }
   async function viaPeer(host,my){ try{ await load(); }catch(e){ return drop('Fail sambungan tak dapat dimuatkan.'); } if(my!==run) return; const P=globalThis.Peer, opt=globalThis.PEER_OPTS||{};
     peer=host?new P(PRE+o.code,opt):new P(opt); const p=peer; let tries=0, up=false;
-    const call=()=>{ if(my!==run||hub) return; const c=p.connect(PRE+o.code,{reliable:true}); c.on('open',()=>{ if(my===run) upGuest(wire(c)); }); c.on('data',m=>{ if(my===run) fromHost(m); }); c.on('close',()=>{ if(my===run&&hub) drop('Sambungan dengan tuan bilik terputus.'); }); };
+    const call=()=>{ if(my!==run||hub) return; const c=p.connect(PRE+o.code,{reliable:true}); c.on('open',()=>{ if(my===run) upGuest(wire(c,m=>{ if(my===run) fromHost(m); })); }); c.on('data',m=>{ if(my===run) fromHost(m); }); c.on('close',()=>{ if(my===run&&hub) drop('Sambungan dengan tuan bilik terputus.'); }); };
     p.on('open',()=>{ if(my!==run) return; if(!host) return call(); if(!up){ up=true; openHost(); } });
     p.on('connection',c=>{ if(my===run&&host) guestIn(c,my); });
     p.on('disconnected',()=>{ if(my===run&&!p.destroyed) setTimeout(()=>{ if(my===run&&!p.destroyed&&p.disconnected) p.reconnect(); },900); });
