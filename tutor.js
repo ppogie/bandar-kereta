@@ -16,7 +16,7 @@ export const BUKU=[
   ['Panjat gunung','Perlukan kereta 4x4, atau sewa satu. Tahan <b>GAS</b> dan kawal arah sampai ke puncak. Set semula kalau jatuh.'],
   ['Drag Malam','Setiap malam, 9 malam hingga 12. Kalahkan 5 lawan untuk dapat <b>Halilintar GT</b> dan RM10,000. Panel Drag Malam tunjuk masa kereta awak dan apa yang perlu dinaik taraf. Tahap 5 dan 6 separuh harga mulai 8 malam.'],
   ['Pusat kereta','Beli kereta terpakai, beli daripada pemain lain, atau jual kereta awak kepada kawan dan Global. Bila laku, tekan <b>Ambil duit</b>.'],
-  ['Kawan','Tekan <b>Kawan</b> untuk tambah guna username dan tengok kereta mereka. Nak lumba sama-sama sampai 4 orang? Buka <b>Lumba</b>, kemudian <b>Online</b>.'],
+  ['Kawan','Tekan <b>Kawan</b> untuk tambah guna username dan melawat garaj mereka. Nak lumba sama-sama sampai 4 orang? Buka <b>Lumba</b>, kemudian <b>Online</b>.'],
   ['Bila game ditutup','Garaj terus bekerja sampai 2 jam atau lebih, ikut tahap garaj. Buka semula untuk ambil hasilnya.'],
   ['Akaun','Ingat username dan PIN 6 nombor awak. Guna untuk masuk dari telefon lain. PIN tak boleh ditetapkan semula sendiri.']];
 export function tutor(d){ const {$,clamp}=d, S=()=>d.S(), bay=st=>d.bays().find(b=>st.includes(b.st));
