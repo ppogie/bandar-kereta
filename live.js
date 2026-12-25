@@ -4,7 +4,10 @@
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='bandar-kereta-v3-', num=v=>typeof v==='number'&&Number.isFinite(v);
 export const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>ABC[n%ABC.length]).join('');
-export const CAP={drag:4,'4x4':4};
+// e1..e7: event harian dalam bilik. e4 dan e6 ada bayang atau boss dalam satu lorong, jadi 3 pemain
+export const CAP={drag:4,'4x4':4,drift:4,e1:4,e2:4,e3:4,e4:3,e5:4,e6:3,e7:4};
+export const jenisMod=m=>m==='4x4'||m==='e5'?'gunung':m==='drift'||m==='e2'?'drift':m==='e3'||m==='e7'?'garaj':'drag';
+const mod=m=>Object.hasOwn(CAP,m)?m:'drag';
 export function live({hello,check,change,start,lost}){
   // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
   const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
@@ -12,17 +15,17 @@ export function live({hello,check,change,start,lost}){
   let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
   const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
   const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=(m,laju)=>{ if(cast) return cast(m); for(const p of o.ps) try{ laju&&p.link.laju?p.link.laju(m):p.link.send(m); }catch(e){} }, hostLaju=m=>{ try{ hub?.laju?hub.laju(m):hub?.send(m); }catch(e){} };
-  const me=()=>{ const {name,type,ty,vr,look,c4}=hello(); return {name,type,ty,vr,look,c4}; };
-  const raw=m=>{ const r={name:m.name,type:m.type,ty:m.ty,vr:m.vr,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
+  const me=()=>{ const {name,type,ty,vr,mt,look,c4}=hello(); return {name,type,ty,vr,mt,look,c4}; };
+  const raw=m=>{ const r={name:m.name,type:m.type,ty:m.ty,vr:m.vr,mt:m.mt,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
   function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} hub=cast=peer=null; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
   o.leave=()=>{ const p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
   // --- keadaan kereta
   const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):null;
-  const okFin=f=>num(f)&&f>8&&f<(o.mode==='4x4'?1200:120);
+  const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):m.t==='d'?([m.r,m.x,m.z,m.h,m.p].every(num)?{t:'d',r:m.r,x:lim(m.x,-90,90),z:lim(m.z,-90,90),h:m.h,p:lim(m.p,0,4e5),o:!!m.o}:null):m.t==='g'?([m.r,m.k].every(num)?{t:'g',r:m.r,k:lim(m.k,0,2000)}:null):null;
+  const okFin=f=>{ const j=jenisMod(o.mode); return num(f)&&(j==='drift'?f>=1&&f<=4e5:j==='garaj'?f>=1&&f<=9e5:f>8&&f<(j==='gunung'?1200:120)); };
   const take=(p,m)=>{ const q=tidy(m), w=q&&p[q.t]; if(!q||w&&q.r<=w.r) return; if(q.t==='s'){ const g=w?q.r-w.r:0; q.ac=g>.02&&g<1?lim((q.v-w.v)/g,-10,14):w?.ac||0; } p[q.t]=q; };
   // tuan bilik: satu bungkusan berisi keadaan terkini semua orang
-  function flush(pasti=true){ clearTimeout(relayT); relayT=0; relay=performance.now(); const one=(i,s,f)=>({i,...(s?{s:{...s,ac:undefined}}:{}),...(f?{f}:{})}); all({t:'u',n:o.n,a:[one(o.id,mine.s,mine.f),...o.ps.map(p=>one(p.id,p.c||p.s,p.fin))]},!pasti); }
+  function flush(pasti=true){ clearTimeout(relayT); relayT=0; relay=performance.now(); const one=(i,s,f)=>({i,...(s?{s:{...s,ac:undefined}}:{}),...(f?{f}:{})}); all({t:'u',n:o.n,a:[one(o.id,mine.s,mine.f),...o.ps.map(p=>one(p.id,p.c||p.d||p.g||p.s,p.fin))]},!pasti); }
   function pass(gap){ const w=gap-(performance.now()-relay); if(w<=0) flush(false); else relayT||=setTimeout(()=>flush(false),w); }
   const GAP=()=>cast?110:55;
   o.push=(m,gap=70,t='s')=>{ const now=performance.now(); if(now-sent<gap) return; sent=now; m={...m,t}; if(o.host){ mine.s=m; pass(GAP()); } else hostLaju({...m,n:o.n}); };
@@ -30,7 +33,7 @@ export function live({hello,check,change,start,lost}){
   // --- senarai bilik (tuan bilik sahaja yang menentukan)
   function roster(){ if(!o.host) return; const m={t:'ro',md:o.mode,tw:hello().tw,full:o.full,a:[{i:o.id,r:o.ready,p:me()},...o.ps.map(p=>({i:p.id,r:p.ready,p:p.raw}))]}, k=JSON.stringify(m); if(k!==rosterSig){ rosterSig=k; all(m); } }
   const settle=()=>{ roster(); set(o.ps.length?'sambung':'tunggu'); };
-  function begin(t){ o.ready=false; mine={}; sent=0; for(const p of o.ps){ p.ready=false; p.s=p.c=null; p.fin=0; } start(t); change(); }
+  function begin(t){ o.ready=false; mine={}; sent=0; for(const p of o.ps){ p.ready=false; p.s=p.c=p.d=p.g=null; p.fin=0; } start(t); change(); }
   function go(){ if(o.host&&o.ready&&o.ps.length&&o.ps.length<CAP[o.mode]&&o.ps.every(p=>p.ready)){ roster(); o.n++; o.slot=0; all({t:'go',n:o.n,a:[o.id,...o.ps.map(p=>p.id)]}); begin(-3.6); roster(); } }
   o.setReady=v=>{ o.ready=v; if(o.host){ roster(); change(); go(); } else { toHost({t:'hi',i:o.id,...me()}); toHost({t:'rd',v,md:o.mode}); change(); } };
   o.setMode=v=>{ if(!o.host||o.mode===v||o.ps.length+1>CAP[v]) return; o.mode=v; o.ready=false; for(const p of o.ps) p.ready=false; roster(); change(); };
@@ -44,13 +47,13 @@ export function live({hello,check,change,start,lost}){
     else if(!p) return;
     else if(m.t==='pi'){ if(num(m.k)) try{ p.link.send({t:'po',k:m.k,i:p.id}); }catch(e){} }
     else if(m.t==='rd'){ if(m.md!==o.mode) return; p.ready=!!m.v; roster(); change(); go(); }
-    else if((m.t==='s'||m.t==='c')&&m.n===o.n){ take(p,m); pass(GAP()); }
+    else if(['s','c','d','g'].includes(m.t)&&m.n===o.n){ take(p,m); pass(GAP()); }
     else if(m.t==='f'&&m.n===o.n){ if(okFin(m.f)&&!p.fin){ p.fin=m.f; flush(); } }
     else if(m.t==='by') gone(p); }
   // mesej daripada tuan bilik kepada tetamu
   function fromHost(m){ if(!m||typeof m!=='object') return; seen=Date.now(); const inn=o.st==='sambung';
     if(m.t==='ro'&&Array.isArray(m.a)){ const a=m.a.slice(0,4), k=a.findIndex(x=>x?.i===o.id); if(k<0){ if(inn) drop('Awak dah terkeluar dari bilik.'); else if(m.full) drop('Bilik dah penuh.'); return; }
-      const md=m.md==='4x4'?'4x4':'drag'; if(md!==o.mode){ o.mode=md; o.ready=false; } o.tw=String(m.tw||''); const old=o.ps, now=[]; for(const x of a){ if(!x||x.i===o.id||typeof x.i!=='string') continue; const q=check(x.p||{}); if(!q) continue; const w=old.find(p=>p.id===x.i)||{id:x.i,s:null,c:null,fin:0}; w.p=q; w.ready=!!x.r; now.push(w); } o.ps=now; place=k; if(!inn) set('sambung'); else change(); for(const p of old) if(!now.includes(p)) lost(p.id); }
+      const md=mod(m.md); if(md!==o.mode){ o.mode=md; o.ready=false; } o.tw=String(m.tw||''); const old=o.ps, now=[]; for(const x of a){ if(!x||x.i===o.id||typeof x.i!=='string') continue; const q=check(x.p||{}); if(!q) continue; const w=old.find(p=>p.id===x.i)||{id:x.i,s:null,c:null,fin:0}; w.p=q; w.ready=!!x.r; now.push(w); } o.ps=now; place=k; if(!inn) set('sambung'); else change(); for(const p of old) if(!now.includes(p)) lost(p.id); }
     else if(m.t==='po'){ if(m.i===o.id&&num(m.k)) o.lat+=(lim((Date.now()-m.k)/2000,0,.5)-o.lat)*.3; }
     else if(m.t==='no'){ if(!inn) drop('Bilik dah penuh.'); }
     else if(m.t==='go'){ if(inn&&Array.isArray(m.a)&&num(m.n)&&m.n>o.n&&m.a.includes(o.id)){ o.n=m.n; o.slot=m.a.indexOf(o.id); begin(-3.6+o.lat); } }
@@ -64,7 +67,7 @@ export function live({hello,check,change,start,lost}){
   // supaya ia tidak menahan paket yang lebih baru. Saluran laju hanya dipakai selepas terbukti kawan juga menerimanya.
   const wire=(c,terima)=>{ let d=null, dengar=0, jam=0; const w={send:m=>c.open&&c.send(m),close:()=>{ clearInterval(jam); try{ d?.close(); }catch(e){} c.close(); },
       laju:m=>{ if(d?.readyState==='open'&&Date.now()-dengar<5000){ if(d.bufferedAmount<8000) d.send(JSON.stringify(m)); } else if((c.dataChannel?.bufferedAmount||0)<6000) w.send(m); }, get cepat(){ return d?.readyState==='open'&&Date.now()-dengar<5000; }};
-    const buka=()=>{ if(d||!c.peerConnection) return; try{ d=c.peerConnection.createDataChannel('laju',{negotiated:true,id:100,ordered:false,maxRetransmits:0}); d.onmessage=e=>{ dengar=Date.now(); if(typeof e.data!=='string'||e.data.length>4000||e.data==='k') return; let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m&&['s','c','u'].includes(m.t)) terima(m); }; jam=setInterval(()=>{ if(!c.open&&d.readyState==='closed') return clearInterval(jam); if(d.readyState==='open') try{ d.send('k'); }catch(x){} },700); }catch(e){ d=null; } };
+    const buka=()=>{ if(d||!c.peerConnection) return; try{ d=c.peerConnection.createDataChannel('laju',{negotiated:true,id:100,ordered:false,maxRetransmits:0}); d.onmessage=e=>{ dengar=Date.now(); if(typeof e.data!=='string'||e.data.length>4000||e.data==='k') return; let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m&&['s','c','d','g','u'].includes(m.t)) terima(m); }; jam=setInterval(()=>{ if(!c.open&&d.readyState==='closed') return clearInterval(jam); if(d.readyState==='open') try{ d.send('k'); }catch(x){} },700); }catch(e){ d=null; } };
     c.open?buka():c.on('open',buka); return w; };
   function guestIn(c,my){ const g={link:wire(c,m=>{ if(my===run) fromGuest(g,m); }),p:null,refuse:()=>setTimeout(()=>c.close(),300)}; c.on('data',m=>{ if(my===run) fromGuest(g,m); }); c.on('close',()=>{ if(my===run&&g.p) gone(g.p); }); }
   async function viaPeer(host,my){ try{ await load(); }catch(e){ return drop('Fail sambungan tak dapat dimuatkan.'); } if(my!==run) return; const P=globalThis.Peer, opt=globalThis.PEER_OPTS||{};
@@ -76,7 +79,7 @@ export function live({hello,check,change,start,lost}){
     p.on('error',e=>{ if(my!==run) return; if(e.type==='unavailable-id'&&host&&!up){ p.destroy(); o.code=newCode(); viaPeer(true,my); } else if(e.type==='peer-unavailable'){ if(host) return; if(++tries<10) setTimeout(call,2500); else drop('Bilik tak dijumpai. Semak kod, dan pastikan kawan buka game.'); } else if(!hub&&!up&&['network','server-error','socket-error','browser-incompatible','webrtc'].includes(e.type)) drop('Tak dapat sambung ke pelayan. Semak internet dan cuba lagi.'); }); }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(peer&&peer.disconnected&&!peer.destroyed) peer.reconnect?.(); seen=Date.now(); for(const p of o.ps) p.seen=seen; });
   // --- versi claude.ai: satu ruang bersama untuk semua yang sedang buka game. Kehadiran (presence) setiap orang membawa nama, bilik dan mesejnya.
-  const KEYS=['ro','hi','pi','po','rd','go','u','s','c','f','no','by']; let L=null, q=0, onPeers=null; o.net='mula'; o.online=[];
+  const KEYS=['ro','hi','pi','po','rd','go','u','s','c','d','g','f','no','by']; let L=null, q=0, onPeers=null; o.net='mula'; o.online=[];
   const pres=p=>L.presence(p).catch(e=>{ if(e?.code!=='upstream_error'){ o.net='gagal'; o.code2=e?.code||'?'; change(); } });
   o.connect=async()=>{ if(!globalThis.claude?.use) return; const slow=setTimeout(()=>{ if(!L){ o.net='lambat'; change(); } },12000); try{ L=await claude.use('room'); }catch(e){} clearTimeout(slow); if(!L){ o.net='tiada'; change(); return; }
     const dead=e=>{ o.net='gagal'; o.code2=e?.code||'?'; if(o.st!=='idle') drop('Sambungan bilik terputus.'); else change(); }; let sig='';
