@@ -99,8 +99,8 @@ export const TYPES={
 TYPES.taring={name:'Harimau W',desc:'Kereta admin, satu sahaja di bandar',price:0,ltd:true,admin:true,dp:16,dr:8,rear:-2.08,front:2.16,ax:[-1.32,1.4],tp:.36,lift:-.03,ws:1.15,wz:.86,
   deck:[[-2.04,.86],[-1.3,.92]],cy:.78,nose:[[1.12,.77],[1.66,.7],[2.02,.58],[2.13,.46]],top:[[-1.86,.86],[-1.1,1.02],[-.5,1.13],[-.2,1.15],[.12,1.14],[.28,1.1],[1.12,.75]],
   win:[[[-.86,.88],[-.52,1.05],[-.16,1.085],[.14,1.07],[.72,.84]]],sep:[],doors:[-.56,.84],handle:[-.4],spoil:'none',seat:'#f2c14e',custom:harimau};
-// npc: kereta pelanggan sahaja (servis dan cuci) dan lawan Drag Sabtu. Tak dijual
-TYPES.senja={name:'Senja 71',desc:'Coupe retro, tetamu bengkel',price:0,npc:true,dp:1,dr:2,rear:-2.08,front:2.12,ax:[-1.26,1.36],tp:.3,lift:-.05,ws:1.08,wz:.82,
+// npc: kereta pelanggan sahaja (servis dan cuci) dan lawan Drag Sabtu. Senja 71 juga dijual (jual:true)
+TYPES.senja={name:'Senja 71',desc:'Coupe retro 240 HP, garang di jalan lurus',price:120000,npc:true,jual:true,dp:1,dr:2,rear:-2.08,front:2.12,ax:[-1.26,1.36],tp:.3,lift:-.05,ws:1.08,wz:.82,
   deck:[[-2.04,.8]],cy:.83,nose:[[.78,.82],[1.72,.74],[2.0,.7],[2.1,.6]],top:[[-2.0,.8],[-1.12,1.1],[-.66,1.2],[-.22,1.21],[-.06,1.17],[.72,.8]],
   win:[[[-.56,.88],[-.56,1.11],[-.2,1.12],[.4,.86]],[[-1.16,.9],[-.98,1.0],[-.65,1.1],[-.65,.88]]],sep:[],doors:[-.6,.64],handle:[-.42],spoil:'none',seat:'#b5562f',custom:senja};
 TYPES.taufan={name:'Taufan RS',desc:'Coupe rali, tetamu bengkel',price:0,npc:true,dp:3,dr:3,rear:-2.06,front:2.08,ax:[-1.28,1.34],tp:.23,lift:-.01,ws:1.1,wz:.82,
