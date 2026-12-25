@@ -40,7 +40,7 @@ begin
       if coalesce(q->>'harga','') !~ '^[0-9]{3,6}$' then return '{"ok":false,"ralat":"harga"}'; end if;
       hg := (q->>'harga')::int; if hg < 100 or hg > 500000 then return '{"ok":false,"ralat":"harga"}'; end if;
       if jn !~ '^[a-z0-9]{2,16}$' or jsonb_typeof(j->jn) is distinct from 'object' then return '{"ok":false,"ralat":"tiada"}'; end if;
-      if jn in ('mawar','taring','senja','taufan') or (jn = 'kubik' and me.admin) then return '{"ok":false,"ralat":"larang"}'; end if;
+      if jn in ('mawar','taring','senja','taufan','comel') or (jn = 'kubik' and me.admin) then return '{"ok":false,"ralat":"larang"}'; end if;
       if p->>'cur' = jn or (select count(*) from jsonb_object_keys(j)) < 2 then return '{"ok":false,"ralat":"utama"}'; end if;
       if (select count(*) from public.pasar x where x.penjual = me.id and x.status = 'jual') >= 3 then return '{"ok":false,"ralat":"penuh"}'; end if;
       select coalesce(jsonb_object_agg(f.key, f.value), '{}'::jsonb) into c from (select * from jsonb_each(j->jn) limit 60) f where f.key ~ '^[a-z]{2,6}$' and f.value::text ~ '^[0-9]{1,2}$';

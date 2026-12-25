@@ -1,6 +1,6 @@
 // Fizik drag race: dikongsi oleh pemain dan lawan. Tiada grafik di sini.
 export const DIST=402, TOP=[13,22,32,43,56];
-export const BASE={hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.2,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3};
+export const BASE={hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.2,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3,comel:1.24};
 export const PERF={enj:{name:'Enjin',desc:'Kuasa bertambah banyak',base:120},tur:{name:'Turbo',desc:'Kuasa tambahan',base:180},wgt:{name:'Ringankan badan',desc:'Lebih ringan, lebih cepat',base:100},gear:{name:'Kotak gear',desc:'Tukar gear lebih cepat',base:90},tyr:{name:'Tayar lumba',desc:'Lebih cengkaman ketika mula',base:70},nos:{name:'NOS',desc:'Butang pecutan sekali setiap lumba',base:300}};
 // tuning: 3 slot (d drag, r drift, g gunung), nilai 0..10 disimpan terus dalam kereta. 5 = tengah
 export const TUNE={g:['Nisbah gear','Pecut cepat','Laju di hujung'],b:['Boost turbo','Stabil','Lebih kuasa'],t:['Tekanan tayar','Cengkam','Licin'],n:['Masa NOS','Pendek, kuat','Panjang, lembut'],s:['Suspensi','Lembut','Keras']};
