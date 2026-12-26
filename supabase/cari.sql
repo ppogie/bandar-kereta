@@ -25,7 +25,7 @@ begin
   if buat = 'tengok' then
     select c.kod, c.mod, p.username nama into r from public.cari c join public.pemain p on p.id = c.id
       where c.id <> me.id and c.masa > now() - interval '12 seconds' and c.bil < c.maks and not p.sekat and (c.mod <> 'super' or q->>'super' = 'true') order by c.buka limit 1;
-    return jsonb_build_object('ok', true, 'online', online, 'kod', r.kod, 'mod', r.mod, 'nama', r.nama);
+    return jsonb_build_object('ok', true, 'online', online, 'kod', r.kod, 'mod', r.mod, 'nama', r.nama, 'jebat', public.jebat_baru(me.id));
   end if;
   if buat is distinct from 'cari' then return '{"ok":false,"ralat":"permintaan"}'; end if;
   if jsonb_typeof(q->'langkau') = 'array' then
