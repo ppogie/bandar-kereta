@@ -125,7 +125,7 @@ TYPES.rancak={name:'Rancak RS',desc:'Spesies rare, hatch JDM hadiah Drag Malam',
   deck:[[-1.82,.9]],cy:.9,nose:[[1.02,.895],[1.42,.85],[1.66,.775],[1.78,.67],[1.81,.52]],top:[[-1.82,.86],[-1.74,1.16],[-1.58,1.39],[-1.32,1.475],[-.4,1.52],[-.1,1.48],[1.0,.88]],
   win:[[[-1.62,1.02],[-1.52,1.3],[-1.2,1.37],[-1.2,1.0]],[[-1.1,.99],[-1.1,1.385],[-.42,1.41],[-.42,.965]],[[-.33,.96],[-.33,1.41],[-.12,1.385],[.36,1.12],[.46,.935]],[[.53,.93],[.5,1.045],[.72,.925]]],sep:[],doors:[-1.02,-.375,.84],handle:[-.84,-.2],spoil:'none',roof:1,seat:'#c8322e',custom:rancak};
 // Jebat V8: muscle car dua pintu, hidung tegak dan bonet panjang. Badan kosong tanpa sayap
-TYPES.jebat={name:'Jebat V8',desc:'Spesies rare dari Mesin Kapsul, muscle car V8',price:0,rare:true,dp:3,dr:1,rear:-2.02,front:2.2,ax:[-1.27,1.42],tp:.24,lift:-.04,ws:1.15,wz:.85,
+TYPES.jebat={name:'Jebat V8',desc:'Legendary dari Mesin Kapsul, muscle car V8',price:0,rare:true,lagenda:true,dp:3,dr:1,rear:-2.02,front:2.2,ax:[-1.27,1.42],tp:.24,lift:-.04,ws:1.15,wz:.85,
   deck:[[-1.98,.9],[-1.62,.955]],cy:.91,nose:[[.74,.91],[1.4,.915],[1.9,.9],[2.1,.88],[2.17,.835],[2.18,.5]],top:[[-1.7,.9],[-1.22,1.15],[-.84,1.285],[-.5,1.325],[-.08,1.325],[.08,1.285],[.74,.89]],
   win:[[[-1.14,.985],[-.94,1.12],[-.72,1.205],[-.72,.975]],[[-.62,.975],[-.62,1.23],[-.11,1.24],[.01,1.215],[.45,.945]]],sep:[],doors:[-.66,.6],handle:[-.48],spoil:'none',seat:'#b5562f',custom:jebat};
 // Ciken Comel: hadiah khas untuk seorang pemain sahaja (ditentukan oleh pelayan)
