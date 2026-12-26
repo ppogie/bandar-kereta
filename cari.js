@@ -17,7 +17,7 @@ export function pencari({LIVE,tanya,tutup,hal,change,jumpa,nota}){
     if(!r?.ok){ o.err=r?.ralat==='sesi'?'Sila log masuk semula.':'Tak dapat sambung. Mencuba lagi…'; next=kini()+5000; return change(); }
     const ubah=o.err||o.online!==r.online; o.err=''; o.online=r.online|0; if(hal().sibuk) return;
     if(r.kod&&!langkau.has(r.kod)&&r.kod!==LIVE.code&&(LIVE.st==='idle'||(LIVE.st==='tunggu'&&LIVE.code===kod))){ if(LIVE.st!=='idle') keluar(); return masuk(r.kod); }
-    if(LIVE.st==='idle'){ LIVE.mode=o.md||'drag'; LIVE.create(); } else if(ubah) change(); }
+    if(LIVE.st==='idle'){ LIVE.mode=o.md||['drag','lereng','puncak','selekoh','gabung'][Math.random()*5|0]; LIVE.create(); } else if(ubah) change(); }
   o.tick=()=>{ const h=hal(), t=kini();
     // bilik global yang ditinggalkan: jangan biar lawan menunggu
     if(o.global()&&LIVE.st==='sambung'&&!h.sibuk&&!h.buka){ if(nampak){ nampak=false; pergi=t; } else if(t-pergi>20000){ LIVE.leave(); nota('Keluar dari bilik global','Tekan Cari lawan untuk main lagi'); return; } } else nampak=true;

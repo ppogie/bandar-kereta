@@ -13,8 +13,8 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me public.pemain; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); buat text := q->>'buat';
   kd text := case when q->>'kod' ~ '^[A-Z0-9]{5}$' then q->>'kod' else '' end;
-  md text := case when q->>'mod' in ('drag','4x4','drift') then q->>'mod' else '' end;
-  bilik text := case when q->>'bilik' in ('drag','4x4','drift') then q->>'bilik' else 'drag' end;
+  md text := case when q->>'mod' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung') then q->>'mod' else '' end;
+  bilik text := case when q->>'bilik' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung') then q->>'bilik' else 'drag' end;
   n int := case when q->>'bil' ~ '^[1-4]$' then (q->>'bil')::int else 1 end;
   langkau text[] := '{}'; aku public.cari; r record; online int;
 begin
