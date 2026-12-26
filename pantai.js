@@ -3,11 +3,11 @@ export const PL=760, LZ=[-4.6,-1.55,1.5,4.55], TEPI=7, MUL=[.9,.96,1.02,1.08];
 // kebolehan setiap kereta pantai
 export const BOLEH={ombak:['Lompat tinggi','Terbang lebih jauh dari tanjakan'],ketam:['Lincah','Tukar lorong paling pantas'],camar:['Pasir kering','Tidak perlahan di pasir lembut'],pari:['Redah air','Ombak tidak memperlahankan'],jerung:['Turbo ganas','Turbo lebih laju dan lama']};
 export const PUS=[
- {n:'Pantai Pagi',v:18.4,q:.45,T:7.2,jr:27,ops:[['Pak Ngah Jala','ombak',4],['Mek Kerang','ketam',14],['Awang Dayung','ombak',11]]},
- {n:'Jeti Nelayan',v:19.8,q:.58,T:6.6,jr:25,ops:[['Tok Bilis','ketam',5],['Cik Camar','camar',1],['Abang Pukat','ombak',2]]},
- {n:'Angin Kencang',v:21.5,q:.7,T:6,jr:23,ops:[['Laila Layar','camar',15],['Ucop Umpan','pari',11],['Mek Ketam','ketam',0]]},
- {n:'Air Pasang',v:23.4,q:.8,T:5.2,jr:22,ops:[['Kapten Pari','pari',10],['Si Gigi Emas','jerung',3],['Tengku Tiram','camar',19]]},
- {n:'Raja Pantai',v:25.3,q:.9,T:4.8,jr:21,ops:[['Raja Jerung','jerung',16],['Puteri Karang','pari',8],['Panglima Sepit','ketam',13]]}];
+ {n:'Pantai Pagi',v:19.4,q:.55,T:7.2,jr:27,ops:[['Pak Ngah Jala','ombak',4],['Mek Kerang','ketam',14],['Awang Dayung','ombak',11]]},
+ {n:'Jeti Nelayan',v:20.8,q:.68,T:6.6,jr:25,ops:[['Tok Bilis','ketam',5],['Cik Camar','camar',1],['Abang Pukat','ombak',2]]},
+ {n:'Angin Kencang',v:22.6,q:.78,T:6,jr:23,ops:[['Laila Layar','camar',15],['Ucop Umpan','pari',11],['Mek Ketam','ketam',0]]},
+ {n:'Air Pasang',v:24.5,q:.87,T:5.2,jr:22,ops:[['Kapten Pari','pari',10],['Si Gigi Emas','jerung',3],['Tengku Tiram','camar',19]]},
+ {n:'Raja Pantai',v:26.5,q:.95,T:4.8,jr:21,ops:[['Raja Jerung','jerung',16],['Puteri Karang','pari',8],['Panglima Sepit','ketam',13]]}];
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // ombak: tepi air bergerak masuk ke lorong. Setiap ombak ketiga besar dan menutup dua lorong
 export function tepi(t,T){ const k=Math.floor(t/T), u=t/T-k, big=k%3===2, a=t<0?0:big?7.4:4.2; return {e:TEPI-a*(sm((u-.42)/.16)-sm((u-.72)/.24)),big,k,awas:u>.2&&u<.44,u}; }

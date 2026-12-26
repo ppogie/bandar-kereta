@@ -1,8 +1,8 @@
 // Mod Drift: litar dan fizik. Tiada grafik di sini.
 export const TRACKS=[
- {name:'Litar Kota',desc:'Selekoh lebar, sesuai untuk mula',star:[2500,6000,11000],need:0,seed:7,screen:[-20,-2],
+ {name:'Litar Kota',desc:'Selekoh lebar, sesuai untuk mula',star:[3000,8500,16000],need:0,seed:7,screen:[-20,-2],
   p:[[-34,20],[-10,22],[16,20],[36,16],[41,2],[28,-9],[12,-5],[0,-11],[-4,-25],[-20,-30],[-36,-21],[-43,-2],[-43,12]]},
- {name:'Litar Bukit',desc:'Selekoh rapat, kiri dan kanan',star:[3500,8000,14000],need:2,seed:23,screen:[4,-9.5+3],
+ {name:'Litar Bukit',desc:'Selekoh rapat, kiri dan kanan',star:[4200,11000,20000],need:2,seed:23,screen:[4,-9.5+3],
   p:[[-42,26],[-16,29],[-3,17],[9,8],[22,17],[36,27],[50,16],[46,-4],[30,-10],[15,-13],[7,-27],[-9,-33],[-23,-21],[-17,-4],[-30,5],[-47,-4],[-54,12]]}];
 export const HW=6.8; // separuh lebar jalan
 const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
@@ -32,6 +32,6 @@ export function stepD(d,dt){ const ev=[], was=Math.floor(d.t); d.t+=dt; if(d.t<0
   return ev; }
 function bank(d,ev){ if(d.pend<=0) return; d.last=Math.round(d.pend); d.score+=d.last; if(d.last>d.bestC) d.bestC=d.last; d.pend=0; d.chain=0; d.mult=1; ev.push('simpan'); }
 export const stars=(i,s)=>TRACKS[i].star.filter(v=>s>=v).length;
-export const DPAY=[0,30,70,160,350,700,1200,1800,2500], DK=[.15,.35,.7,1.2];
+export const DPAY=[0,25,55,130,280,560,960,1440,2000], DK=[.15,.35,.7,1.2];
 // pemandu automatik, untuk ujian
 export function auto(d,look=9){ const N=d.P.length, o=d.P[(d.at+look)%N], e=wrap(Math.atan2(-(o.z-d.z),o.x-d.x)-d.a); let k=0; for(let q=2;q<16;q++) k+=d.P[(d.at+q)%N].k; const g=e-d.diff*.3-d.w*.08; d.L=g>.09; d.R=g<-.09; d.D=Math.abs(k)>(d.dk||.45); }

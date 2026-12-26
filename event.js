@@ -18,6 +18,6 @@ export const NAMES=['Geng Rendah','Abang Neon','Kak Mutiara','Pak Karbon','Budak
 
 // Drag Sabtu: kejohanan kalah mati 8 kereta. a[p] = senarai yang masih ada pada pusingan p; pemain sentiasa 0
 export const ROUND=['Suku akhir','Separuh akhir','Final'], CPAY=[.1,.35,.7,1.5], CTOK=[0,1,2,4];
-export const cupFoe=(won,rd)=>({pow:Math.min(1.6,.86+.07*won)+.07*rd,q:.4+.1*rd+Math.min(.2,.02*won)});
+export const cupFoe=(won,rd)=>({pow:Math.min(2.3,1.02+.1*won)+.1*rd,q:.5+.1*rd+Math.min(.25,.03*won),ty:Math.min(6,1.5+.3*won+.5*rd)});
 export const CNAMES=[...NAMES,'Si Lipas','Raja Hijau','Kilat','Mat Gear','Nek Pecut','Pak Tayar'];
 export function cupStep(c,win){ const go=me=>{ const n=[],l=c.a[c.a.length-1]; for(let i=0;i<l.length;i+=2) n.push(l[i]===0?(me?0:l[i+1]):l[i+(Math.random()<.5?0:1)]); c.a.push(n); }; go(win); c.rd++; if(!win) while(c.a[c.a.length-1].length>1) go(false); }

@@ -20,20 +20,20 @@ const NAIK={gagak:1.121};
 const base=(k,o)=>({pow:BASE[k]*(1+(NAIK[k]||1)*(.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0))),gear:o.gear||0,grip:(o.tyr||0)+(o.sk?.1:0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
 export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true; r.nt=(.9+.45*l)*(1+.4*(r.tu?.n||0)); return true; };
 // tahap 5 dan 6 ialah tahap lumba: jauh lebih mahal, untuk kejar masa bawah 10.5 saat
-export const PMAX=6, perfCost=(k,l)=>Math.round(PERF[k].base*Math.pow(1.75,l)*(l>3?2.5:1)/5)*5;
+export const PMAX=6, perfLama=(k,l)=>Math.round(PERF[k].base*Math.pow(1.75,l)*(l>3?2.5:1)/5)*5, perfCost=(k,l)=>Math.round(perfLama(k,l)*1.25/5)*5;
 // jejak lawan dengan masa tepat: dikira dengan fizik yang sama, kemudian masanya diskala. tr = kedudukan setiap 0.2 saat
 export function jejak(best){ const r=runner(Math.max(1,3.1-(best-9.6)*.75),3,3.6), P=[]; let t=0; while(r.x<DIST&&t<30){ if(t>=.12) launch(r,.2); if(rpm(r)>.92&&r.g<r.last&&r.sh<=0) shift(r); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,DIST]); const k=best/t, tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const a=P[i], b=P[Math.min(i+1,P.length-1)], w=b[0]>a[0]?Math.min(1,Math.max(0,(q/k-a[0])/(b[0]-a[0]))):0; tr.push(Math.round((a[1]+(b[1]-a[1])*w)*10)/10); } return tr; }
 export const RIVALS=[
- {name:'Si Comel',type:'hatch',paint:6,rim:2,st:0,pow:.84,q:.3,prize:30},
- {name:'Abang Teh Tarik',type:'sedan',paint:3,rim:1,st:2,pow:.93,q:.4,prize:60},
- {name:'Kak Wagon',type:'wagon',paint:4,rim:2,st:0,pow:1.0,q:.5,prize:100,kit:1},
- {name:'Budak Rempit',type:'hatch',paint:5,rim:0,st:3,pow:1.07,q:.55,prize:180,sp:1},
- {name:'Tauke Rim',type:'sedan',paint:7,rim:1,st:1,pow:1.14,q:.6,prize:300,kit:1,gl:1},
- {name:'Cikgu Drift',type:'coupe',paint:1,rim:3,st:4,pow:1.22,q:.65,prize:500,sp:1},
- {name:'Ribut Petang',type:'wagon',paint:2,rim:0,st:1,pow:1.33,q:.7,prize:900,kit:2,sp:1},
- {name:'Hantu Highway',type:'sedan',paint:1,rim:3,st:2,pow:1.45,q:.75,prize:1600,kit:2,gl:4},
- {name:'Puteri Nitro',type:'coupe',paint:6,rim:2,st:1,pow:1.58,q:.8,prize:2800,kit:1,sp:2,gl:2},
- {name:'Raja Bandar',type:'coupe',paint:7,rim:0,st:3,pow:1.72,q:.85,prize:5000,kit:2,sp:2,gl:1}];
+ {name:'Si Comel',type:'hatch',paint:6,rim:2,st:0,pow:1,q:0.4,ty:1,prize:30},
+ {name:'Abang Teh Tarik',type:'sedan',paint:3,rim:1,st:2,pow:1.11,q:0.5,ty:1.5,prize:60},
+ {name:'Kak Wagon',type:'wagon',paint:4,rim:2,st:0,pow:1.27,q:0.55,ty:2,prize:100,kit:1},
+ {name:'Budak Rempit',type:'hatch',paint:5,rim:0,st:3,pow:1.43,q:0.6,ty:2.5,prize:180,sp:1},
+ {name:'Tauke Rim',type:'sedan',paint:7,rim:1,st:1,pow:1.46,q:0.65,ty:3,prize:300,kit:1,gl:1},
+ {name:'Cikgu Drift',type:'coupe',paint:1,rim:3,st:4,pow:1.63,q:0.7,ty:3.5,prize:500,sp:1},
+ {name:'Ribut Petang',type:'wagon',paint:2,rim:0,st:1,pow:1.84,q:0.75,ty:4,prize:900,kit:2,sp:1},
+ {name:'Hantu Highway',type:'sedan',paint:1,rim:3,st:2,pow:2.1,q:0.8,ty:4.5,prize:1600,kit:2,gl:4},
+ {name:'Puteri Nitro',type:'coupe',paint:6,rim:2,st:1,pow:2.35,q:0.85,ty:5,prize:2800,kit:1,sp:2,gl:2},
+ {name:'Raja Bandar',type:'coupe',paint:7,rim:0,st:3,pow:2.74,q:0.9,ty:6,prize:5000,kit:2,sp:2,gl:1}];
 // trek khas. k = [jarak, kecerunan] (positif naik, bertukar licin antara titik). sel = [mula, tamat, jejari] selekoh ke kiri
 export const TREK={
  lereng:{n:'Lereng Bukit',d:'Turun bukit. RPM naik cepat, tukar gear lebih awal.',tod:'petang',k:[[-200,0],[24,0],[64,-.2],[300,-.2],[372,-.04],[420,0],[800,0]]},
