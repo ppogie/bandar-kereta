@@ -151,6 +151,10 @@ TYPES.pari={name:'Pari X',desc:'Crossover coupe tinggi, tahan redah air',price:2
 TYPES.jerung={name:'Jerung V8',desc:'Coupe V8 berotot, turbo paling ganas',price:350000,pantai:true,bulat:.12,dp:16,dr:3,rear:-2.12,front:2.1,ax:[-1.3,1.36],tp:.24,lift:-.01,ws:1.2,wz:.84,
   deck:[[-2.04,.92],[-1.6,.96]],cy:.91,nose:[[.92,.91],[1.6,.87],[1.9,.8],[1.96,.62]],top:[[-1.66,.95],[-1.06,1.2],[-.56,1.3],[-.08,1.31],[.16,1.27],[.86,.91]],
   win:[[[-1.12,.98],[-.94,1.14],[-.5,1.225],[-.4,1.23],[-.4,.96]],[[-.3,.96],[-.3,1.235],[-.04,1.23],[.12,1.2],[.6,.95]]],sep:[],doors:[-.66,.7],handle:[-.5],spoil:'none',seat:'#b9282c',custom:jerung};
+// kereta boss: hanya dipandu KrazyMen, tidak dijual dan tidak masuk album
+TYPES.krazy={name:'Krazy',desc:'Kereta boss KrazyMen',price:0,rare:true,boss:true,bulat:.3,dp:9,dr:10,drc:'#c8191d',dbr:'#f2b02e',rear:-2.1,front:2.2,ax:[-1.3,1.4],tp:.4,lift:-.05,ws:1.22,wz:.89,
+  deck:[[-2.08,.8],[-1.9,.9]],cy:.72,nose:[[1.36,.71],[1.7,.62],[1.86,.55]],top:[[-1.9,.86],[-.9,1.07],[-.3,1.13],[.0,1.13],[1.36,.7]],
+  win:[[[-.6,.88],[-.42,1.04],[-.04,1.06],[.12,1.02],[.74,.82],[.2,.82]]],sep:[],doors:[-.56,.78],handle:[],spoil:'none',seat:'#c8191d',custom:krazy};
 export const PANTAI=Object.keys(TYPES).filter(k=>TYPES[k].pantai);
 export const NPC=Object.keys(TYPES).filter(k=>TYPES[k].npc);
 export const COMMON=Object.keys(TYPES).filter(k=>!TYPES[k].ltd&&!TYPES[k].adm&&!TYPES[k].npc&&!TYPES[k].rare&&!TYPES[k].pantai);
@@ -645,6 +649,33 @@ function ketam(b,R,F,taper){
   tepi2(b,(s,z)=>{ klad(b,1.06,.42,s,.42,.53,.76,.95); klad(b,-1.04,.42,s,.42,.53,.76,.95); b.add(ext([[-.54,.22],[.56,.22],[.56,.36],[-.54,.36]],...z(.78,.92)),blk,0,45); b.box(.0,.25,s*.95,1.0,.04,.12,stl,0,46); for(const x of[-.48,.5]) b.box(x,.66,s*.832,.025,.6,.01,blk,0,51); b.box(-.34,.82,s*.84,.16,.045,.03,blk,0,14); b.box(.56,1.06,s*.88,.1,.15,.18,blk,0,15); b.box(.51,1.06,s*.88,.012,.11,.14,'#9fc4d8',0,15); b.box(R+.02,.82,s*.7,.05,.24,.14,red,2,16); b.box(R+.01,.66,s*.7,.05,.06,.14,amb,2,17); });
   b.box(R-.02,.44,0,.16,.18,1.56,blk,0,45); b.box(R-.03,.62,-.5,.02,.1,.36,'#f4f1e6',0,19); tube(b,R-.02,.32,.5,.05,.24,stl);
   { const g=new T.CylinderGeometry(.36,.36,.2,20); g.rotateZ(Math.PI/2); g.translate(R-.14,.92,.08); b.add(g,'#17161c',0,48); const h=new T.CylinderGeometry(.21,.21,.22,14); h.rotateZ(Math.PI/2); h.translate(R-.145,.92,.08); b.add(h,stl,0,49); const q=new T.CylinderGeometry(.08,.08,.24,10); q.rotateZ(Math.PI/2); q.translate(R-.145,.92,.08); b.add(q,blk,0,50); }
+}
+// lampu dan panel melengkung di muka: jalur dari z0 ke z1, condong ikut d
+const lp=(b,z,z0,z1,y0,y1,x0,o,k,c,m,p,d=0,u=0)=>{ const n=Math.max(4,Math.round((z1-z0)/.05)); for(let i=0;i<n;i++){ const f0=i/n, a=z0+(z1-z0)*f0, e=z0+(z1-z0)*(i+1)/n, q=d*f0; b.add(ext([[x0,y0+q],[o,y0+q],[o-u,y1+q],[x0,y1+q]],...z(a,e)),c,m,p,(x,y,w)=>[x>x0+.01?x-k*Math.pow(Math.abs(w)/.82,2.2):x,y,w]); } };
+const ekz=(b,x,y,z,r,c)=>{ tube(b,x,y,z,r,.22,c); tube(b,x-.115,y,z,r*.74,.02,'#050507'); };
+// Krazy: kereta boss, baji hitam merah dengan gigi, duri dan sayap bertanduk
+function krazy(b,R,F,taper){
+  const blk='#131218', gry='#3a3943', stl='#cfd3da', led='#ff2436', red='#ff2436', K=.16;
+  lapis(b,1.4,F+.04,.36,.44,.85,'#fff',1,45,K,-.85,F+.0); lapis(b,1.4,F+.0,.44,.52,.84,'#fff',1,45,K,-.84,F-.22); lapis(b,1.4,F-.22,.52,.6,.82,'#fff',1,45,K,-.82,F-.5); lapis(b,1.4,F+.0,.16,.36,.85,blk,0,18,K); lapis(b,1.4,F+.12,.09,.125,.92,blk,0,46,K); lapis(b,1.4,F+.07,.325,.36,.3,'#fff',1,46,K);
+  // bilah tajam di mulut
+  tepi2(b,(s,z)=>{ b.add(ext([[1.7,.14],[F+.08,.14],[F+.03,.37],[1.7,.37]],...z(.3,.34)),'#fff',1,46,(x,y,q)=>[x,y,q+s*(y-.14)*.9]); b.add(ext([[1.7,.14],[F+.03,.14],[F-.01,.37],[1.7,.37]],...z(.62,.66)),'#fff',1,46,(x,y,q)=>[x,y,q+s*(y-.14)*.7]);
+    lp(b,z,.34,.83,.45,.5,1.5,F-.02,K,blk,0,24,.075,.12); lp(b,z,.38,.82,.478,.498,1.5,F-.03,K,led,2,16,.075,.05); lp(b,z,.66,.82,.45,.465,1.5,F+.02,K,led,2,16,.03,.03);
+    // fender bersegi
+    for(const [ax,w,h] of[[1.4,.98,.84],[-1.3,1.05,.88]]) b.add(ext([[ax-.62,.42],[ax-.42,h-.02],[ax+.1,h+.02],[ax+.46,h-.12],[ax+.6,.42],[ax+.5,.24],[ax+.4,.24],[ax+.38,.46],[ax+.22,.7],[ax-.2,.71],[ax-.38,.48],[ax-.4,.24],[ax-.5,.24]],...z(.76,w)),'#fff',1,55,(x,y,q)=>[x,y,Math.abs(q)>.9?q*(1-Math.abs(y-.6)*.12):q]);
+    // sisi: dua lipatan bertemu di corong
+    b.add(ext([[.86,.34],[-.5,.46],[-.86,.8],[-.86,.42],[-.6,.3],[.86,.26]],...z(.8,.87)),blk,0,31); b.add(ext([[.92,.62],[-.44,.7],[-.92,.88],[-.9,.8],[-.5,.6],[.92,.56]],...z(.8,.93)),'#fff',1,32); b.add(ext([[-.84,.09],[.9,.09],[1.0,.16],[-.84,.26]],...z(.78,.97)),blk,0,45); b.add(ext([[-.84,.255],[.98,.155],[.98,.175],[-.84,.28]],...z(.8,.975)),'#fff',1,46);
+    b.add(ext([[-.3,1.12],[-.6,1.1],[-1.9,.86],[-1.6,.86]],...z(.52,.6)),'#fff',1,33,taper);
+    lp(b,z,.36,.84,.655,.68,R+.2,R+.2,0,red,2,16); b.box(R-.0,.69,s*.6,.05,.16,.5,blk,0,18); for(let i=0;i<3;i++) b.box(R-.035,.69,s*(.45+i*.15),.03,.1,.035,red,2,16,(x,y,q)=>[x,y,q+s*(y-.69)*.7]); b.box(R-.035,.745,s*.62,.03,.02,.42,red,2,16); });
+  b.add(ext([[R+.36,0.865],[R-.01,0.900],[R-.05,0.890],[R+.06,0.775]],-0.82,0.82),'#fff',1,42);
+  // kaca enjin berlapis menegak
+  b.add(ext([[-.5,1.115],[-1.84,.875],[-1.84,.86],[-.5,1.09]],-.36,.36),blk,0,13); for(let i=0;i<5;i++) b.add(ext([[-.62-i*.22,1.125-i*.04],[-.8-i*.22,1.085-i*.04],[-.78-i*.22,1.06-i*.04]],-.34,.34),i%2?gry:'#fff',i%2?0:1,43);
+  b.box(R+.0,.55,0,.05,.12,.9,blk,0,18); b.box(R-.03,.55,0,.03,.09,.36,'#f4f1e6',0,25); for(const s of[-1,1]) for(const q of[.08,.2]) ekz(b,R-.04,.38,s*q,.052,stl); b.box(R-.0,.24,0,.14,.26,1.56,blk,0,58); for(let i=-4;i<5;i++) b.box(R-.1,.18,i*.16,.24,.2,.02,gry,0,59);
+  for(const s of[-1,1]) b.add(ext([[1.3,.725],[1.86,.575],[1.86,.59],[1.32,.755]],s*.36-.02,s*.36+.02),'#fff',1,49,(x,y,q)=>[x,y,q*(1.5-(x-1.3)*.8)]);
+  // boss: gigi di mulut, duri bumbung, plat merah dan sayap bertanduk
+  for(let i=-5;i<6;i++){ const g=new T.ConeGeometry(.05,.15,4); g.rotateZ(Math.PI); g.translate(F+.1-K*Math.pow(Math.abs(i*.13)/.82,2.2),.3,i*.13); b.add(g,'#f4efe2',0,47); }
+  for(let i=0;i<4;i++){ const g=new T.ConeGeometry(.06,.24-i*.03,4); g.rotateZ(.5); g.translate(-.5-i*.34,1.2-i*.065,0); b.add(g,red,0,50+i); }
+  tepi2(b,(s,z)=>{ b.add(ext([[-.8,.09],[1.0,.09],[1.0,.125],[-.8,.125]],...z(.9,1.0)),red,2,47); b.add(ext([[R+.5,.86],[R+.28,.86],[R-.06,1.36],[R+.14,1.36]],...z(.5,.55)),blk,0,43); b.add(ext([[R+.36,1.26],[R-.2,1.3],[R-.42,1.66],[R+.02,1.44]],...z(.96,1.0)),red,0,44); const g=new T.ConeGeometry(.07,.34,5); g.rotateZ(.9); g.translate(-1.74,.98,s*.92); b.add(g,red,0,45); });
+  b.add(ext([[R+.24,1.36],[R-.2,1.42],[R-.21,1.39],[R+.22,1.33]],-.97,.97),'#fff',1,42); b.add(ext([[R-.14,1.44],[R-.22,1.5],[R-.23,1.47],[R-.16,1.42]],-.97,.97),red,0,42);
 }
 // Camar GT: roadster panjang dan rendah. Bonet panjang, lampu nipis, mulut rendah dan dua gelung di belakang kerusi
 function camar(b,R,F,taper){

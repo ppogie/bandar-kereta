@@ -36,10 +36,17 @@ begin
     return query select x.id, x.nilai, rank() over (order by x.nilai desc) from public.ev_main x join public.pemain p on p.id = x.id where x.mula = m and not p.sekat;
   end if;
 end $$;
+-- boss KrazyMen: nyawa ditetapkan pada serangan pertama, ikut bilangan pemain yang aktif 3 hari lepas
+create table if not exists public.ev_boss (mula date primary key, hp int not null, akhir text references public.pemain(id) on delete set null);
+create index if not exists ev_boss_akhir on public.ev_boss (akhir);
+alter table public.ev_boss enable row level security; revoke all on public.ev_boss from public, anon, authenticated;
+create or replace function public.ev_nyawa(m date) returns int language sql stable set search_path = '' as $$
+  select coalesce((select b.hp from public.ev_boss b where b.mula = m), greatest(240, least(4000, 20 * (select count(*)::int from public.pemain p where not p.sekat and p.akhir_main > now() - interval '3 days')))) $$;
+revoke all on function public.ev_nyawa(date) from public, anon, authenticated;
 create or replace function public.ev_hadiah(m date, e int, t bigint) returns int language plpgsql stable set search_path = '' as $$
 begin
   if e in (4, 7) then return 0; end if;
-  if e = 6 then return case when (select coalesce(sum(x.nilai), 0) from public.ev_main x where x.mula = m) >= 400 then 10000 else 3000 end; end if;
+  if e = 6 then return case when (select coalesce(sum(x.nilai), 0) from public.ev_main x where x.mula = m) >= public.ev_nyawa(m) then 10000 + case t when 1 then 10000 when 2 then 6000 when 3 then 3000 else 0 end else 3000 end; end if;
   if e = 10 then return case when t = 1 then 50000 when t = 2 then 30000 when t = 3 then 20000 when t <= 10 then 8000 else 2000 end; end if;
   return case when t = 1 then 20000 when t = 2 then 12000 when t = 3 then 8000 when t <= 10 then 4000 else 1000 end;
 end $$;
@@ -66,7 +73,7 @@ begin
 end $$;
 
 create or replace function public.bk_event(q jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me text; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); t date := public.ev_hari(); e int; m date; z date; b text := coalesce(q->>'buat', ''); n int; v numeric; r public.ev_main; duit int := 0; k text; o jsonb; baru boolean := false; w date;
+declare me text; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); t date := public.ev_hari(); e int; m date; z date; b text := coalesce(q->>'buat', ''); n int; v numeric; r public.ev_main; duit int := 0; k text; o jsonb; baru boolean := false; w date; pk int; hp int; kena numeric;
 begin
   select x.id into me from public.pemain x join public.pemain_rahsia s on s.id = x.id where x.id = q->>'id' and h = any (s.token) and not x.sekat;
   if me is null then return '{"ok":false,"ralat":"sesi"}'; end if;
@@ -100,7 +107,7 @@ begin
     else
       if coalesce(q->>'nilai','') !~ '^\d{1,6}(\.\d{1,3})?$' then return '{"ok":false,"ralat":"permintaan"}'; end if;
       v := (q->>'nilai')::numeric; k := coalesce(q->>'k', '');
-      if not (case e when 1 then v between 9 and 90 when 2 then v between 1 and 300000 when 3 then v between 0 and 900 when 4 then v between 9 and 99 when 5 then v between 40 and 3000 when 6 then v in (3, 10)
+      if not (case e when 1 then v between 9 and 90 when 2 then v between 1 and 300000 when 3 then v between 0 and 900 when 4 then v between 9 and 99 when 5 then v between 40 and 3000 when 6 then v = 3 or (v between 10 and 15 and v = floor(v))
         when 7 then k ~ '^(n[0-4]|BK-[A-Z0-9]{4,10})$' when 8 then true when 9 then v between 18 and 200 else (k = 'drag' and v between 9 and 99) or (k = 'drift' and v between 1 and 150000) or (k = 'gunung' and v between 30 and 9999) end) then return '{"ok":false,"ralat":"permintaan"}'; end if;
       if e = 7 and k like 'BK-%' and not exists (select 1 from public.kawan c where c.terima and ((c.dari = me and c.ke = k) or (c.dari = k and c.ke = me))) then return '{"ok":false,"ralat":"permintaan"}'; end if;
       insert into public.ev_main (mula, id, nilai) values (m, me, case when e in (3, 6, 7, 8, 10) then 0 else v end) on conflict do nothing; get diagnostics n = row_count; baru := n = 1;
@@ -110,7 +117,16 @@ begin
       elsif e = 2 then r.nilai := greatest(r.nilai, v);
       elsif e in (3, 4) then r.nilai := v;
         if e = 4 then select min(x.drag) into v from public.papan x join public.pemain p on p.id = x.id where not p.sekat; duit := case when r.nilai <= v then 15000 when r.nilai <= v + .3 then 8000 when r.nilai <= v + 1 then 4000 else 1500 end; end if;
-      elsif e = 6 then if r.cubaan >= 10 then return '{"ok":false,"ralat":"dah"}'; end if; r.nilai := r.nilai + v; duit := case when v = 10 then 500 else 100 end;
+      elsif e = 6 then if r.cubaan >= 10 then return '{"ok":false,"ralat":"dah"}'; end if;
+        insert into public.ev_boss (mula, hp) values (m, public.ev_nyawa(m)) on conflict do nothing;
+        select b.hp into hp from public.ev_boss b where b.mula = m for update; -- satu pukulan pada satu masa
+        select coalesce(sum(x.nilai), 0) into kena from public.ev_main x where x.mula = m;
+        if kena >= hp then return '{"ok":false,"ralat":"tumbang"}'; end if;
+        duit := case when v >= 10 then 500 else 100 end; pk := v; if hp - kena <= hp * .25 then pk := pk * 2; end if; -- fasa 3: serangan x2
+        r.nilai := r.nilai + pk;
+        if kena + pk >= hp then update public.ev_boss b set akhir = me where b.mula = m; duit := duit + 5000;
+        elsif hp - kena > hp * .25 and hp - kena - pk <= hp * .25 then
+          begin perform public.notis_kirim('bossnazak', 'KrazyMen nak tumbang!', 'Nyawa tinggal 25%. Serangan sekarang x2, masuk habiskan dia!'); exception when others then null; end; end if;
       elsif e = 7 then
         if o ? k then return '{"ok":false,"ralat":"dah"}'; end if;
         if k like 'BK-%' and (select count(*) from jsonb_object_keys(o) c where c like 'BK-%') >= 5 then return '{"ok":false,"ralat":"penuh"}'; end if;
@@ -124,14 +140,14 @@ begin
   end if;
 
   select * into r from public.ev_main x where x.mula = m and x.id = me;
-  return jsonb_build_object('ok', true, 'kini', floor(extract(epoch from now()) * 1000), 'hari', t, 'no', e, 'mula', m, 'tamat', z, 'duit', duit, 'baru', baru,
+  return jsonb_build_object('ok', true, 'kini', floor(extract(epoch from now()) * 1000), 'hari', t, 'no', e, 'mula', m, 'tamat', z, 'duit', duit, 'pukul', pk, 'baru', baru,
     'saya', case when r.id is not null then jsonb_build_object('nilai', r.nilai, 'data', r.data, 'cubaan', r.cubaan, 'tempat', (select p.tempat from public.ev_papan(m, e) p where p.id = me), 'mata', (select p.nilai from public.ev_papan(m, e) p where p.id = me)) end,
     'atas', coalesce((select jsonb_agg(jsonb_build_object('no', y.tempat, 'nama', y.username, 'nilai', y.nilai, 'saya', y.id = me) order by y.tempat, y.username) from (select p.*, x.username from public.ev_papan(m, e) p join public.pemain x on x.id = p.id order by p.tempat, x.username limit 10) y), '[]'::jsonb),
     'n', (select count(*) from public.ev_main x where x.mula = m),
     'hantu', case when e = 4 then (select jsonb_build_object('nama', g.username, 'best', g.run->'best', 'tr', g.run->'tr', 'car', g.run->'car') from (
       select p.username, x.drag, (case when left(s.progress, 1) = '{' then s.progress::jsonb else '{}'::jsonb end)->'run' run from public.papan x join public.pemain p on p.id = x.id join public.pemain_rahsia s on s.id = x.id
       where x.drag is not null and not p.sekat order by x.drag limit 5) g where jsonb_typeof(g.run->'tr') = 'array' order by g.drag limit 1) end,
-    'boss', case when e = 6 then (select jsonb_build_object('hp', 400, 'kena', coalesce(sum(x.nilai), 0)) from public.ev_main x where x.mula = m) end,
+    'boss', case when e = 6 then (select jsonb_build_object('hp', public.ev_nyawa(m), 'kena', coalesce(sum(x.nilai), 0), 'akhir', (select p.username from public.ev_boss b join public.pemain p on p.id = b.akhir where b.mula = m)) from public.ev_main x where x.mula = m) end,
     'peserta', case when e = 8 then coalesce((select jsonb_agg(jsonb_build_object('id', y.id, 'nama', y.username, 'undi', y.nilai, 'saya', y.id = me, 'pilih', exists (select 1 from public.ev_undi u where u.mula = m and u.dari = me and u.untuk = y.id)) order by md5(y.id || me)) from (select p.*, x.username from public.ev_papan(m, e) p join public.pemain x on x.id = p.id limit 60) y), '[]'::jsonb) end,
     'raja', (select jsonb_build_object('id', p.id, 'nama', x.username) from (select distinct on (1) j.mula from public.ev_main a cross join lateral public.ev_jadual(a.mula) j where j.no = 10 and j.tamat < t order by 1 desc limit 1) d cross join lateral public.ev_papan(d.mula, 10) p join public.pemain x on x.id = p.id where p.tempat = 1 and p.nilai > 0 order by x.username limit 1),
     'hadiah', coalesce((select jsonb_agg(jsonb_build_object('mula', a.mula, 'no', j.no) order by a.mula) from public.ev_main a cross join lateral public.ev_jadual(a.mula) j where a.id = me and a.ambil is null and j.tamat < t and a.mula >= t - 30 and j.no not in (4, 7)), '[]'::jsonb));

@@ -1,0 +1,24 @@
+// Rupa trek khas. Jalan dibina lurus sepanjang 48 m dan berulang; shader yang membengkokkannya (lihat bengkok() dalam game.js)
+import * as T from 'three';
+import {Builder} from './cars.js';
+const acak=s=>()=>(s=s*16807%2147483647)/2147483647, W=n=>x=>Math.sin(x*Math.PI*2*n/48), s1=W(1), s2=W(3), s3=W(5);
+function pokok(b,x,y,z,s,c1,c2){ b.box(x,y+.6*s,z,.2*s,1.3*s,.2*s,'#6b4a34',0,150); for(const [a,h,c,r] of[[0,1.7,0,.85],[.5,1.35,.2,.6],[-.45,1.4,-.15,.62]]){ const g=new T.IcosahedronGeometry(r*s,1); g.translate(x+a*s,y+h*s,z+c*s); b.add(g,a?c2:c1,0,a>0?152:151); } }
+function pain(b,x,y,z,s,c1,c2){ b.box(x,y+.4*s,z,.18*s,.9*s,.18*s,'#5a3f30',0,150); for(let i=0;i<3;i++){ const g=new T.ConeGeometry((1.05-.27*i)*s,1.25*s,7); g.translate(x,y+(1.25+i*.72)*s,z); b.add(g,i%2?c2:c1,0,151+i); } }
+const tebing=(b,x,h,z,c,r)=>{ const q=(s3(x)+s2(x+9))*.5; for(let k=0;k<4;k++) b.box(x+.5,h*(k+.5)/4,z-k*.55-q*.3-r()*.25,1.04,h/4+.05,1.6,k===3?c[2]:c[(x+k)&1],0,30+k); };
+const rel=(b,x,z,c)=>{ b.box(x+.5,.62,z,1.02,.2,.07,c,0,20); b.box(x+.5,.5,z,1.02,.05,.09,'#8d8a96',0,21); if(x%3===0) b.box(x+.5,.3,z,.12,.62,.12,'#6b6977',0,22); };
+const TEPI={
+  lereng(b,x,r,E){ const h=3.1+.8*s1(x); b.box(x+.5,-.05,.3,1.02,.14,1.7,'#6f6a62',0,5); tebing(b,x,h,-1.1,['#8a6f5c','#7d6352','#5f9a5a'],r); if(x%6===0) pokok(b,x,h+.2,-3.6-r()*1.6,1.1+r()*.5,'#3f7a50','#4f8f56'); if(x%2===0) b.box(x+.5,h-.15,-2.4,.5,.3,.3,'#4f8f56',0,40);
+    b.box(x+.5,-.05,E+.6,1.02,.14,1.4,'#6f6a62',0,5); rel(b,x,E+1.05,'#cfd3da'); b.box(x+.5,-1.6,E+1.4,1.04,3,.4,x&1?'#7d6352':'#8a6f5c',0,31); if(x%4===0) pokok(b,x,-3.6-r(),E+3.4+r(),1.05+r()*.4,'#357048','#458653');
+    if(x===6||x===-18){ b.box(x,1,.1,.1,2,.1,'#8d8a96',0,60); b.box(x,1.95,.16,1.5,.95,.08,'#f2b02e',0,61); for(let i=0;i<4;i++) b.box(x-.36+i*.22,2.12-i*.14,.22,.24,.14,.03,'#1b1a20',0,62); } },
+  puncak(b,x,r,E){ const h=1.5+.7*s1(x); b.box(x+.5,-.05,.2,1.02,.16,2,'#dfe6ee',0,5); tebing(b,x,h,-1.4,['#77798c','#686a7e','#f2f6fb'],r); if(x%4===0) pain(b,x+r(),h+.1,-3.6-r()*2,1.15+r()*.5,'#2f6a58','#3c7d66'); if(x%4===2) pain(b,x+r(),h+.4,-6.4-r()*2,1.3+r()*.5,'#285a4c','#3c7d66');
+    b.box(x+.5,-.05,E+.65,1.02,.16,1.5,'#dfe6ee',0,5); if(x%2===0) b.box(x+.5,.3,E+.25,.3,.62,.16,x%4?'#d8302f':'#f4efe2',0,20); b.box(x+.5,-1.5,E+1.5,1.04,2.9,.4,x&1?'#686a7e':'#77798c',0,31); if(x%6===2) pain(b,x,-3.8,E+3.6+r(),1.1+r()*.4,'#2f6a58','#3c7d66'); },
+  selekoh(b,x,r,E){ const h=2.6+.6*s1(x); b.box(x+.5,-.05,.3,1.02,.14,1.7,'#55525f',0,5); tebing(b,x,h,-1,['#5f5a72','#544f66','#3f7a5a'],r); if(x%6===0) pokok(b,x,h+.1,-3.4-r()*1.4,1.1+r()*.4,'#2f6a52','#3b7d5f');
+    b.box(x+.5,-.05,E+.6,1.02,.14,1.4,'#55525f',0,5); rel(b,x,E+1.05,(x&3)<2?'#f4efe2':'#d8302f'); b.box(x+.5,-1.6,E+1.4,1.04,3,.4,x&1?'#544f66':'#5f5a72',0,31); if(x%12===0){ b.box(x,2.2,.15,.12,4.4,.12,'#3a3944',0,63); b.box(x,4.35,.8,.14,.12,1.4,'#3a3944',0,63); b.box(x,4.25,1.4,.36,.1,.36,'#fff1b8',2,64); } }};
+const hujung=wide=>wide?11.7:8.3;
+export function jalan(id,wide){ const b=new Builder(), r=acak(77), E=hujung(wide), m=(.9+E)/2; for(let x=-24;x<24;x++){ b.box(x+.5,-.1,m,1.02,.2,E-.9,'#3a3944',0,1); for(const z of[1.15,E-.25]) b.box(x+.5,.004,z,1.02,.012,.14,'#f1e6cc',0,2); if((x&3)<2) for(const z of wide?[3.72,6.27,8.82]:[4.55]) b.box(x+.5,.004,z,1.02,.012,.12,'#f1e6cc',0,3); TEPI[id](b,x,r,E); } return b.build(); }
+// papan anak panah di selekoh dan papan amaran sebelumnya
+export function hiasan(j,wide){ const b=new Builder(), [a,c]=j.sel; for(let x=a-2;x<=c+4;x+=3){ b.box(x,1.25,.35,.1,1.1,.1,'#3a3944',0,60); b.box(x,1.75,.42,1.15,.95,.08,'#1b1a20',0,61); for(const s of[-1,1]) b.add(new T.BoxGeometry(.52,.16,.04).rotateZ(s*.7).translate(x+.08,1.75+s*.17,.49),'#ffd34d',2,62); }
+  [120,80,40].forEach((d,i)=>{ const x=a-d; b.box(x,1,.3,.1,2,.1,'#3a3944',0,63); b.box(x,1.95,.36,1.1,1.3,.08,'#f4efe2',0,64); for(let k=0;k<3-i;k++) b.box(x-.28+k*.28,1.95,.42,.14,.9,.03,'#d8302f',0,65,(p,q,z)=>[p+(q-1.95)*.35,q,z]); }); return b.build(); }
+const GG={lereng:['#7a5670','#8a5f6c','#6b4a62'],puncak:['#8fa6c6','#7b94b8','#5f86a0'],selekoh:['#3b3f6b','#33375f','#2a2d52']};
+export function gunung(id){ const b=new Builder(), R=acak(9), c=GG[id]; let p=1; for(let k=0;k<3;k++) for(let x=-95;x<95;){ const w=15+R()*13, h=(12-k*2.6)*(.7+R()*.6), y=-16-k*1.2, z=-34+k*4, S=q=>new T.Shape(q.map(v=>new T.Vector2(...v))), P=[[x-w*.35,y-24],[x+w*1.35,y-24],[x+w*.5+R()*2,y+h+4]], a=P[2]; p=p%200+1; const g=new T.ExtrudeGeometry(S(P),{depth:.5,bevelEnabled:false}); g.translate(0,0,z); b.add(g,c[k],2,p);
+    if(id==='puncak'&&k<2){ const m=(q,t)=>[a[0]+(q[0]-a[0])*t,a[1]+(q[1]-a[1])*t], L=m(P[0],.14), Q=m(P[1],.14), f=new T.ExtrudeGeometry(S([a,L,[a[0]-1.1,L[1]+.9],[a[0]-.2,L[1]-.4],[a[0]+.9,L[1]+.8],Q]),{depth:.3,bevelEnabled:false}); f.translate(0,0,z+.4); b.add(f,'#f7fbff',2,p%200+1); } x+=w*.62; } return b.build(); }
