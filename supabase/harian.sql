@@ -100,7 +100,7 @@ begin
     else
       if coalesce(q->>'nilai','') !~ '^\d{1,6}(\.\d{1,3})?$' then return '{"ok":false,"ralat":"permintaan"}'; end if;
       v := (q->>'nilai')::numeric; k := coalesce(q->>'k', '');
-      if not (case e when 1 then v between 14.5 and 90 when 2 then v between 1 and 300000 when 3 then v between 0 and 900 when 4 then v between 9 and 99 when 5 then v between 40 and 3000 when 6 then v in (3, 10)
+      if not (case e when 1 then v between 9 and 90 when 2 then v between 1 and 300000 when 3 then v between 0 and 900 when 4 then v between 9 and 99 when 5 then v between 40 and 3000 when 6 then v in (3, 10)
         when 7 then k ~ '^(n[0-4]|BK-[A-Z0-9]{4,10})$' when 8 then true when 9 then v between 18 and 200 else (k = 'drag' and v between 9 and 99) or (k = 'drift' and v between 1 and 150000) or (k = 'gunung' and v between 30 and 9999) end) then return '{"ok":false,"ralat":"permintaan"}'; end if;
       if e = 7 and k like 'BK-%' and not exists (select 1 from public.kawan c where c.terima and ((c.dari = me and c.ke = k) or (c.dari = k and c.ke = me))) then return '{"ok":false,"ralat":"permintaan"}'; end if;
       insert into public.ev_main (mula, id, nilai) values (m, me, case when e in (3, 6, 7, 8, 10) then 0 else v end) on conflict do nothing; get diagnostics n = row_count; baru := n = 1;
