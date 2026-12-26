@@ -21,22 +21,18 @@ export const BUKU=[
   ['Akaun','Ingat username dan PIN 6 nombor awak. Guna untuk masuk dari telefon lain. PIN tak boleh ditetapkan semula sendiri.']];
 export function tutor(d){ const {$,clamp}=d, S=()=>d.S(), bay=st=>d.bays().find(b=>st.includes(b.st));
   const P=[
-    {t:()=>`Selamat datang${S().name?', '+d.esc(S().name):''}! Ini bengkel awak. Jom belajar cara main, sekejap sahaja.`,b:'Jom!'},
-    {el:()=>bay(['tunggu'])?.el,t:()=>bay(['tunggu'])?'Kereta dah sampai. <b>Tekan gelembung ini</b> untuk mula kerja.':'Pelanggan pertama sedang datang. Tunggu sekejap…',ok:()=>!!bay(['kerja','siap'])||S().served>o.n0},
-    {el:()=>bay(['kerja'])?.el,t:()=>'<b>Tekan laju-laju</b> supaya kerja cepat siap!',ok:()=>!!bay(['siap'])||S().served>o.n0},
+    {el:()=>bay(['tunggu'])?.el,t:()=>bay(['tunggu'])?'Kereta pertama dah sampai. <b>Tekan gelembung ini</b> untuk mula kerja.':'Selamat datang! Pelanggan pertama sedang masuk…',ok:()=>!!bay(['kerja','siap'])||S().served>o.n0},
+    {el:()=>bay(['kerja'])?.el,t:()=>'<b>Tekan laju-laju</b> supaya cepat siap!',ok:()=>!!bay(['siap'])||S().served>o.n0},
     {el:()=>bay(['siap'])?.el,t:()=>'Siap! Tekan sekali lagi untuk <b>kutip duit</b>.',ok:()=>S().served>o.n0},
-    {el:()=>$('#cash'),t:()=>'Ini <b>duit awak</b>. Guna untuk besarkan bengkel dan beli kereta.'},
-    {el:()=>$('#goal'),t:()=>'Ini <b>matlamat</b> awak. Bila jadi kuning, tekan untuk ambil hadiah.'},
-    {el:()=>$('#bUp'),t:()=>'<b>Garaj</b>: beli mesin dan buka kerja baru yang bayar lebih tinggi.'},
-    {el:()=>$('#bGar'),t:()=>'<b>Kereta</b>: tukar warna, rim dan bodykit, atau kuatkan enjin.'},
-    {el:()=>$('#bRace'),t:()=>'<b>Lumba</b>: drag, drift, panjat gunung, atau lawan kawan. Menang dapat duit!'},
-    {el:()=>$('#bMn'),t:()=>'Hias garaj, tetapan dan <b>cara main</b> ada dalam menu ini. Selamat bermain!',b:'Mula main'}];
+    {senyap:1,ok:()=>d.nbSiap()},
+    {el:()=>$('#bUp'),t:()=>`Awak ada <b>RM${Math.floor(S().cash)}</b>. Tekan <b>Garaj</b> dan buka kerja <b>Tukar tayar</b>. Bayarannya 2.5 kali ganda.`,ok:()=>S().jobs.length>0,b:'Nanti'},
+    {el:()=>$('#goal'),t:()=>'Ini <b>matlamat</b> awak. Bila jadi kuning, tekan untuk ambil hadiah. Selamat bermain!',b:'Mula main'}];
   const o={n0:0,kad:null}; let key='';
-  const next=()=>{ const s=S(); s.tu=(s.tu|0)+1; if(s.tu===1) o.n0=s.served; if(s.tu>=P.length) tamat(true); key=''; d.tap(); d.save(); };
+  const next=()=>{ const s=S(); s.tu=(s.tu|0)+1;  if(s.tu>=P.length) tamat(true); key=''; d.tap(); d.save(); };
   const tamat=done=>{ const s=S(); s.tu=-1; key=''; $('#tu').hidden=true; document.body.classList.remove('tut'); if(done&&!s.tuh){ s.tuh=1; s.cash+=20; d.toast('Tutorial siap!','Hadiah RM20 untuk mula'); d.buy(); } d.save(); };
   o.tick=()=>{ const s=S(), e=$('#tu'); if(s.tu==null||s.tu===undefined){ if(!s.name) return; s.tu=s.served>=3?-1:0; o.n0=s.served; d.save(); } if(s.tu<0){ if(!e.hidden){ e.hidden=true; document.body.classList.remove('tut'); } return; }
-    const show=d.free(); if(e.hidden===show){ e.hidden=!show; key=''; document.body.classList.toggle('tut',show); } if(!show) return; const p=P[s.tu]; if(!p) return tamat(false); if(p.ok?.()) { s.tu++; key=''; d.save(); return o.tick(); }
-    const el=p.el?.(), tx=p.t(), k=s.tu+tx; if(k!==key){ key=k; $('#tuT').innerHTML=tx; $('#tuN').textContent=`${s.tu+1}/${P.length}`; $('#tuB').hidden=!!p.ok; $('#tuB').textContent=p.b||'Seterusnya'; }
+    const show=d.free(); if(e.hidden===show){ e.hidden=!show; key=''; document.body.classList.toggle('tut',show); } if(!show) return; const p=P[s.tu]; if(!p) return tamat(false); if(p.ok?.()) { s.tu++; key=''; d.save(); return o.tick(); } if(p.senyap){ e.hidden=true; document.body.classList.remove('tut'); return; }
+    const el=p.el?.(), tx=p.t(), k=s.tu+tx; if(k!==key){ key=k; $('#tuT').innerHTML=tx; $('#tuN').textContent=`${s.tu+1}/${P.length}`; $('#tuB').hidden=!!p.ok&&!p.b; $('#tuB').textContent=p.b||'Seterusnya'; }
     const W=innerWidth,H=innerHeight, c=$('#tuC'), r=$('#tuR'), cw=c.offsetWidth, ch=c.offsetHeight, b=el&&!el.hidden?el.getBoundingClientRect():null; r.hidden=!b; let x=(W-cw)/2, y=(H-ch)*.42; if(b&&b.width){ const g=6; r.style.cssText=`left:${b.left-g}px;top:${b.top-g}px;width:${b.width+g*2}px;height:${b.height+g*2}px`; x=clamp(b.left+b.width/2-cw/2,10,W-cw-10); y=b.top>ch+34&&b.top+b.height/2>H*.4?b.top-ch-22:b.bottom+22; if(y+ch>H-8){ y=clamp(b.top+b.height/2-ch/2,8,H-ch-8); x=b.left+b.width/2>W/2?b.left-cw-20:b.right+20; x=clamp(x,8,W-cw-8); } } else if(p.ok) y=H*.2; c.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`; };
   $('#tuB').onclick=next; $('#tuS').onclick=()=>{ d.tap(); tamat(false); };
   o.ulang=()=>{ const s=S(); s.tu=0; o.n0=s.served; key=''; d.save(); };

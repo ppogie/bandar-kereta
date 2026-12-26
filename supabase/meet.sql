@@ -1,5 +1,6 @@
 -- Car Meet: terbuka sendiri bila 30 pemain mendaftar. Hantar kereta, undi, 3 teratas naik podium.
 create table if not exists public.meet (no int primary key, mula timestamptz not null default now(), tamat timestamptz not null);
+alter table public.meet add column if not exists juara int not null default 5000 check (juara between 0 and 1000000);
 create table if not exists public.meet_kereta (
   no int not null references public.meet(no) on delete cascade, id text not null references public.pemain(id) on delete cascade,
   jenis text not null, rupa jsonb not null, masa timestamptz not null default now(), ambil boolean not null default false, primary key (no, id)
@@ -54,13 +55,13 @@ begin
     if k.id is null or k.ambil then return '{"ok":false,"ralat":"tiada"}'; end if;
     select r.t into tempat from (select x.id, row_number() over (order by (select count(*) from public.meet_undi u where u.no = x.no and u.untuk = x.id) desc, x.masa, x.id) t
       from public.meet_kereta x join public.pemain p on p.id = x.id where x.no = m.no and not p.sekat) r where r.id = me.id;
-    hadiah := case tempat when 1 then 5000 when 2 then 3000 when 3 then 1500 else 200 end;
+    hadiah := case tempat when 1 then m.juara when 2 then 3000 when 3 then 1500 else 200 end;
     update public.meet_kereta x set ambil = true where x.no = m.no and x.id = me.id;
   elsif buat <> 'tengok' then return '{"ok":false,"ralat":"permintaan"}';
   end if;
 
   return jsonb_build_object('ok', true, 'jumlah', jum, 'perlu', perlu, 'hadiah', hadiah, 'tempat', tempat,
-    'meet', case when m.no is null then null else jsonb_build_object('no', m.no, 'tamat', m.tamat, 'buka', buka, 'had', had) end,
+    'meet', case when m.no is null then null else jsonb_build_object('no', m.no, 'tamat', m.tamat, 'buka', buka, 'had', had, 'juara', m.juara) end,
     'ambil', coalesce((select x.ambil from public.meet_kereta x where x.no = m.no and x.id = me.id), false),
     'undi', coalesce((select jsonb_agg(x.untuk) from public.meet_undi x where x.no = m.no and x.dari = me.id), '[]'::jsonb),
     'kereta', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'nama', z.username, 'jenis', z.jenis, 'rupa', z.rupa, 'hati', z.hati) order by z.hati desc, z.masa, z.id)
