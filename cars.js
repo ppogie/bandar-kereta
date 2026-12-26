@@ -128,8 +128,12 @@ TYPES.benua={name:'Rentap 26',desc:'Sedan hibrid 2026, pemburu kereta conti',pri
 TYPES.jentayu={name:'Jentayu',desc:'Spesies rare, roadster V12 tanpa bumbung',price:0,rare:true,open:true,bulat:.36,modern:true,dp:0,dr:10,rear:-2.06,front:2.12,ax:[-1.3,1.36],tp:.2,lift:-.055,ws:1.14,wz:.85,
   deck:[[-2.03,.8],[-1.7,.88],[-1.1,.93],[-.62,.92],[-.58,.6],[.34,.58],[.42,.8]],cy:.8,nose:[[1.2,.79],[1.32,.765],[1.5,.66],[1.72,.5]],np:[[1.32,.805],[1.6,.757],[1.86,.662],[2.06,.55],[2.16,.44]],top:[[-.62,.9],[-.56,1.0],[.3,1.17],[.36,1.17],[.96,.8]],
   win:[],sep:[],doors:[-.6,.74],handle:[-.42],spoil:'none',seat:'#c98a4b',custom:jentayu};
+// Ombak 4: kereta pantai terbuka, hanya dijual di cawangan pantai
+TYPES.ombak={name:'Ombak 4',desc:'Kereta pantai terbuka, bawa papan luncur',price:90000,pantai:true,open:true,dp:3,dr:3,rear:-1.72,front:1.76,ax:[-1.12,1.16],tp:.1,lift:.1,ws:1.2,wz:.9,
+  deck:[[-1.66,.66],[-1.28,.78]],cy:.79,nose:[[.92,.78],[1.3,.7],[1.62,.58]],top:[[-1.0,.8],[-.86,1.34],[.1,1.36],[.62,.8]],
+  win:[],sep:[],doors:[],handle:[],spoil:'none',roof:1,seat:'#f6ead0',custom:ombak};
 export const NPC=Object.keys(TYPES).filter(k=>TYPES[k].npc);
-export const COMMON=Object.keys(TYPES).filter(k=>!TYPES[k].ltd&&!TYPES[k].adm&&!TYPES[k].npc&&!TYPES[k].rare);
+export const COMMON=Object.keys(TYPES).filter(k=>!TYPES[k].ltd&&!TYPES[k].adm&&!TYPES[k].npc&&!TYPES[k].rare&&!TYPES[k].pantai);
 // fender kembung sewarna badan, tepi menirus ke dalam
 const flare=(b,ax,cy,s,r0,r1,z0,z1,a0,part=55)=>{ const N=12, out=[], inn=[]; for(let i=0;i<=N;i++){ const a=-a0+(Math.PI+2*a0)*i/N; out.push([ax+Math.cos(a)*r1,cy+Math.sin(a)*r1]); inn.push([ax+Math.cos(a)*r0,cy+Math.sin(a)*r0]); } b.add(ext([...out,...inn.reverse()],Math.min(s*z0,s*z1),Math.max(s*z0,s*z1)),'#fff',1,part,(x,y,z)=>{ const d=Math.hypot(x-ax,y-cy); return d>(r0+r1)/2&&Math.abs(z)>(z0+z1)/2?[x,y,s*(z1-.09)]:[x,y,z]; }); };
 const tube=(b,x,y,z,r,l,c,m=0,part=57)=>{ const g=new T.CylinderGeometry(r,r,l,12); g.rotateZ(Math.PI/2); g.translate(x,y,z); b.add(g,c,m,part); };
@@ -558,6 +562,37 @@ function gagak(b,R,F,taper){
   for(let i=0;i<5;i++) b.box(-1.3-i*.075,1.1-i*.037,0,.035,.02,.72,blk,0,41); b.box(R-.02,.45,0,.03,.1,.38,'#f4f1e6',0,22); b.box(R-.0,.26,0,.07,.14,.7,blk,0,19); b.box(R+.0,.76,0,.04,.018,1.3,gry,0,21);
 }
 // Jentayu: roadster enjin tengah rekaan sendiri. Hidung rendah meruncing, lampu bilah menyerong dan mulut lebar bersirip, salur sisi bersirip bulu, dua bonggol di belakang tempat duduk dan ekor terbelah
+function ombak(b,R,F,taper){
+  const blk='#17161c', gry='#3d3c48', stl='#d5d9e0', crm='#f6ead0', kay='#b07a45', tl='#2fb5b8', kor='#ff7f5c', kun='#ffd257', led='#fff6cf', red='#ff2f3d', amb='#ff9a2a';
+  const paip=(x0,y0,z0,x1,y1,z1,q,c,p)=>{ const a=new T.Vector3(x0,y0,z0), d=new T.Vector3(x1,y1,z1).sub(a), g=new T.CylinderGeometry(q,q,d.length(),7); g.translate(0,d.length()/2,0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())); g.translate(x0,y0,z0); b.add(g,c,0,p); };
+  // tab mandi terbuka: lantai kayu, dinding rendah, empat tempat duduk berjalur
+  b.box(-.2,.66,0,1.36,.02,1.32,kay,0,30); for(let i=0;i<5;i++) b.box(-.2,.672,-.52+i*.26,1.36,.01,.02,'#7d5533',0,31);
+  for(const s of[-1,1]) b.add(ext([[-.98,.6],[.6,.6],[.6,.86],[.3,.84],[.05,.77],[-.5,.77],[-.74,.9],[-.98,.92]],s>0?.68:-.84,s>0?.84:-.68),'#fff',1,34);
+  b.box(.5,.82,0,.14,.17,1.34,crm,0,32); b.box(.42,.86,0,.03,.08,.34,blk,0,33); for(const z of[-.42,-.28]) b.box(.415,.87,z,.03,.06,.07,led,2,16);
+  for(const x of[.02,-.62]) for(const s of[-1,1]){ b.box(x,.75,s*.35,.36,.12,.42,crm,0,22); b.box(x-.2,.98,s*.35,.1,.42,.42,crm,0,22,(u,v,z)=>[u-(v-.78)*.2,v,z]); for(const q of[-.11,.11]){ b.box(x,.815,s*.35+q,.36,.012,.08,tl,0,23); b.box(x-.145,.98,s*.35+q,.012,.42,.08,tl,0,23,(u,v,z)=>[u-(v-.78)*.2,v,z]); } }
+  b.add(new T.TorusGeometry(.12,.02,6,14).rotateY(Math.PI/2).rotateZ(.4).translate(.32,.97,-.35),blk,0,39);
+  // cermin depan rebah dan rangka paip
+  b.add(ext([[.6,.86],[.42,1.2],[.455,1.21],[.64,.86]],-.66,.66),'#9fd8e6',3,20); paip(.61,.86,-.68,.42,1.22,-.68,.026,stl,21); paip(.61,.86,.68,.42,1.22,.68,.026,stl,21); paip(.42,1.22,-.68,.42,1.22,.68,.026,stl,21);
+  for(const s of[-1,1]){ paip(-.98,.8,s*.72,-.9,1.42,s*.66,.034,stl,36); paip(.42,1.2,s*.68,.22,1.44,s*.66,.03,stl,36); paip(-.9,1.42,s*.66,.22,1.44,s*.66,.034,stl,36); paip(-.9,1.42,s*.66,-1.4,.82,s*.6,.03,stl,36); } paip(-.9,1.42,-.66,-.9,1.42,.66,.034,stl,36); paip(.22,1.44,-.66,.22,1.44,.66,.034,stl,36);
+  // bumbung kain berjalur dengan hujung beralun
+  for(let i=0;i<7;i++){ const z=-.57+i*.19; b.box(-.34,1.475,z,1.18,.03,.19,i%2?crm:kor,0,37); b.box(.255,1.43,z,.02,.09,.15,i%2?crm:kor,0,38); b.box(-.935,1.43,z,.02,.09,.15,i%2?crm:kor,0,38); }
+  // dua papan luncur di atas
+  for(const [z,c,d,u] of[[-.27,tl,crm,.06],[.27,kun,'#e8433f',-.12]]){ const g=new T.CylinderGeometry(.2,.2,.055,18); g.scale(5.6,1,1); g.translate(-.32+u,1.58,z); b.add(g,c,0,40); b.box(-.32+u,1.612,z,2.0,.012,.045,d,0,41); b.box(.12+u,1.612,z,.07,.013,.3,d,0,41); b.box(-1.2+u,1.66,z,.16,.12,.025,blk,0,42); } for(const x of[-.72,.08]) b.box(x,1.53,0,.05,.05,1.0,blk,0,43);
+  for(const s of[-1,1]){
+    // lampu bulat menonjol di atas hidung, spatbor bulat, jalur ombak di sisi
+    const lp=(q,l,x,c,m,p)=>{ const g=new T.CylinderGeometry(q,q,l,16); g.rotateZ(Math.PI/2); g.translate(x,.74,s*.5); b.add(g,c,m,p); }; lp(.155,.2,1.5,stl,0,24); lp(.128,.03,1.615,led,2,16); b.box(1.44,.6,s*.5,.08,.12,.08,gry,0,25);
+    flare(b,1.16,.42,s,.42,.6,.72,1.0,.1); flare(b,-1.12,.42,s,.42,.62,.72,1.04,.12);
+    for(let i=0;i<9;i++){ const x=-.62+i*.155, y=.44+Math.sin(i*1.05)*.045; b.box(x,y,s*.828,.165,.075,.016,crm,0,60); b.box(x,y-.075,s*.828,.165,.05,.016,kor,0,61); }
+    b.box(.02,.2,s*.93,1.24,.07,.2,kay,0,45); for(const x of[-.5,.5]) b.box(x,.24,s*.84,.06,.05,.2,blk,0,46);
+    b.box(R-.015,.6,s*.62,.05,.13,.13,red,2,16); b.box(R-.015,.6,s*.46,.05,.1,.1,amb,2,17); b.box(1.7,.44,s*.62,.06,.08,.16,amb,2,17); b.box(.55,1.0,s*.82,.05,.12,.16,'#fff',1,15); b.box(.515,1.0,s*.82,.012,.09,.13,'#9fc4d8',0,15);
+    tube(b,R-.1,.36,s*.2,.055,.5,stl); tube(b,R-.36,.36,s*.2,.04,.02,'#050507');
+  }
+  // palang depan, plat, hidung dengan matahari
+  paip(1.86,.3,-.6,1.86,.3,.6,.04,stl,47); paip(1.86,.3,-.34,1.8,.56,-.34,.034,stl,47); paip(1.86,.3,.34,1.8,.56,.34,.034,stl,47); paip(1.8,.56,-.34,1.8,.56,.34,.034,stl,47); for(const s of[-1,1]) paip(1.86,.3,s*.4,1.62,.36,s*.4,.034,stl,47); b.box(1.8,.42,0,.02,.1,.42,'#f4f1e6',0,19);
+  const m=new T.CylinderGeometry(.19,.19,.02,18); m.rotateZ(-.24); m.translate(1.14,.75,0); b.add(m,kun,0,62); for(let i=0;i<8;i++){ const a=i*Math.PI/4, g=new T.BoxGeometry(.09,.016,.04); g.rotateY(-a); g.translate(Math.cos(a)*.28,0,Math.sin(a)*.28); g.rotateZ(-.24); g.translate(1.14,.752,0); b.add(g,kun,0,63); }
+  // enjin terdedah di belakang dengan empat corong
+  b.box(-1.36,.8,0,.44,.18,.62,gry,0,26); b.box(-1.36,.9,0,.3,.05,.5,'#e8433f',0,27); for(const x of[-1.45,-1.27]) for(const s of[-1,1]){ const g=new T.CylinderGeometry(.07,.045,.17,10); g.translate(x,1.0,s*.14); b.add(g,stl,0,28); const h=new T.CylinderGeometry(.05,.05,.012,10); h.translate(x,1.09,s*.14); b.add(h,'#0b0b10',0,29); }
+}
 function jentayu(b,R,F,taper){
   const blk='#111117', gry='#34343e', stl='#c8ccd6', led='#f4fbff', amb='#ff9a2a', red='#ff2436', tan='#c98a4b', dt='#8f5c2e';
   // hidung runcing: profil sisi disapu ke belakang mengikut jarak dari tengah, jadi bentuk V yang licin
@@ -643,7 +678,7 @@ export function wheel(){
   const b=new Builder(), g=new T.CylinderGeometry(WR,WR,.2,28); g.rotateX(Math.PI/2);
   b.add(g,'#15151a',4,30); return b.build();
 }
-export const LOADED=['cili','van','rimba','kubik','kapsul','comel','jentayu']; // kereta yang bumbungnya dah ada barang
+export const LOADED=['cili','van','rimba','kubik','kapsul','comel','jentayu','ombak']; // kereta yang bumbungnya dah ada barang
 // Kit Trek: bodykit litar rekaan Bandar Kereta, ikut bentuk setiap kereta
 function trek(b,t,key,slot,noHood,noRoof){
   const R=t.rear, F=t.front, blk='#16151c', gry='#3b3a45', acc='#d8302f', cowl=t.top[t.top.length-1][0], roof=t.spoil==='roof'||t.roof;
@@ -846,7 +881,7 @@ export const KH={
  volta:{n:'Kit Arus Aero',fl:5,fr:1,sd:2,bk:2,c:'#38f0ff',neon:1}, pelanduk:{n:'Kit Pelanduk Kampung',fl:1,fr:6,sd:5,bk:4,c:'#8b5a34'}, daulat:{n:'Kit Diraja',fl:1,fr:6,sd:5,bk:4,c:'#f2c14e'},
  kubik:{n:'Kit Kubu Besi',fl:4,fr:4,sd:3,bk:3,c:'#e2433f'}, mawar:{n:'Kit Duri Mawar',fl:1,fr:2,sd:4,bk:1,c:'#ff6db0'}, taring:{n:'Kit Belang Harimau',fl:3,fr:5,sd:4,bk:2,c:'#ff9a2a'},
  senja:{n:'Kit Senja Merah',fl:1,fr:1,sd:4,bk:5,c:'#e0662a'}, taufan:{n:'Kit Taufan Hutan',fl:2,fr:2,sd:2,bk:3,c:'#f2c14e'}, kapsul:{n:'Kit Pantai',fl:1,fr:6,sd:5,bk:4,c:'#ff8f70'},
- halilintar:{n:'Kit Ekor Panjang',fl:5,fr:2,sd:2,bk:2,c:'#38c8ff',neon:1}, comel:{n:'Kit Manja',fl:1,fr:1,sd:5,bk:4,c:'#ff9cc4'}, gagak:{n:'Kit Bulu Gagak',fl:3,fr:5,sd:4,bk:1,c:'#8b6bff'}, jentayu:{n:'Kit Jentayu GT',fl:5,fr:2,sd:2,bk:1,c:'#f2c14e'}, benua:{n:'Kit Rentap',fl:3,fr:2,sd:4,bk:1,c:'#ff7a2c'}};
+ halilintar:{n:'Kit Ekor Panjang',fl:5,fr:2,sd:2,bk:2,c:'#38c8ff',neon:1}, comel:{n:'Kit Manja',fl:1,fr:1,sd:5,bk:4,c:'#ff9cc4'}, ombak:{n:'Kit Ombak Besar',fl:2,fr:6,sd:5,bk:3,c:'#2fb5b8'}, gagak:{n:'Kit Bulu Gagak',fl:3,fr:5,sd:4,bk:1,c:'#8b6bff'}, jentayu:{n:'Kit Jentayu GT',fl:5,fr:2,sd:2,bk:1,c:'#f2c14e'}, benua:{n:'Kit Rentap',fl:3,fr:2,sd:4,bk:1,c:'#ff7a2c'}};
 function kitKhas(b,t,key){ const q=KH[key]||{n:'',fl:1,fr:1,sd:1,bk:1,c:'#e2433f'}, U=ukur(key), R=t.rear, F=t.front, blk='#16151c', dk='#26252e', gry='#3b3a45', chr='#dfe3ea', c=q.c, cm=q.neon?2:0, cp=q.neon?74:46, S=[-1,1], a=t.ax[0]+.44, d=t.ax[1]-.44, L=d-a, mid=(a+d)/2, up=t.lift>.05?.05:0;
   // depan dan belakang mengikut lengkung bampar. o = jauh dari badan, naik = hujung menaik
   const jalur=(fn,arah,o0,o1,y0,y1,w,col,m,p,naik=0,w0=0)=>{ const n=24; for(let i=0;i<n;i++){ const z0=-w+2*w*i/n, z1=z0+2*w/n; if(Math.abs(z0+z1)/2<w0) continue; b.add(ext(arah>0?[[0,y0],[1,y0],[1,y1],[0,y1]]:[[0,y0],[1,y0],[1,y1],[0,y1]],z0,z1),col,m,p,(x,y,z)=>[arah>0?fn(z)+(x>.5?o1:o0):fn(z)-(x>.5?o0:o1),y+naik*Math.pow(Math.abs(z)/w,4),z]); } };
