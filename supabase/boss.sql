@@ -7,12 +7,17 @@ alter table public.boss_sesi enable row level security; alter table public.boss_
 revoke all on public.boss_sesi, public.boss_main from public, anon, authenticated;
 
 create or replace function public.bk_boss(q jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me text; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); b text := coalesce(q->>'buat', ''); s public.boss_sesi; r public.boss_main; kena int; pk int; duit int := 0; t int; buka boolean;
+declare me text; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); b text := coalesce(q->>'buat', ''); s public.boss_sesi; l public.boss_sesi; r public.boss_main; kena int; pk int; duit int := 0; t int; buka boolean;
 begin
   select x.id into me from public.pemain x join public.pemain_rahsia y on y.id = x.id where x.id = q->>'id' and h = any (y.token) and not x.sekat;
   if me is null then return '{"ok":false,"ralat":"sesi"}'; end if;
   if b not in ('tengok', 'hantar', 'ambil') then return '{"ok":false,"ralat":"permintaan"}'; end if;
   select * into s from public.boss_sesi x where x.mula <= now() order by x.no desc limit 1;
+  -- hadiah sesi lama yang belum diambil didahulukan, supaya tidak hilang bila sesi baru dibuka
+  if b in ('tengok', 'ambil') then
+    select z.* into l from public.boss_sesi z join public.boss_main y on y.no = z.no and y.id = me where z.no < s.no and y.ambil is null and y.cubaan > 0 order by z.no limit 1;
+    if l.no is not null then s := l; end if;
+  end if;
   if s.no is null then return '{"ok":true,"boss":null}'; end if;
   if b = 'hantar' then
     if coalesce(q->>'nilai', '') !~ '^(3|1[0-5])$' then return '{"ok":false,"ralat":"permintaan"}'; end if;
@@ -32,7 +37,7 @@ begin
   end if;
   select coalesce(sum(x.nilai), 0) into kena from public.boss_main x where x.no = s.no;
   select * into s from public.boss_sesi x where x.no = s.no;
-  buka := now() < s.tamat and kena < s.hp;
+  buka := now() < s.tamat and kena < s.hp and l.no is null;
   if b = 'ambil' then
     if buka then return '{"ok":false,"ralat":"tutup"}'; end if;
     select z.t into t from (select x.id, rank() over (order by x.nilai desc, x.masa) t from public.boss_main x join public.pemain p on p.id = x.id where x.no = s.no and not p.sekat) z where z.id = me;
