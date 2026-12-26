@@ -2,7 +2,7 @@
 export const DIST=402, TOP=[13,22,32,43,56,71];
 // kereta dengan gear 6: nilai = tarikan gear itu. Gagak dikawal supaya tidak terlalu jauh di depan
 export const G6={cendera:.7,tedung:.7,geroda:.7,lipan:.7,naga:.7,benua:1,gagak:.68,jentayu:1,taring:1,halilintar:1,daulat:1,mawar:1,taufan:1,otai:1,helang:1,coupe:1,senja:.7,belalang:1,kubik:1,pelanduk:1,comel:1,bara:1};
-export const BASE={cendera:1.6,tedung:1.6667,geroda:1.7334,lipan:1.6334,naga:1.7,krazy:1.6,ombak:1.26,ketam:1.28,camar:1.34,pari:1.31,jerung:1.46,benua:1.275,hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.6,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3,comel:1.24,gagak:1.6667,jentayu:1.28};
+export const BASE={cendera:1.6667,tedung:1.6667,geroda:1.6667,lipan:1.6667,naga:1.6667,krazy:1.6,ombak:1.26,ketam:1.28,camar:1.34,pari:1.31,jerung:1.46,benua:1.275,hatch:1,sedan:1.05,wagon:1.09,coupe:1.2,helang:1.22,volta:1.225,daulat:1.27,belalang:1.185,cili:.95,van:.97,rimba:1.06,pikap:1.12,otai:1.24,bara:1.16,pelanduk:1.255,kubik:1.28,senja:1.6,kapsul:1.23,halilintar:1.29,taufan:1.24,mawar:1.27,taring:1.3,comel:1.24,gagak:1.6667,jentayu:1.28};
 export const PERF={enj:{name:'Enjin',desc:'Kuasa bertambah banyak',base:120},tur:{name:'Turbo',desc:'Kuasa tambahan',base:180},wgt:{name:'Ringankan badan',desc:'Lebih ringan, lebih cepat',base:100},gear:{name:'Kotak gear',desc:'Tukar gear lebih cepat',base:90},tyr:{name:'Tayar lumba',desc:'Lebih cengkaman ketika mula',base:70},nos:{name:'NOS',desc:'Butang pecutan sekali setiap lumba',base:300}};
 // tuning: 3 slot (d drag, r drift, g gunung), nilai 0..10 disimpan terus dalam kereta. 5 = tengah
 export const TUNE={g:['Nisbah gear','Pecut cepat','Laju di hujung'],b:['Boost turbo','Stabil','Lebih kuasa'],t:['Tekanan tayar','Cengkam','Licin'],n:['Masa NOS','Pendek, kuat','Panjang, lembut'],s:['Suspensi','Lembut','Keras']};
@@ -13,7 +13,7 @@ export const kf=(k,o)=>o?.kit===9?KF[KHF[k]]||KF.litar:null;
 export const TSLOT={d:['Drag','gbtns'],r:['Drift','gbts'],g:['Gunung','gbts']}, tuneOf=(o,l)=>{ const q={}; for(const p of 'gbtns'){ const v=o?.['t'+l+p]; q[p]=(Math.min(10,Math.max(0,Number.isFinite(v)?v:5))-5)/5; } return q; };
 export const zon=r=>{ const b=r.tu?.b||0; return [.88+(b>0?.024:.012)*b,.965-(b>0?.016:.008)*b]; };
 // statistik kereta: kuasa, gear, cengkaman (kit dan sayap besar tambah cengkaman)
-const GRIP={cendera:.5,tedung:.4,geroda:.3,lipan:.7,naga:.6,ombak:.6,ketam:.8,camar:.5,pari:.6,jerung:.5,benua:.9,jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
+const GRIP={cendera:.5,tedung:.5,geroda:.5,lipan:.5,naga:.5,ombak:.6,ketam:.8,camar:.5,pari:.6,jerung:.5,benua:.9,jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
 export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); s.g6=G6[k]||0; const q=kf(k,o); if(q){ s.grip+=q.g; s.pow*=1+(q.p||0); s.ud=q.ud||0; } return s; };
 // kesan naik taraf kuasa bagi kereta tertentu. Gagak: 250 HP asal, 477 HP bila penuh
 const NAIK={gagak:1.121};
