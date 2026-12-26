@@ -39,6 +39,9 @@ export const TREK={
  lereng:{n:'Lereng Bukit',d:'Turun bukit. RPM naik cepat, tukar gear lebih awal.',tod:'petang',k:[[-200,0],[24,0],[64,-.2],[300,-.2],[372,-.04],[420,0],[800,0]]},
  puncak:{n:'Naik Puncak',d:'Mendaki dalam salji. Turun gear bila enjin lemah.',tod:'siang',k:[[-200,0],[36,0],[84,.17],[176,.17],[214,.29],[316,.29],[376,.05],[420,0],[800,0]]},
  selekoh:{n:'Selekoh Lereng',d:'Selekoh tajam tepi gaung. Lepas minyak tepat pada masa.',tod:'malam',k:[[-200,0],[20,0],[60,-.05],[380,-.05],[420,0],[800,0]],sel:[214,248,24]}};
+// trek boss: tiga trek bersambung. zon = [mula, trek] untuk rupa jalan
+export const TBOSS={n:'Trek KrazyMen',d:'',tod:'malam',len:900,k:[[-200,0],[36,0],[90,.2],[290,.27],[344,0],[540,0],[600,-.18],[820,-.18],[880,0],[1400,0]],sel:[430,466,24],zon:[[-999,'puncak'],[328,'selekoh'],[592,'lereng']]};
+export const jalanOf=id=>id==='boss'?TBOSS:TREK[id];
 const kLandai=(k,x)=>{ let i=0; while(i<k.length-2&&x>k[i+1][0]) i++; const [a,p]=k[i],[b,q]=k[i+1]; return p+(q-p)*Math.min(1,Math.max(0,(x-a)/(b-a))); };
 export const landai=(j,x)=>kLandai(j.k,x);
 export function tinggi(j,x){ let y=0; for(let i=0;i<j.k.length-1;i++){ const [a,p]=j.k[i],[b,q]=j.k[i+1], e=Math.min(1,Math.max(0,(x-a)/(b-a)))*(b-a); y+=p*e+(q-p)*e*e/(2*(b-a)); } return y; }
@@ -54,9 +57,9 @@ export const patutTurun=(r,h=.8)=>r.on&&!r.fin&&r.sh<=0&&r.g>0&&rpmTurun(r)<=h&&
 export const patutNaik=r=>r.g<r.last&&(!r.jl||tarik(r,r.g+1)-.0011*r.v*r.v-9.8*landai(r.jl,r.x)>-.35);
 // pemandu automatik: untuk lawan komputer dan masa terbaik. er = berapa meter terlalu awal dia brek
 export function pandu(r,up=.92,er=6){ if(!r.on||r.fin) return 0; const c=r.jl?.sel; if(c&&!r.sp&&r.x<c[0]&&r.x>=c[0]-jarakBrek(r)-er) return brek(r)?3:0; if(r.sh>0) return 0; if(r.jl&&patutTurun(r,Math.min(.8,up-.11))) return turun(r)>0?2:0; if(rpm(r)>=up&&r.sp!==1&&patutNaik(r)){ shift(r); return 1; } return 0; }
-export function masaTrek(k,o,id){ const s=stats(k,o), r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); r.jl=TREK[id]; let t=0; while(r.x<DIST&&t<60){ if(t>=.1&&!r.on) launch(r,.1); pandu(r); if(r.v>14&&(!r.jl.sel||r.sp===3)) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } return t; }
+export function masaTrek(k,o,id){ const s=stats(k,o), r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); r.jl=jalanOf(id); const D=r.jl.len||DIST; let t=0; while(r.x<D&&t<90){ if(t>=.1&&!r.on) launch(r,.1); pandu(r); if(r.v>14&&(!r.jl.sel||r.sp===3)) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } return t; }
 // jejak boss di trek: pilih kuasa supaya masanya hampir dengan best, kemudian skala tepat. kp > 0: guna NOS di hujung
-export function jejakTrek(id,best,kp=0){ const jalan=pow=>{ const r=runner(pow,3,3.6), P=[]; r.jl=TREK[id]; let t=0; while(r.x<DIST&&t<60){ if(t>=.12) launch(r,.2); pandu(r); if(kp&&r.x>280) nos(r,kp); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,DIST]); return [t,P]; }; let a=.7,b=4.5,w; for(let i=0;i<12;i++){ const m=(a+b)/2; w=jalan(m); w[0]>best?a=m:b=m; } const [t,P]=w,k=best/t,tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const A=P[i],B=P[Math.min(i+1,P.length-1)],u=B[0]>A[0]?Math.min(1,Math.max(0,(q/k-A[0])/(B[0]-A[0]))):0; tr.push(Math.round((A[1]+(B[1]-A[1])*u)*10)/10); } return tr; }
+export function jejakTrek(id,best,kp=0){ const J=jalanOf(id), D=J.len||DIST; const jalan=pow=>{ const r=runner(pow,3,3.6), P=[]; r.jl=J; let t=0; while(r.x<D&&t<90){ if(t>=.12) launch(r,.2); pandu(r); if(kp&&r.x>D*.7) nos(r,kp); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,D]); return [t,P]; }; let a=.7,b=4.5,w; for(let i=0;i<12;i++){ const m=(a+b)/2; w=jalan(m); w[0]>best?a=m:b=m; } const [t,P]=w,k=best/t,tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const A=P[i],B=P[Math.min(i+1,P.length-1)],u=B[0]>A[0]?Math.min(1,Math.max(0,(q/k-A[0])/(B[0]-A[0]))):0; tr.push(Math.round((A[1]+(B[1]-A[1])*u)*10)/10); } return tr; }
 export const runner=(pow,gear=0,tyr=0,tu=null,g6=0,ud=0)=>({g6,ud,last:g6?5:4,tu,tk:1+.085*(tu?.g||0),pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
 export const rpm=r=>r.v/(TOP[r.g]*r.tk);
 export function launch(r,react){ if(r.on) return; r.on=true; const q=react<.28?2:react<.6?1:0; r.bt=(q===2?.9:q?.5:0)*(1-.35*(r.tu?.s||0)); r.boost=q===2?1.25:1.1; return q; }
