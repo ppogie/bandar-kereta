@@ -59,7 +59,7 @@ export const patutNaik=r=>r.g<r.last&&(!r.jl||tarik(r,r.g+1)-.0011*r.v*r.v-9.8*l
 export function pandu(r,up=.92,er=6){ if(!r.on||r.fin) return 0; const c=r.jl?.sel; if(c&&!r.sp&&r.x<c[0]&&r.x>=c[0]-jarakBrek(r)-er) return brek(r)?3:0; if(r.sh>0) return 0; if(r.jl&&patutTurun(r,Math.min(.8,up-.11))) return turun(r)>0?2:0; if(rpm(r)>=up&&r.sp!==1&&patutNaik(r)){ shift(r); return 1; } return 0; }
 export function masaTrek(k,o,id){ const s=stats(k,o), r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); r.jl=jalanOf(id); const D=r.jl.len||DIST; let t=0; while(r.x<D&&t<90){ if(t>=.1&&!r.on) launch(r,.1); pandu(r); if(r.v>14&&(!r.jl.sel||r.sp===3)) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } return t; }
 // jejak boss di trek: pilih kuasa supaya masanya hampir dengan best, kemudian skala tepat. kp > 0: guna NOS di hujung
-export function jejakTrek(id,best,kp=0){ const J=jalanOf(id), D=J.len||DIST; const jalan=pow=>{ const r=runner(pow,3,3.6), P=[]; r.jl=J; let t=0; while(r.x<D&&t<90){ if(t>=.12) launch(r,.2); pandu(r); if(kp&&r.x>D*.7) nos(r,kp); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,D]); return [t,P]; }; let a=.7,b=4.5,w; for(let i=0;i<12;i++){ const m=(a+b)/2; w=jalan(m); w[0]>best?a=m:b=m; } const [t,P]=w,k=best/t,tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const A=P[i],B=P[Math.min(i+1,P.length-1)],u=B[0]>A[0]?Math.min(1,Math.max(0,(q/k-A[0])/(B[0]-A[0]))):0; tr.push(Math.round((A[1]+(B[1]-A[1])*u)*10)/10); } return tr; }
+export function jejakTrek(id,best,kp=0){ const J=jalanOf(id), D=J.len||DIST; const jalan=pow=>{ const r=runner(pow,3,3.6), P=[]; r.jl=J; let t=0; while(r.x<D&&t<90){ if(t>=.12) launch(r,.2); pandu(r); if(kp&&r.x>D*.7) nos(r,kp); P.push([t,r.x]); stepRunner(r,1/60); t+=1/60; } P.push([t,D]); return [t,P]; }; let a=.7,b=4.5,w; for(let i=0;i<12;i++){ const m=(a+b)/2; w=jalan(m); w[0]>best?a=m:b=m; } const [t,P]=w,k=best/t,tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const A=P[i],B=P[Math.min(i+1,P.length-1)],u=B[0]>A[0]?Math.min(1,Math.max(0,(q/k-A[0])/(B[0]-A[0]))):0; tr.push(Math.round((A[1]+(B[1]-A[1])*u)*100)/100); } return tr; }
 export const runner=(pow,gear=0,tyr=0,tu=null,g6=0,ud=0)=>({g6,ud,last:g6?5:4,tu,tk:1+.085*(tu?.g||0),pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
 export const rpm=r=>r.v/(TOP[r.g]*r.tk);
 export function launch(r,react){ if(r.on) return; r.on=true; const q=react<.28?2:react<.6?1:0; r.bt=(q===2?.9:q?.5:0)*(1-.35*(r.tu?.s||0)); r.boost=q===2?1.25:1.1; return q; }
@@ -75,9 +75,9 @@ export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r), u=r.tu||NOL;
 
 // cerun dan selekoh. sp: 0 belum, 1 brek, 2 dalam selekoh, 3 dah lepas. cq: 2 sempurna, 1 bagus, -1 terlalu awal, 0 langgar rel
 function stepJalan(r,a,n){ const c=r.jl.sel; a-=9.8*landai(r.jl,r.x); if(n>1.01) a-=Math.min(9,(n-1.01)*70); if(!c) return a; const v=hadSel(r);
-  if(!r.sp&&r.x>=c[0]||r.sp===1&&r.x>=c[0]){ const ok=r.v<=v*1.07; r.cq=!ok?0:!r.sx||c[0]-r.sx<=15?2:c[0]-r.sx<=42?1:-1; if(!r.sp&&ok) r.cq=1; r.sp=2; r.cev=true; if(!ok) r.v=v*.5; }
+  if(!r.sp&&r.x>=c[0]||r.sp===1&&r.x>=c[0]){ const ok=r.v<=v*1.24; r.cq=!ok?0:r.v>v*1.07?1:!r.sx||c[0]-r.sx<=18?2:c[0]-r.sx<=45?1:-1; if(!r.sp&&ok) r.cq=1; r.sp=2; r.cev=true; if(!ok) r.v=v*.55; }
   if(r.sp===1){ if(r.v>v){ a=-13; } else { if(!r.sx) r.sx=r.x; r.v=v; a=0; } }
-  if(r.sp===2){ const h=v*(r.cq===2?1.08:r.cq?1:.85); if(r.v>=h){ a=Math.min(a,(h-r.v)*4); } if(r.x>=c[1]){ r.sp=3; r.mx=r.g; if(r.cq===2){ r.bt=1; r.boost=1.22; } } }
+  if(r.sp===2){ const h=v*(r.cq===2?1.08:r.cq?1:.85); if(r.v>=h){ a=Math.min(a,Math.max(-16,(h-r.v)*5)); } if(r.x>=c[1]){ r.sp=3; r.mx=r.g; if(r.cq===2){ r.bt=1; r.boost=1.22; } } }
   return a; }
 
 // masa 402 m terbaik yang kereta ini boleh capai: mula tepat, gear tepat, NOS digunakan
