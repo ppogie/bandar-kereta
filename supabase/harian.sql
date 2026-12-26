@@ -93,7 +93,7 @@ begin
     if r.id is null or r.ambil is not null then return '{"ok":false,"ralat":"dah"}'; end if;
     if (select j.tamat from public.ev_jadual(w) j) >= t or w < t - 30 then return '{"ok":false,"ralat":"tutup"}'; end if;
     select j.no into n from public.ev_jadual(w) j; update public.ev_main x set ambil = now() where x.mula = w and x.id = me;
-    return (select jsonb_build_object('ok', true, 'duit', case when n in (3, 8) and p.nilai = 0 then 1000 else public.ev_hadiah(w, n, p.tempat) end, 'tempat', p.tempat, 'lantai', n = 8 and p.tempat <= 3 and p.nilai > 0, 'raja', n = 10 and p.tempat = 1) from public.ev_papan(w, n) p where p.id = me);
+    return (select jsonb_build_object('ok', true, 'duit', case when n in (3, 8) and p.nilai = 0 then 1000 else public.ev_hadiah(w, n, p.tempat) end, 'tempat', p.tempat, 'lantai', n = 8 and p.tempat <= 3 and p.nilai > 0, 'raja', n = 10 and p.tempat = 1, 'super', n = 6 and coalesce((r.data->>'m')::int, 0) > 0 and (select coalesce(sum(x.nilai), 0) from public.ev_main x where x.mula = w) >= public.ev_nyawa(w)) from public.ev_papan(w, n) p where p.id = me);
   elsif b in ('hantar', 'undi') then
     if e is null or q->>'no' is distinct from e::text then return '{"ok":false,"ralat":"tutup"}'; end if;
     if b = 'undi' then
@@ -123,7 +123,7 @@ begin
         select coalesce(sum(x.nilai), 0) into kena from public.ev_main x where x.mula = m;
         if kena >= hp then return '{"ok":false,"ralat":"tumbang"}'; end if;
         duit := case when v >= 10 then 500 else 100 end; pk := v; if hp - kena <= hp * .25 then pk := pk * 2; end if; -- fasa 3: serangan x2
-        r.nilai := r.nilai + pk;
+        r.nilai := r.nilai + pk; o := o || jsonb_build_object('m', coalesce((o->>'m')::int, 0) + case when v >= 10 then 1 else 0 end);
         if kena + pk >= hp then update public.ev_boss b set akhir = me where b.mula = m; duit := duit + 5000;
         elsif hp - kena > hp * .25 and hp - kena - pk <= hp * .25 then
           begin perform public.notis_kirim('bossnazak', 'KrazyMen nak tumbang!', 'Nyawa tinggal 25%. Serangan sekarang x2, masuk habiskan dia!'); exception when others then null; end; end if;
