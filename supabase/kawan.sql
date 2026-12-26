@@ -26,7 +26,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me public.pemain; t public.pemain; k public.kawan; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex');
   buat text := q->>'buat'; siapa text := regexp_replace(btrim(coalesce(q->>'siapa','')), '\s+', ' ', 'g'); n int;
-  bk text := case when q->>'bilik' ~ '^[A-Z0-9]{5}$' then q->>'bilik' else '' end; jn text := case when q->>'jenis' in ('4x4','drift','lereng','puncak','selekoh','gabung') then q->>'jenis' else 'drag' end;
+  bk text := case when q->>'bilik' ~ '^[A-Z0-9]{5}$' then q->>'bilik' else '' end; jn text := case when q->>'jenis' in ('4x4','drift','lereng','puncak','selekoh','gabung','super') then q->>'jenis' else 'drag' end;
 begin
   select x.* into me from public.pemain x join public.pemain_rahsia s on s.id = x.id where x.id = q->>'id' and h = any (s.token);
   if me.id is null or me.sekat then return '{"ok":false,"ralat":"sesi"}'; end if;

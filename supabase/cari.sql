@@ -13,8 +13,8 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me public.pemain; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); buat text := q->>'buat';
   kd text := case when q->>'kod' ~ '^[A-Z0-9]{5}$' then q->>'kod' else '' end;
-  md text := case when q->>'mod' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung') then q->>'mod' else '' end;
-  bilik text := case when q->>'bilik' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung') then q->>'bilik' else 'drag' end;
+  md text := case when q->>'mod' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung','super') then q->>'mod' else '' end;
+  bilik text := case when q->>'bilik' in ('drag','4x4','drift','lereng','puncak','selekoh','gabung','super') then q->>'bilik' else 'drag' end;
   n int := case when q->>'bil' ~ '^[1-4]$' then (q->>'bil')::int else 1 end;
   langkau text[] := '{}'; aku public.cari; r record; online int;
 begin
@@ -24,7 +24,7 @@ begin
   select count(*) into online from public.pemain_hadir a where a.nampak > now() - interval '70 seconds' and a.id <> me.id;
   if buat = 'tengok' then
     select c.kod, c.mod, p.username nama into r from public.cari c join public.pemain p on p.id = c.id
-      where c.id <> me.id and c.masa > now() - interval '12 seconds' and c.bil < c.maks and not p.sekat order by c.buka limit 1;
+      where c.id <> me.id and c.masa > now() - interval '12 seconds' and c.bil < c.maks and not p.sekat and (c.mod <> 'super' or q->>'super' = 'true') order by c.buka limit 1;
     return jsonb_build_object('ok', true, 'online', online, 'kod', r.kod, 'mod', r.mod, 'nama', r.nama);
   end if;
   if buat is distinct from 'cari' then return '{"ok":false,"ralat":"permintaan"}'; end if;
@@ -41,7 +41,7 @@ begin
     -- turutan tetap (pilihan khusus dahulu, kemudian paling lama) supaya dua orang tidak saling bertukar bilik
     select c.kod, c.mod, p.username nama into r from public.cari c join public.pemain p on p.id = c.id
       where c.id <> me.id and c.masa > now() - interval '12 seconds' and c.bil < c.maks and not p.sekat and not (c.kod = any (langkau))
-        and (md = '' or c.mod = md) and (kd = '' or c.bil > 1 or (c.bebas, c.buka, c.kod) < (aku.bebas, aku.buka, aku.kod))
+        and (md = '' and c.mod <> 'super' or c.mod = md) and (kd = '' or c.bil > 1 or (c.bebas, c.buka, c.kod) < (aku.bebas, aku.buka, aku.kod))
       order by c.bil desc, c.bebas, c.buka limit 1;
     if r.kod is not null then
       delete from public.cari c where c.id = me.id;

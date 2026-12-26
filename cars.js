@@ -164,19 +164,19 @@ TYPES.krazy={name:'Krazy',desc:'Kereta boss KrazyMen',price:0,rare:true,boss:tru
   deck:[[-2.08,.8],[-1.9,.9]],cy:.72,nose:[[1.36,.71],[1.7,.62],[1.86,.55]],top:[[-1.9,.86],[-.9,1.07],[-.3,1.13],[.0,1.13],[1.36,.7]],
   win:[[[-.6,.88],[-.42,1.04],[-.04,1.06],[.12,1.02],[.74,.82],[.2,.82]]],sep:[],doors:[-.56,.78],handle:[],spoil:'none',seat:'#c8191d',custom:krazy};
 // lima supercar, hadiah menumbangkan KrazyMen
-TYPES.cendera={name:'Cenderawasih',desc:'Spesies rare, supercar enjin tengah V10',price:0,rare:true,super:true,bulat:.34,dp:5,dr:9,rear:-2.08,front:2.12,ax:[-1.3,1.36],tp:.34,lift:-.06,ws:1.16,wz:.86,
+TYPES.cendera={name:'Cenderawasih',desc:'EPIC, supercar enjin tengah V10',price:0,rare:true,super:true,bulat:.34,dp:5,dr:9,rear:-2.08,front:2.12,ax:[-1.3,1.36],tp:.34,lift:-.06,ws:1.16,wz:.86,
   deck:[[-2.05,.83],[-1.5,.88]],cy:.76,nose:[[1.14,.755],[1.5,.7],[1.74,.61],[1.8,.54]],top:[[-1.62,.84],[-.86,1.07],[-.4,1.15],[.0,1.155],[.2,1.12],[1.16,.75]],
   win:[[[-.52,.88],[-.46,1.05],[-.02,1.09],[.17,1.06],[.78,.83]]],sep:[],doors:[-.52,.72],handle:[],spoil:'none',seat:'#33313c',custom:cendera};
-TYPES.tedung={name:'Tedung V12',desc:'Spesies rare, supercar V12 bersegi tajam',price:0,rare:true,super:true,bulat:.3,dp:12,dr:10,drc:'#2b2a33',dbr:'#f2b02e',rear:-2.1,front:2.2,ax:[-1.3,1.4],tp:.4,lift:-.065,ws:1.18,wz:.87,
+TYPES.tedung={name:'Tedung V12',desc:'EPIC, supercar V12 bersegi tajam',price:0,rare:true,super:true,bulat:.3,dp:12,dr:10,drc:'#2b2a33',dbr:'#f2b02e',rear:-2.1,front:2.2,ax:[-1.3,1.4],tp:.4,lift:-.065,ws:1.18,wz:.87,
   deck:[[-2.08,.8],[-1.9,.9]],cy:.72,nose:[[1.36,.71],[1.7,.62],[1.86,.55]],top:[[-1.9,.86],[-.9,1.07],[-.3,1.13],[.0,1.13],[1.36,.7]],
   win:[[[-.6,.88],[-.42,1.04],[-.04,1.06],[.12,1.02],[.74,.82],[.2,.82]]],sep:[],doors:[-.56,.78],handle:[],spoil:'none',seat:'#d9a62e',custom:tedung};
-TYPES.geroda={name:'Geroda H16',desc:'Spesies rare, hypercar enjin 16 silinder',price:0,rare:true,super:true,bulat:.36,dp:22,dr:9,drc:'#d9a62e',dbr:'#e2322d',rear:-2.2,front:2.2,ax:[-1.34,1.42],tp:.46,lift:-.065,ws:1.2,wz:.9,
+TYPES.geroda={name:'Geroda H16',desc:'EPIC, hypercar enjin 16 silinder',price:0,rare:true,super:true,bulat:.36,dp:22,dr:9,drc:'#d9a62e',dbr:'#e2322d',rear:-2.2,front:2.2,ax:[-1.34,1.42],tp:.46,lift:-.065,ws:1.2,wz:.9,
   deck:[[-2.16,.82],[-1.7,.88]],cy:.76,nose:[[1.2,.755],[1.56,.7],[1.8,.61],[1.86,.55]],top:[[-1.5,.86],[-.9,1.06],[-.44,1.16],[-.04,1.17],[.18,1.13],[1.2,.75]],
   win:[[[-.72,.88],[-.5,1.04],[-.06,1.1],[.16,1.07],[.82,.83]]],sep:[],doors:[-.56,.76],handle:[],spoil:'none',seat:'#b9282c',custom:geroda};
-TYPES.lipan={name:'Lipan E',desc:'Spesies rare, hypercar elektrik ekor panjang',price:0,rare:true,super:true,ev:true,bulat:.4,dp:1,dr:7,rear:-2.34,front:2.16,ax:[-1.34,1.4],tp:.42,lift:-.065,ws:1.18,wz:.87,
+TYPES.lipan={name:'Lipan E',desc:'EPIC, hypercar elektrik ekor panjang',price:0,rare:true,super:true,ev:true,bulat:.4,dp:1,dr:7,rear:-2.34,front:2.16,ax:[-1.34,1.4],tp:.42,lift:-.065,ws:1.18,wz:.87,
   deck:[[-2.3,.74],[-1.9,.84]],cy:.73,nose:[[1.3,.72],[1.6,.65],[1.72,.57]],top:[[-2.2,.76],[-1.2,1.02],[-.6,1.13],[-.1,1.15],[.16,1.11],[1.3,.71]],
   win:[[[-.86,.88],[-.6,1.02],[-.1,1.08],[.14,1.05],[.86,.81]]],sep:[],doors:[-.7,.86],handle:[],spoil:'none',seat:'#2a7be8',custom:lipan};
-TYPES.naga={name:'Naga GT1',desc:'Spesies rare, kereta litar untuk jalan raya',price:0,rare:true,super:true,bulat:.34,dp:0,dr:9,drc:'#d9a62e',rear:-2.2,front:2.24,ax:[-1.34,1.42],tp:.36,lift:-.07,ws:1.2,wz:.9,
+TYPES.naga={name:'Naga GT1',desc:'EPIC, kereta litar untuk jalan raya',price:0,rare:true,super:true,bulat:.34,dp:0,dr:9,drc:'#d9a62e',rear:-2.2,front:2.24,ax:[-1.34,1.42],tp:.36,lift:-.07,ws:1.2,wz:.9,
   deck:[[-2.16,.84],[-1.6,.87]],cy:.74,nose:[[1.1,.74],[1.5,.71],[1.8,.63],[1.9,.52]],top:[[-1.5,.86],[-.84,1.1],[-.36,1.19],[.0,1.19],[.2,1.15],[1.1,.73]],
   win:[[[-.46,.87],[-.42,1.08],[-.04,1.115],[.17,1.08],[.72,.82]]],sep:[],doors:[-.5,.72],handle:[],spoil:'none',seat:'#33313c',custom:naga};
 export const SUPER=Object.keys(TYPES).filter(k=>TYPES[k].super);
