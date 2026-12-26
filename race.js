@@ -41,13 +41,15 @@ export const TREK={
  selekoh:{n:'Selekoh Lereng',d:'Selekoh tajam tepi gaung. Lepas minyak tepat pada masa.',tod:'malam',k:[[-200,0],[20,0],[60,-.05],[380,-.05],[420,0],[800,0]],sel:[214,248,24]}};
 // trek boss: tiga trek bersambung. zon = [mula, trek] untuk rupa jalan
 export const TBOSS={n:'Trek Panjang',d:'',tod:'malam',len:900,k:[[-200,0],[36,0],[90,.2],[290,.27],[344,0],[540,0],[600,-.18],[820,-.18],[880,0],[1400,0]],sel:[430,466,24],zon:[[-999,'puncak'],[328,'selekoh'],[592,'lereng']]};
-export const jalanOf=id=>id==='boss'?TBOSS:TREK[id];
+// Trek Panjang: satu gelung 600 m, 3 pusingan. Setiap pusingan ada titik sendiri (naik = turun, jadi garisan sentiasa rata). lepas = pusingan seterusnya
+export const LAP=600, PUS3=3, TLAP=Array.from({length:PUS3},(_,n)=>({n:'Trek Panjang',tod:'pesta',len:LAP*PUS3,pus:n,habis:(n+1)*LAP,k:[[-200,0],[60,0],[110,.11],[200,.11],[250,0],[380,0],[420,-.12833],[500,-.12833],[540,0],[800,0]].map(([a,b])=>[a+n*LAP,b]),sel:[330+n*LAP,372+n*LAP,26]})); TLAP.forEach((j,n)=>j.lepas=TLAP[n+1]);
+export const jalanOf=id=>id==='boss'?TBOSS:id==='lap'?TLAP[0]:TREK[id];
 const kLandai=(k,x)=>{ let i=0; while(i<k.length-2&&x>k[i+1][0]) i++; const [a,p]=k[i],[b,q]=k[i+1]; return p+(q-p)*Math.min(1,Math.max(0,(x-a)/(b-a))); };
 export const landai=(j,x)=>kLandai(j.k,x);
 export function tinggi(j,x){ let y=0; for(let i=0;i<j.k.length-1;i++){ const [a,p]=j.k[i],[b,q]=j.k[i+1], e=Math.min(1,Math.max(0,(x-a)/(b-a)))*(b-a); y+=p*e+(q-p)*e*e/(2*(b-a)); } return y; }
 // had laju dalam selekoh ikut cengkaman, dan jarak brek yang diperlukan
 export const hadSel=r=>20+1.15*Math.min(8,r.tyr), jarakBrek=r=>{ const v=hadSel(r); return Math.max(0,(r.v*r.v-v*v)/26); };
-export function brek(r){ const c=r.jl?.sel; if(!c||!r.on||r.fin||r.sp||r.x<c[0]-150) return false; r.sp=1; r.sx=0; r.sh=0; return true; }
+export function brek(r){ const c=r.jl?.sel; if(!c||!r.on||r.fin||r.sp||r.x<c[0]-Math.max(150,r.jl.pus==null?0:jarakBrek(r)+45)) return false; r.sp=1; r.sx=0; r.sh=0; return true; }
 // tarikan enjin tanpa boost pada gear g, untuk petunjuk dan lawan komputer
 export const tarik=(r,g)=>{ const n=r.v/(TOP[g]*r.tk); if(n>=1) return 0; return Math.min(7.4*r.pow*(g>4?r.g6:1)*Math.max(.35,1-1.7*(n-.78)**2)*Math.pow(TOP[0]/(TOP[g]*r.tk),.75),5.6+1.1*r.tyr); };
 // turun gear: 2 tepat, 1 biasa, 0 terlalu laju (enjin menjerit, hilang laju sedikit), -1 tak boleh
@@ -71,7 +73,7 @@ function specG(k,o,enam){ const s=stats(k,o); if(!enam) s.g6=0; const key=[s.ud|
 const NOL={g:0,b:0,t:0,n:0,s:0};
 export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r), u=r.tu||NOL; let a;
   if(r.sh>0){ r.sh-=dt; a=-.6; } else { const tq=n>=1?0:Math.max(.35,1-1.7*(n-.78)**2)*(1+.024*u.b)*(1-.16*Math.max(0,u.b)*Math.max(0,.72-n)); a=7.4*r.pow*(r.g>4?r.g6:1)*tq*Math.pow(TOP[0]/(TOP[r.g]*r.tk),.75); if(r.bt>0){ r.bt-=dt; a*=r.boost; } if(r.nt>0){ r.nt-=dt; a*=1.32-.09*u.n; } a=Math.min(a,5.6+1.1*r.tyr-.7*u.t+(r.bt>0?.8:0)+(r.nt>0?1.2:0)); }
-  a-=.0011*(1-.2*u.t)*(1-(r.ud||0))*r.v*r.v; if(r.jl) a=stepJalan(r,a,n); r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; }
+  a-=.0011*(1-.2*u.t)*(1-(r.ud||0))*r.v*r.v; if(r.jl) a=stepJalan(r,a,n); r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; if(r.jl?.lepas&&r.x>=r.jl.habis){ r.jl=r.jl.lepas; r.sp=0; r.sx=0; r.used=false; } }
 
 // cerun dan selekoh. sp: 0 belum, 1 brek, 2 dalam selekoh, 3 dah lepas. cq: 2 sempurna, 1 bagus, -1 terlalu awal, 0 langgar rel
 function stepJalan(r,a,n){ const c=r.jl.sel; a-=9.8*landai(r.jl,r.x); if(n>1.01) a-=Math.min(9,(n-1.01)*70); if(!c) return a; const v=hadSel(r);
