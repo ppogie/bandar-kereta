@@ -1,7 +1,7 @@
 // Lumba Pantai: empat lorong pasir di tepi laut. Fizik dan peraturan sahaja, tiada grafik.
 export const PL=760, LZ=[-4.6,-1.55,1.5,4.55], TEPI=7, MUL=[.9,.96,1.02,1.08];
 // kebolehan setiap kereta pantai
-export const BOLEH={ombak:['Lompat tinggi','Terbang lebih jauh dari tanjakan'],ketam:['Lincah','Tukar lorong paling pantas'],camar:['Pasir kering','Tidak perlahan di pasir lembut'],pari:['Redah ombak','Air laut tidak memperlahankan'],jerung:['Turbo ganas','Turbo lebih laju dan lama']};
+export const BOLEH={ombak:['Lompat tinggi','Terbang lebih jauh dari tanjakan'],ketam:['Lincah','Tukar lorong paling pantas'],camar:['Pasir kering','Tidak perlahan di pasir lembut'],pari:['Redah air','Ombak tidak memperlahankan'],jerung:['Turbo ganas','Turbo lebih laju dan lama']};
 export const PUS=[
  {n:'Pantai Pagi',v:18.4,q:.45,T:7.2,jr:27,ops:[['Pak Ngah Jala','ombak',4],['Mek Kerang','ketam',14],['Awang Dayung','ombak',11]]},
  {n:'Jeti Nelayan',v:19.8,q:.58,T:6.6,jr:25,ops:[['Tok Bilis','ketam',5],['Cik Camar','camar',1],['Abang Pukat','ombak',2]]},
