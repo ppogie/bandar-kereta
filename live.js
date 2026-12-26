@@ -5,7 +5,7 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='bandar-kereta-v3-', num=v=>ty
 export const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>ABC[n%ABC.length]).join('');
 // e1..e7: event harian dalam bilik. e4 dan e6 ada bayang atau boss dalam satu lorong, jadi 3 pemain
-export const CAP={drag:4,lereng:4,puncak:4,selekoh:4,'4x4':4,drift:4,e1:4,e2:4,e3:4,e4:3,e5:4,e6:3,e7:4};
+export const CAP={drag:4,lereng:4,puncak:4,selekoh:4,gabung:4,'4x4':4,drift:4,e1:4,e2:4,e3:4,e4:3,e5:4,e6:3,e7:4};
 export const jenisMod=m=>m==='4x4'||m==='e5'?'gunung':m==='drift'||m==='e2'?'drift':m==='e3'||m==='e7'?'garaj':'drag';
 const mod=m=>Object.hasOwn(CAP,m)?m:'drag';
 export function live({hello,check,change,start,lost,pesan=()=>{}}){
