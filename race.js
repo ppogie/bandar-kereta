@@ -40,7 +40,7 @@ export const TREK={
  puncak:{n:'Naik Puncak',d:'Mendaki dalam salji. Turun gear bila enjin lemah.',tod:'siang',k:[[-200,0],[36,0],[84,.17],[176,.17],[214,.29],[316,.29],[376,.05],[420,0],[800,0]]},
  selekoh:{n:'Selekoh Lereng',d:'Selekoh tajam tepi gaung. Lepas minyak tepat pada masa.',tod:'malam',k:[[-200,0],[20,0],[60,-.05],[380,-.05],[420,0],[800,0]],sel:[214,248,24]}};
 // trek boss: tiga trek bersambung. zon = [mula, trek] untuk rupa jalan
-export const TBOSS={n:'Trek KrazyMen',d:'',tod:'malam',len:900,k:[[-200,0],[36,0],[90,.2],[290,.27],[344,0],[540,0],[600,-.18],[820,-.18],[880,0],[1400,0]],sel:[430,466,24],zon:[[-999,'puncak'],[328,'selekoh'],[592,'lereng']]};
+export const TBOSS={n:'Trek Panjang',d:'',tod:'malam',len:900,k:[[-200,0],[36,0],[90,.2],[290,.27],[344,0],[540,0],[600,-.18],[820,-.18],[880,0],[1400,0]],sel:[430,466,24],zon:[[-999,'puncak'],[328,'selekoh'],[592,'lereng']]};
 export const jalanOf=id=>id==='boss'?TBOSS:TREK[id];
 const kLandai=(k,x)=>{ let i=0; while(i<k.length-2&&x>k[i+1][0]) i++; const [a,p]=k[i],[b,q]=k[i+1]; return p+(q-p)*Math.min(1,Math.max(0,(x-a)/(b-a))); };
 export const landai=(j,x)=>kLandai(j.k,x);
