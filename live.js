@@ -21,7 +21,7 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
   o.leave=()=>{ const p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
   // --- keadaan kereta
   const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):m.t==='d'?([m.r,m.x,m.z,m.h,m.p].every(num)?{t:'d',r:m.r,x:lim(m.x,-90,90),z:lim(m.z,-90,90),h:m.h,p:lim(m.p,0,4e5),o:!!m.o}:null):m.t==='g'?([m.r,m.k].every(num)?{t:'g',r:m.r,k:lim(m.k,0,2000)}:null):null;
+  const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,o.mode==='gabung'?900:402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):m.t==='d'?([m.r,m.x,m.z,m.h,m.p].every(num)?{t:'d',r:m.r,x:lim(m.x,-90,90),z:lim(m.z,-90,90),h:m.h,p:lim(m.p,0,4e5),o:!!m.o}:null):m.t==='g'?([m.r,m.k].every(num)?{t:'g',r:m.r,k:lim(m.k,0,2000)}:null):null;
   const okFin=f=>{ const j=jenisMod(o.mode); return num(f)&&(j==='drift'?f>=1&&f<=4e5:j==='garaj'?f>=1&&f<=9e5:f>6&&f<(j==='gunung'?1200:120)); };
   const take=(p,m)=>{ const q=tidy(m), w=q&&p[q.t]; if(!q||w&&q.r<=w.r) return; if(q.t==='s'){ const g=w?q.r-w.r:0; q.ac=g>.02&&g<1?lim((q.v-w.v)/g,-10,14):w?.ac||0; } p[q.t]=q; };
   // tuan bilik: satu bungkusan berisi keadaan terkini semua orang
