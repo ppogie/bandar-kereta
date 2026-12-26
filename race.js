@@ -20,7 +20,7 @@ export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true
 // tahap 5 dan 6 ialah tahap lumba: jauh lebih mahal, untuk kejar masa bawah 10.5 saat
 export const PMAX=6, perfCost=(k,l)=>Math.round(PERF[k].base*Math.pow(1.75,l)*(l>3?2.5:1)/5)*5;
 // jejak lawan dengan masa tepat: dikira dengan fizik yang sama, kemudian masanya diskala. tr = kedudukan setiap 0.2 saat
-export function jejak(best){ const r=runner(3.1-(best-9.6)*.75,3,3.6), P=[]; let t=0; while(r.x<DIST&&t<30){ if(t>=.12) launch(r,.2); if(rpm(r)>.92&&r.g<r.last&&r.sh<=0) shift(r); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,DIST]); const k=best/t, tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const a=P[i], b=P[Math.min(i+1,P.length-1)], w=b[0]>a[0]?Math.min(1,Math.max(0,(q/k-a[0])/(b[0]-a[0]))):0; tr.push(Math.round((a[1]+(b[1]-a[1])*w)*10)/10); } return tr; }
+export function jejak(best){ const r=runner(Math.max(1,3.1-(best-9.6)*.75),3,3.6), P=[]; let t=0; while(r.x<DIST&&t<30){ if(t>=.12) launch(r,.2); if(rpm(r)>.92&&r.g<r.last&&r.sh<=0) shift(r); P.push([t,r.x]); stepRunner(r,1/120); t+=1/120; } P.push([t,DIST]); const k=best/t, tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const a=P[i], b=P[Math.min(i+1,P.length-1)], w=b[0]>a[0]?Math.min(1,Math.max(0,(q/k-a[0])/(b[0]-a[0]))):0; tr.push(Math.round((a[1]+(b[1]-a[1])*w)*10)/10); } return tr; }
 export const RIVALS=[
  {name:'Si Comel',type:'hatch',paint:6,rim:2,st:0,pow:.84,q:.3,prize:30},
  {name:'Abang Teh Tarik',type:'sedan',paint:3,rim:1,st:2,pow:.93,q:.4,prize:60},

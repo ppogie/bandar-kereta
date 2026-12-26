@@ -30,7 +30,7 @@ export const lamps=(n,sr)=>{ const pd=pod(n,sr); const a=[...BAYS.slice(0,n).map
 export const driftLamps=id=>{ const Q=path(id), N=Q.length, m=Math.round(N/20), a=[]; for(let k=0;k<m;k++){ const o=Q[Math.floor((k+.5)*N/m)], s=k%2?1:-1; a.push([o.x+o.nx*s*(HW+2.4),4.6,o.z+o.nz*s*(HW+2.4)]); } return a; };
 export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false,pt=false){
   const L=leftEdge(n), GW=9-L, GX=(L+9)/2, BK=backWall(n), DP=-1.5-BK;
-  const base=new Builder(), city=new Builder(), roof=new Builder(), lot=new Builder(), upF=new Builder(), top=new Builder(); let b=base; let part=1; const P=()=>part=part%200+1;
+  const RT=n!==-3, base=new Builder(RT), city=new Builder(RT), roof=new Builder(RT), lot=new Builder(RT), upF=new Builder(RT), top=new Builder(RT); let b=base; let part=1; const P=()=>part=part%200+1;
   const box=(x,y,z,w,h,d,c,m=0)=>b.box(x,y+h/2,z,w,h,d,c,m,P());
   const text=(s,x,y,z,k,c)=>{ let w=0; for(const ch of s) w+=(FONT[ch].indexOf(' ')+1)*k; let cx=x-(w-k)/2; const p=P();
     for(const ch of s){ const r=FONT[ch].split(' '); r.forEach((row,j)=>{ let i=0; while(i<row.length){ if(row[i]==='1'){ let e=i; while(row[e]==='1')e++; b.box(cx+(i+(e-i)/2)*k,y+(4-j+.5)*k,z,(e-i)*k,k,.04,c,2,p); i=e; } else i++; } }); cx+=(r[0].length+1)*k; } };

@@ -1,6 +1,6 @@
 // Event harian: data 10 event. Jadual sebenar ditentukan oleh pelayan (supabase/harian.sql); di sini sama kiraannya untuk paparan.
 export const EVH=[null,
- {n:'Kelas Kereta Kecil',d:'Guna kereta awak sendiri, tapi kuasa dihadkan 150 HP dan 170 km/j, tanpa NOS. Yang paling kemas tukar gear akan menang.',u:'Masa drag terbaik',h:1},
+ {n:'Kelas Kereta Kecil',d:'Kereta kecil sahaja! Semua dihadkan 150 HP dan 170 km/j, tanpa NOS. Yang paling kemas tukar gear akan menang.',u:'Masa drag terbaik',h:1},
  {n:'Drift Hujan',d:'Litar Kota basah dan licin. Semua markah drift x2.',u:'Markah drift terbaik',h:1},
  {n:'Serbuan Bengkel',d:'5 minit pelanggan datang laju dan bayaran x3. Boleh mula sekali sahaja, jadi sediakan garaj dulu.',u:'Pelanggan dilayan',h:1},
  {n:'Kejar Hantu',d:'Lawan bayang pemain drag terpantas. Satu cubaan sahaja. Lagi dekat masa awak, lagi besar duit.',u:'Masa drag',h:0},

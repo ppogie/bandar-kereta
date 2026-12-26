@@ -2,19 +2,26 @@
 import * as T from 'three';
 
 // mat: 0 biasa, 1 cat badan, 2 menyala, 3 cermin, 4 rim
+// Data ditulis terus ke dalam tatasusunan padat: 28 bait setiap titik. rata = buang muka yang menghadap ke bawah (kamera sentiasa di atas)
+const UB=(g=>[g.attributes.position.array,g.attributes.normal.array])(new T.BoxGeometry(1,1,1).toNonIndexed()), WRN=new Map(), TC=new T.Color();
+const wrn=c=>{ if(typeof c!=='string'){ TC.set(c); return [TC.r*65535+.5|0,TC.g*65535+.5|0,TC.b*65535+.5|0]; } let q=WRN.get(c); if(!q){ TC.set(c); WRN.set(c,q=[TC.r*65535+.5|0,TC.g*65535+.5|0,TC.b*65535+.5|0]); } return q; };
+const besar=(a,n)=>{ const b=new a.constructor(n); b.set(a); return b; };
 export class Builder {
-  constructor(){ this.p=[]; this.n=[]; this.c=[]; this.m=[]; }
-  add(g,color,mat=0,part=1,fn){
-    g=g.index?g.toNonIndexed():g;
-    if(fn){ const a=g.attributes.position; for(let i=0;i<a.count;i++){ const v=fn(a.getX(i),a.getY(i),a.getZ(i)); a.setXYZ(i,v[0],v[1],v[2]); } g.computeVertexNormals(); }
-    const c=new T.Color(color), P=g.attributes.position.array, N=g.attributes.normal.array;
-    for(let i=0;i<P.length;i+=3){ this.p.push(P[i],P[i+1],P[i+2]); this.n.push(N[i],N[i+1],N[i+2]); this.c.push(c.r,c.g,c.b); this.m.push(mat,part); }
-    return this;
+  constructor(rata=false){ this.rata=rata; this.k=0; this.muat=720; this.p=new Float32Array(2160); this.n=new Int8Array(2880); this.c=new Uint16Array(2880); this.m=new Uint16Array(1440); }
+  _isi(P,N,color,mat,part,fn,X,Y,Z,W,H,L){
+    const c=wrn(color), V=P.length/3; if(this.k+V>this.muat){ this.muat=Math.max(this.k+V,this.muat*2); this.p=besar(this.p,this.muat*3); this.n=besar(this.n,this.muat*4); this.c=besar(this.c,this.muat*4); this.m=besar(this.m,this.muat*2); }
+    const p=this.p, n=this.n, cc=this.c, m=this.m; let k=this.k; const [c0,c1,c2]=c;
+    for(let i=0;i<P.length;i+=9){ const a=k*3;
+      for(let j=0;j<9;j+=3){ const x=P[i+j]*W+X, y=P[i+j+1]*H+Y, z=P[i+j+2]*L+Z; if(fn){ const v=fn(x,y,z); p[a+j]=v[0]; p[a+j+1]=v[1]; p[a+j+2]=v[2]; } else { p[a+j]=x; p[a+j+1]=y; p[a+j+2]=z; } }
+      if(fn){ const ax=p[a]-p[a+3], ay=p[a+1]-p[a+4], az=p[a+2]-p[a+5], bx=p[a+6]-p[a+3], by=p[a+7]-p[a+4], bz=p[a+8]-p[a+5]; let nx=by*az-bz*ay, ny=bz*ax-bx*az, nz=bx*ay-by*ax; const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1; nx=Math.round(nx/l*127); ny=Math.round(ny/l*127); nz=Math.round(nz/l*127); if(this.rata&&ny<-125) continue; for(let j=0;j<3;j++){ const q=(k+j)*4; n[q]=nx; n[q+1]=ny; n[q+2]=nz; } }
+      else { if(this.rata&&N[i+1]<-.985&&N[i+4]<-.985&&N[i+7]<-.985) continue; for(let j=0;j<3;j++){ const q=(k+j)*4; n[q]=Math.round(N[i+j*3]*127); n[q+1]=Math.round(N[i+j*3+1]*127); n[q+2]=Math.round(N[i+j*3+2]*127); } }
+      for(let j=0;j<3;j++){ const q=(k+j)*4, u=(k+j)*2; cc[q]=c0; cc[q+1]=c1; cc[q+2]=c2; m[u]=mat; m[u+1]=part; } k+=3; }
+    this.k=k; return this;
   }
-  box(x,y,z,w,h,d,color,mat=0,part=1,fn){ const g=new T.BoxGeometry(w,h,d); g.translate(x,y,z); return this.add(g,color,mat,part,fn); }
+  add(g,color,mat=0,part=1,fn){ g=g.index?g.toNonIndexed():g; return this._isi(g.attributes.position.array,g.attributes.normal.array,color,mat,part,fn,0,0,0,1,1,1); }
+  box(x,y,z,w,h,d,color,mat=0,part=1,fn){ return this._isi(UB[0],UB[1],color,mat,part,fn,x,y,z,w,h,d); }
   build(){
-    const g=new T.BufferGeometry(), f=(a,n)=>new T.Float32BufferAttribute(a,n);
-    g.setAttribute('position',f(this.p,3)); g.setAttribute('normal',f(this.n,3)); g.setAttribute('aCol',f(this.c,3)); g.setAttribute('aMP',f(this.m,2));
+    const g=new T.BufferGeometry(), k=this.k; g.setAttribute('position',new T.BufferAttribute(this.p.slice(0,k*3),3)); g.setAttribute('normal',new T.BufferAttribute(this.n.slice(0,k*4),4,true)); g.setAttribute('aCol',new T.BufferAttribute(this.c.slice(0,k*4),4,true)); g.setAttribute('aMP',new T.BufferAttribute(this.m.slice(0,k*2),2));
     g.computeBoundingSphere(); return g;
   }
 }
