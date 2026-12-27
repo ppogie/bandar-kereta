@@ -47,4 +47,4 @@ select hari, count(*) from public.salinan group by hari order by hari desc;
 - Jangan guna nama, logo atau rupa kereta jenama sebenar
 
 ## Tarikh
-- Tahap PRO, Fasa 2 dan Gerhana tutup sendiri selepas malam Sabtu, 2 Januari 2027 (`PROT` dalam `game.js`)
+- Tahap PRO, Fasa 2 dan Gerhana tutup sendiri selepas malam terakhir yang ditetapkan. Asal: Sabtu, 2 Januari 2027. Tukar dalam Tetapan > Panel admin > Drag Malam

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bandar Kereta</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bandar Kereta"><meta property="og:locale" content="ms_MY"><meta property="og:url" content="https://ppogie.github.io/bandar-kereta/"><meta property="og:title" content="Bandar Kereta: bina bengkel, ubah suai kereta, lumba"><meta property="og:description" content="Game kereta pixel art dalam Bahasa Melayu. Main percuma terus dari telefon, tak perlu muat turun."><meta property="og:image" content="https://ppogie.github.io/bandar-kereta/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kereta rali kuning dalam garaj Bandar Kereta"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Bandar Kereta: bina bengkel, ubah suai kereta, lumba"><meta name="twitter:description" content="Game kereta pixel art dalam Bahasa Melayu. Main percuma terus dari telefon, tak perlu muat turun."><meta name="twitter:image" content="https://ppogie.github.io/bandar-kereta/share.jpg"><link rel="canonical" href="https://ppogie.github.io/bandar-kereta/">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#17161f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bandar Kereta"><script>window.BKV="62c5b739b4";window.BKT=29973079</script><script src="config.js"></script><script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#17161f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bandar Kereta"><script>window.BKV="d70e5a811c";window.BKT=29973181</script><script src="config.js"></script><script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="description" content="Bandar Kereta ialah game bengkel 3D bergaya pixel art dalam Bahasa Melayu. Bermula dari pondok bengkel satu petak, pemain mencuci kereta, tukar tayar dan minyak, kumpul duit, besarkan bengkel dan bina showroom di tingkat 2. Ada modifikasi kereta, hiasan garaj, drag race dan papan masa online. Car garage tycoon game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
 <style>
@@ -256,12 +256,56 @@ body:not(.ubs) #panel.gar{padding:6px 8px 8px}body:not(.ubs) .gh .sq{width:36px;
 body:not(.ubs) #toast{top:122px;padding:9px 14px}body:not(.ubs) #toast b{font-size:17px}body:not(.ubs) #toast span{font-size:14px}
 body:not(.ubs) #hint{bottom:70px;font-size:14px;padding:6px 11px}
 }
+/* bentuk asas bingkai: garis gelap, bingkai emas dua tona, garis dalam gelap */
+.HUD #bk,.HUD #bName,.HUD #cash,.HUD #bHd,.HUD #bMn,.HUD #bar button,.HUD .act{position:relative;box-shadow:0 0 0 2px var(--h1),0 -2px 0 2px var(--h0),0 2px 0 2px var(--h2),0 0 0 5px var(--line),0 -2px 0 5px var(--line),0 3px 0 5px var(--line),inset 0 2px 0 #ffffff26,inset 0 -3px 0 #0006;background:var(--hb)}
+.HUD #nmR{position:relative;gap:9px;margin-left:3px}.HUD #rt{gap:12px!important}
+.HUD #bk{background:linear-gradient(var(--h0) 0 30%,var(--h1) 30% 75%,var(--h2) 75%);color:#1b1206}
+.HUD #bName{color:var(--ht);font-weight:700}.HUD #cash{color:var(--ht)}
+.HUD #bar{gap:14px;left:15px;right:15px}
+.HUD #bar .main,.HUD .act:not(:disabled){background:var(--hm);color:#fff}
+.HUD #bMn i{background:var(--h1)}.HUD #bHd svg{color:var(--h1)}
+.HUD #bar button svg{color:var(--h1)}
+/* paku permata di bucu atas dan bawah */
+.HUD #bar button::after,.HUD #nmR::after,.HUD #cash::after,.HUD .act::after{content:'';position:absolute;left:50%;top:-6px;width:8px;height:8px;margin-left:-4px;background:var(--hp);transform:rotate(45deg);box-shadow:0 0 0 2px var(--line),inset 2px 2px 0 #fff9}
+/* EMAS */
+.HUD.emas{--h0:#fff0a8;--h1:#f2b02e;--h2:#a8661a;--hb:linear-gradient(#3a2f1c 0 45%,#2a2115 45%);--hm:linear-gradient(#f0b233 0 45%,#c97f16 45%);--ht:#ffe28a;--hp:#fff0a8}
+.HUD.emas #bar .main,.HUD.emas .act:not(:disabled){color:#2a1803;text-shadow:0 1px 0 #ffe9a0}.HUD.emas #bar .main svg{color:#2a1803}
+/* EMAS BIRU */
+.HUD.biru{--h0:#fff0a8;--h1:#f2b02e;--h2:#a8661a;--hb:linear-gradient(#1d3a78 0 45%,#142a5c 45%);--hm:linear-gradient(#2f8cf0 0 45%,#1a5fc4 45%);--ht:#cfeaff;--hp:#52d6ff}
+/* EMAS API */
+.HUD.api{--h0:#ffe27a;--h1:#ff9a1f;--h2:#b3280f;--hb:linear-gradient(#4a1710 0 45%,#2c0e0c 45%);--hm:linear-gradient(#ff7a1f 0 45%,#d32c12 45%);--ht:#ffd257;--hp:#fff0a8}
+.HUD.api #bar button::before,.HUD.api #nmR::before,.HUD.api #cash::before,.HUD.api .act::before{content:'';position:absolute;left:-3px;right:-3px;bottom:calc(100% - 1px);height:20px;background:var(--fl) 0 0/40px 80px repeat-x;image-rendering:pixelated;animation:hapi .5s steps(4) infinite;pointer-events:none;z-index:-1}
+.HUD.api #bar button::after,.HUD.api #nmR::after,.HUD.api #cash::after,.HUD.api .act::after{display:none}
+@keyframes hapi{to{background-position:0 -80px}}
+/* cip permata */
+#pmt[hidden]{display:none!important}#pmt{position:absolute;right:3px;top:calc(100% + 12px);min-height:0;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;font-weight:700;font-size:15px;color:#8fe9ff;background:var(--panel)}#pmt i{width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(135deg,#e6fbff 0 35%,#52d6ff 35% 70%,#1f86d8 70%)}
+
+.HUD #nmR::before,.HUD #cash::before{left:-3px;right:-3px}.HUD.api #top{padding-top:14px}.HUD.api #bar .main svg{color:#fff3c4}.HUD.api #bar button,.HUD.api .act{text-shadow:0 1px 0 #0009}.HUD.api .act{margin-top:20px}.HUD #nmR::after{z-index:2}
+
+.HUD #pmt{box-shadow:0 0 0 2px var(--h1),0 0 0 5px var(--line);background:var(--hb)}.HUD.api #pmt{top:calc(100% + 14px)}#rt{position:relative}
+body.mg #pmt{display:none!important}
+/* bingkai nama yang pemain lain nampak */
+.hn{position:relative;--line:#0b0a10}.hn-emas{--h0:#fff0a8;--h1:#f2b02e;--h2:#a8661a;--hp:#fff0a8}.hn-biru{--h0:#bfeaff;--h1:#2f8cf0;--h2:#f2b02e;--hp:#52d6ff}.hn-api{--h0:#ffe27a;--h1:#ff9a1f;--h2:#b3280f}
+.clN.hn{position:absolute}.clN.hn,b.hn{box-shadow:0 0 0 2px var(--h1),0 -2px 0 2px var(--h0),0 2px 0 2px var(--h2),0 0 0 5px var(--line)!important}
+b.hn{display:inline-block!important;padding:1px 9px;margin:4px 5px 5px;background:#1b1922}.hn-emas,.hn-biru{}
+.hn-emas::after,.hn-biru::after{content:'';position:absolute;left:50%;top:-6px;width:7px;height:7px;margin-left:-4px;background:var(--hp);transform:rotate(45deg);box-shadow:0 0 0 2px var(--line)}
+.hn-api::before{content:'';position:absolute;left:-2px;right:-2px;bottom:calc(100% - 1px);height:20px;background:var(--fl) 0 0/40px 80px repeat-x;image-rendering:pixelated;animation:hapi .5s steps(4) infinite;pointer-events:none}
+b.hn-api{margin-top:20px}.hdS{display:block;width:34px;height:14px;margin:0 auto 4px;box-shadow:0 0 0 2px var(--h1),0 -2px 0 2px var(--h0),0 2px 0 2px var(--h2)}
+.hdS.emas{--h0:#fff0a8;--h1:#f2b02e;--h2:#a8661a;background:#3a2f1c}.hdS.biru{--h0:#fff0a8;--h1:#f2b02e;--h2:#a8661a;background:#2f8cf0}.hdS.api{--h0:#ffe27a;--h1:#ff9a1f;--h2:#b3280f;background:linear-gradient(#ffb52e,#d32c12)}
+@media (prefers-reduced-motion:reduce){.hn-api::before,.HUD.api *::before{animation:none!important}}
+.HUD #nmR{width:max-content!important}#panel [data-hud]{min-height:64px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}.hdS{height:10px;margin:2px auto 5px;flex:none}
+.vs b.hn{overflow:visible}
+/* title Raja Trek */
+.ttl{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;font-size:11.5px;font-weight:700;letter-spacing:.6px;line-height:1.3;color:#ffe9a8;background:linear-gradient(100deg,#5a2aa0 0 40%,#8b4ae0 50%,#5a2aa0 60%) 0 0/260% 100%;box-shadow:0 0 0 2px #f2b02e,0 0 0 4px #0b0a10;white-space:nowrap;animation:tkl 3.2s linear infinite;text-shadow:0 1px 0 #0008}.ttl svg{width:15px;height:11px;flex:none}@keyframes tkl{from{background-position:130% 0}to{background-position:-30% 0}}
+.clN .ttl{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-size:10.5px}#ttS{display:block;width:max-content;margin:11px 0 0 5px}#ttS[hidden],body.mg #ttS,body.srk #ttS{display:none!important}.vs .ttl{margin:5px 0 6px 4px}.pb .ttl{margin:0 8px;vertical-align:2px}#mtN .ttl{margin:4px 6px}
+@media (prefers-reduced-motion:reduce){.ttl{animation:none}}
+#panel p .ttl,#rEnd .ttl{margin:4px 5px;vertical-align:middle}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <div id="stage" aria-label="Bandar Kereta, seret untuk gerak"><div id="bubbles"></div></div>
-<div id="top"><div><h1 hidden>Bandar Kereta</h1><div id="nmR"><button id="bk" class="px" aria-label="Buku garaj" hidden></button><button id="bName" class="px" aria-label="Akaun"></button></div><button id="acr" class="px" hidden></button><button id="goal" class="px"><span></span><i><b></b></i></button><div id="fps" hidden></div></div><div id="rt"><div id="cash" class="px" aria-live="polite">RM0</div><button id="bHd" class="px" aria-label="Sorok paparan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l5-5h10l5 5-5 5H7z"/><path d="M10 10h4v4h-4z"/><path d="M4 20L20 4"/></svg></button><button id="bMn" class="px" aria-label="Menu"><i></i><i></i><i></i></button><button id="bFlr" class="px mini" hidden></button></div></div>
+<div id="top"><div><h1 hidden>Bandar Kereta</h1><div id="nmR"><button id="bk" class="px" aria-label="Buku garaj" hidden></button><button id="bName" class="px" aria-label="Akaun"></button></div><div id="ttS" hidden></div><button id="acr" class="px" hidden></button><button id="goal" class="px"><span></span><i><b></b></i></button><div id="fps" hidden></div></div><div id="rt"><div id="cash" class="px" aria-live="polite">RM0</div><button id="pmt" class="px" aria-label="Kedai Permata" hidden></button><button id="bHd" class="px" aria-label="Sorok paparan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l5-5h10l5 5-5 5H7z"/><path d="M10 10h4v4h-4z"/><path d="M4 20L20 4"/></svg></button><button id="bMn" class="px" aria-label="Menu"><i></i><i></i><i></i></button><button id="bFlr" class="px mini" hidden></button></div></div>
 <div class="hbs"><button id="bTu">?</button><button id="mlm" hidden></button><button id="day"></button><button id="meet" hidden>CAR MEET</button><button id="bSet">Tetapan</button><button id="bCam">Sudut</button><button id="bFs" hidden>Skrin penuh</button><button id="bEd">Hias garaj</button></div>
 <div id="hint" class="px" role="status"></div><button id="bSh" class="px" aria-label="Tunjuk paparan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l5-5h10l5 5-5 5H7z"/><path d="M10 10h4v4h-4z"/></svg></button>
 <section id="rot" aria-label="Main melintang" hidden><div class="px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="8" width="34" height="58" rx="5"/><rect x="34" y="56" width="58" height="34" rx="5" fill="#262431"/><path d="M58 18a26 26 0 0 1 22 24M72 36l9 8 7-10"/></svg><h2>Main melintang lagi luas</h2><p id="rotP"></p><button class="act" id="rotG">Main skrin penuh</button><button class="sm" id="rotX">Kekal tegak</button></div></section>
