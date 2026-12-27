@@ -30,6 +30,7 @@ export function account({url,supa,state,record,apply,busy,change}){
   o.event=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_event'):{ok:false};
   o.notis=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_notis'):{ok:false};
   o.meet=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_meet'):{ok:false};
+  o.jaga=async(b={buat:'tengok'})=>sb?post({...b,...(o.me?{id:o.me.id,token:o.me.token}:{})},'bk_jaga'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
   async function semak(){ const m=o.me, r=await o.urus({buat:'semak'}); if(o.me===m&&o.admin!==(r.admin===true)){ o.admin=r.admin===true; change(); } }
   o.daftar=(n,p)=>login('daftar',n,p); o.masuk=(n,p)=>login('masuk',n,p);
