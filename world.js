@@ -156,6 +156,29 @@ export function world(n=2,sign='GARAJ BANDAR',sr=false,svc=false,pt=false){
     return base.build(); }
   if(n===-6||n===-7){ const st=n===-6, nc=['#ff5fa2','#5fe0e8','#ffe14a','#8b6bff']; for(let i=0;i<8;i++) for(let j=0;j<(st?1:4);j++) box(j*.5,.014,1.5+i*.85,.5,.02,.85,(i+j)%2||st?'#fff6e2':'#1b1a20',st?0:0);
     for(const x of[-3.9,3.9]){ box(x,0,.0,.34,5.1,.34,'#26252d'); for(let i=0;i<8;i++) box(x,.35+i*.58,.2,.2,.3,.05,nc[i%4],2); } box(0,3.3,0,8.2,1.75,.3,'#17161c'); box(0,5.02,.02,8.4,.12,.34,st?'#5fe0e8':'#ffe14a',2); box(0,3.2,.02,8.4,.12,.34,st?'#ff5fa2':'#e2342c',2); text(st?'MULA':'TAMAT',0,3.72,.18,.18,st?'#6df08a':'#ffe14a'); return base.build(); }
+  if(n===-3.2){ // bilik dyno: dinding kedap bunyi, skrin besar, bilik kawalan berkaca dan saluran udara
+    const wall=(w,h,x,y,z,ry,c)=>{ const g=new T.PlaneGeometry(w,h); g.rotateY(ry); g.translate(x,y,z); b.add(g,c,0,P()); }, X=8, Z=-4.6, F=30, cy='#5ff0ff';
+    box(0,-.36,20,120,.3,60,'#24252f'); box(0,-.3,(F+Z)/2,X*2,.3,F-Z,'#4a4c5b'); for(let i=0;i<8;i++) box(-X+1+i*2,-.004,(F+Z)/2,.03,.01,F-Z,'#3d3f4d'); for(let j=0;j<8;j++) box(0,-.004,Z+1+j*2,X*2,.01,.03,'#3d3f4d');
+    wall(X*2,7,0,3.5,Z,0,'#343645'); for(const s of[-1,1]) wall(F-Z,7,s*X,3.5,(F+Z)/2,-s*Math.PI/2,'#2e303e');
+    // panel busa kedap bunyi, jalur cahaya dan kaki dinding
+    for(let i=0;i<20;i++) for(let j=0;j<6;j++){ const x=-X+.4+i*.8, y=1.02+j*.62; if(x>-2.05&&x<4.35&&y>1.3&&y<4.0) continue; if(x<-3.1&&x>-7.4&&y>1.3&&y<3.2) continue; box(x,y,Z+.03,.72,.54,.1,(i+j)%2?'#3f4152':'#282a36'); box(x,y+.12,Z+.12,.44,.3,.06,(i+j)%2?'#4a4d60':'#30323f'); }
+    box(0,0,Z+.04,X*2,.86,.08,'#1f202a'); box(0,.86,Z+.05,X*2,.07,.09,cy,2); box(0,.1,Z+.09,X*2,.09,.04,'#e0a91f');
+    // skrin besar: bingkai, kaca gelap, garisan graf
+    box(1.15,1.5,Z+.06,6.1,2.5,.14,'#14141b'); box(1.15,1.62,Z+.19,5.86,2.26,.03,'#0b1d22',2); for(let i=1;i<5;i++) box(1.15,1.62+i*.42,Z+.215,5.7,.018,.01,'#1c4148',2); for(let i=0;i<9;i++) box(-1.6+i*.69,1.66,Z+.215,.018,1.9,.01,'#173840',2);
+    text('KUASA',-.98,3.6,Z+.24,.052,cy); for(const s of[-1,1]) box(1.15+s*2.4,4.0,Z+.2,.1,.7,.1,'#14141b');
+    text('BILIK TUNE',1.1,4.32,Z+.14,.1,'#ffc53d'); box(1.1,4.2,Z+.06,6.2,.74,.06,'#1a1a23');
+    // bilik kawalan di sebalik kaca
+    box(-5.25,1.35,Z+.05,4.2,1.85,.1,'#14141b'); box(-5.25,1.46,Z+.12,3.96,1.63,.03,'#17344a',2); box(-5.25,1.46,Z+.15,3.9,.42,.05,'#22232e'); for(let i=0;i<3;i++){ box(-6.5+i*1.2,1.86,Z+.17,.86,.56,.04,'#0e0e14'); box(-6.5+i*1.2,1.9,Z+.2,.76,.46,.02,['#2fb8ea','#6df08a','#ffb52e'][i],2); } box(-4.0,1.85,Z+.17,.34,.62,.05,'#c98d64'); box(-4.0,1.62,Z+.18,.62,.42,.06,'#d8302f'); box(-4.0,2.35,Z+.18,.4,.16,.07,'#17161c'); for(const s of[-1,0,1]) box(-5.25+s*1.32,1.35,Z+.2,.07,1.85,.06,'#14141b');
+    // saluran udara dan lampu siling
+    { const g=new T.CylinderGeometry(.34,.34,X*2,10); g.rotateZ(Math.PI/2); g.translate(0,5.7,Z+.75); b.add(g,'#6d7180',0,P()); for(let i=0;i<9;i++){ const q=new T.CylinderGeometry(.37,.37,.1,10); q.rotateZ(Math.PI/2); q.translate(-7+i*1.8,5.7,Z+.75); b.add(q,'#8f94a4',0,P()); } }
+    for(const [x,z] of[[-2.9,-1.2],[2.6,-1.2]]){ box(x,4.95,z,3.4,.08,.22,'#e6fbff',2); box(x,5.03,z,3.5,.1,.36,'#1f202a'); for(const s of[-1,1]) box(x+s*1.4,5.1,z,.03,1.8,.03,'#1f202a'); }
+    // rak alat ukur, botol NOS dan kabel lantai
+    box(6.2,0,Z+.75,1.5,1.5,.9,'#23242f'); for(let i=0;i<4;i++){ box(6.2,.16+i*.34,Z+1.22,1.3,.27,.04,'#14141b'); for(let k=0;k<6;k++) box(5.72+k*.19,.25+i*.34,Z+1.25,.09,.07,.02,['#6df08a','#ffb52e','#ff4a4a',cy][(i*2+k*3)%4],2); }
+    for(let i=0;i<3;i++){ const g=new T.CylinderGeometry(.17,.17,1.05,12); g.translate(-3.05+i*.42,.56,Z+.55); b.add(g,'#2f6fe0',0,P()); const q=new T.CylinderGeometry(.06,.14,.2,10); q.translate(-3.05+i*.42,1.18,Z+.55); b.add(q,'#c8ccd6',0,P()); box(-3.05+i*.42,.55,Z+.73,.2,.24,.02,'#ffffff'); }
+    box(-1.6,.0,-3.1,.09,.03,2.2,'#14141b'); box(2.2,.0,-3.1,.07,.03,2.2,'#23242f');
+    // jalur amaran sekeliling tapak dyno
+    for(const s of[-1,1]) for(let i=0;i<17;i++) box(-3.2+i*.4,.0,s*1.62,.4,.012,.16,i%2?'#e0a91f':'#1f202a'); for(const s of[-1,1]) for(let i=0;i<8;i++) box(s*3.42,.0,-1.42+i*.4,.16,.012,.4,i%2?'#e0a91f':'#1f202a');
+    return b.build(); }
   if(n===-3){ // studio modifikasi: dinding menghadap ke dalam sahaja supaya kamera boleh berpusing
     const wall=(w,h,x,y,z,ry,c)=>{ const g=new T.PlaneGeometry(w,h); g.rotateY(ry); g.translate(x,y,z); b.add(g,c,0,P()); }, X=11, Z=-4.6, F=30;
     box(0,-.36,20,120,.3,60,'#454350'); box(0,-.3,(F+Z)/2,X*2,.3,F-Z,'#6c6975'); for(let i=0;i<11;i++) for(let j=0;j<12;j++) if((i+j)%2) box(-X+1+i*2,-.004,Z+1+j*2,2,.01,2,'#7d7a87');
