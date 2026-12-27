@@ -16,6 +16,7 @@ begin
 end $$;
 revoke all on function public.jaga_bersih() from public, anon, authenticated;
 
+-- online dan cari: bilangan sahaja, tiada nama, untuk papan 'pemain online' dalam game
 create or replace function public.bk_jaga(q jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare h text; g public.jaga; m int; l int;
@@ -32,7 +33,9 @@ begin
     end if;
   end if;
   select * into g from public.jaga where satu;
-  return jsonb_build_object('ok', true, 'kini', floor(extract(epoch from now()) * 1000), 'mula', floor(extract(epoch from g.mula) * 1000), 'tamat', floor(extract(epoch from g.tamat) * 1000));
+  return jsonb_build_object('ok', true, 'kini', floor(extract(epoch from now()) * 1000), 'mula', floor(extract(epoch from g.mula) * 1000), 'tamat', floor(extract(epoch from g.tamat) * 1000),
+    'online', (select count(*) from public.pemain_hadir a where a.nampak > now() - interval '70 seconds'),
+    'cari', (select count(*) from public.cari c where c.masa > now() - interval '12 seconds' and c.bil < c.maks and c.id is distinct from q->>'id'));
 end $$;
 revoke all on function public.bk_jaga(jsonb) from public, anon, authenticated;
 grant execute on function public.bk_jaga(jsonb) to anon;
