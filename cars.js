@@ -1298,6 +1298,29 @@ function tanda(b,key,o){ const {R,F,a,d,L,mid,Zs,fz,rx,c,blk,gry,chr,S,sisi,up,t
   if(key==='comel') for(let i=0;i<3;i++){ const x=a+.18+i*.24,y=.36; tampal([[x,y-.06],[x+.075,y+.02],[x+.06,y+.06],[x+.02,y+.06],[x,y+.035],[x-.02,y+.06],[x-.06,y+.06],[x-.075,y+.02]],i%2?'#fff3f8':c,0,60+i); }
   if(key==='benua') for(let i=0;i<3;i++) tampal([[d-.08-i*.13,.6],[d-.14-i*.13,.6],[d-.3-i*.13,.3],[d-.2-i*.13,.3]],i===1?chr:c,0,60+i);
   if(key==='gagak') for(let i=0;i<5;i++) tampal([[a-.02+i*.16,.24],[a+.2+i*.16,.24],[a-.06+i*.16,.6-i*.05]],i%2?'#2b2836':c,0,60+i); if(key==='jentayu') for(let i=0;i<3;i++) tampal([[a+.02+i*.1,.52],[a+.3+i*.12,.4],[a+.42+i*.12,.42],[a+.02+i*.1,.62-i*.02]],i===1?c:'#fff',i===1?0:1,60+i); }
+// ---- sayap khas supercar (19 hingga 23): aerofoil melengkung sebenar, bukan papan rata
+const aero=(b,x,y,z0,z1,c,col,m,id,f=(z)=>[0,0],n=14,k=1)=>{ const P=[[c*.5,0],[c*.3,.026*k],[-.1*c,.04*k],[-.5*c,.1*k],[-.5*c,.075*k],[-.1*c,.004],[c*.3,-.016*k]]; for(let i=0;i<n;i++){ const a=z0+(z1-z0)*i/n, d=z0+(z1-z0)*(i+1)/n; b.add(ext(P.map(([p,q])=>[x+p,y+q]),Math.min(a,d),Math.max(a,d)),col,m,id,(X,Y,Z)=>{ const o=f(Z); return [X+o[0],Y+o[1],Z]; }); } };
+const kepak=(b,z,pts,col,m,id,k=.016,fn)=>b.add(ext(pts,z-k,z+k),col,m,id,fn);
+const KB='#17161d', KG='#3b3d48', KM='#ff2f3d';
+Object.assign(RARE_G,{
+ // Leher Angsa: sayap litar lebar digantung dari atas, tengah melendut, plat hujung bertakuk
+ sp19(b,t){ const R=t.rear, x=R+.16, y=.84, h=.5, w=.9, f=z=>[-.1*(z/w)**2,.07*(z/w)**2-.03]; aero(b,x-.08,y+h,-w,w,.36,'#fff',1,43,f); aero(b,x-.3,y+h+.1,-w,w,.13,KB,0,44,f,14,.8);
+  for(const s of[-1,1]){ kepak(b,s*.34,[[x+.44,y-.06],[x+.24,y-.06],[x+.14,y+h*.72],[x+.08,y+h+.1],[x-.06,y+h+.13],[x-.14,y+h+.09],[x-.14,y+h+.02],[x-.02,y+h+.05],[x+.03,y+h-.02],[x+.02,y+h*.6]].slice(0,8).concat([[x+.02,y+h+.04],[x+.05,y+h*.62]]),KG,0,41,.022);
+   kepak(b,s*w,[[x+.12,y+h-.02],[x-.1,y+h-.12],[x-.42,y+h-.05],[x-.5,y+h+.2],[x-.32,y+h+.22],[x-.26,y+h+.15],[x+.06,y+h+.11]],KB,0,42,.018); b.box(x-.45,y+h+.08,s*(w+.012),.035,.13,.03,KM,2,45,(X,Y,Z)=>[X-(Y-y-h)*.18,Y,Z]); } return b.build(); },
+ // Hantu: dua bilah terpisah yang jatuh ke tengah, celah kosong dan sirip di garis tengah
+ sp20(b,t){ const R=t.rear, x=R+.14, y=.84, h=.36, w=.92; for(const s of[-1,1]){ const f=z=>{ const u=Math.abs(z)/w; return [-.2*u,.1*u*u-.02]; }; aero(b,x-.02,y+h,s*.17,s*w,.34,'#fff',1,43,f,10); aero(b,x-.13,y+h-.1,s*.2,s*w,.2,KB,0,44,f,10,.8);
+   kepak(b,s*.17,[[x+.36,y-.05],[x+.06,y-.05],[x-.2,y+h+.1],[x+.16,y+h+.01]],KG,0,41,.018); kepak(b,s*w,[[x-.02,y+h+.06],[x-.36,y+h+.02],[x-.54,y+h+.24],[x-.42,y+h+.25],[x-.14,y+h+.13]],KB,0,42,.018); b.box(x-.36,y+h+.155,s*.6,.02,.022,.56,KM,2,45,(X,Y,Z)=>{ const o=f(Z); return [X+o[0]+.17,Y+o[1]-.05,Z]; }); }
+  return b.build(); },
+ // Taring: bilah anak panah tajam ke belakang, hujung melengkung turun jadi taring
+ sp21(b,t){ const R=t.rear, x=R+.3, y=.84, h=.4, w=.96, f=z=>{ const u=Math.abs(z)/w; return [-.36*u,.05*u-(u>.86?(u-.86)*1.2:0)]; }; aero(b,x-.04,y+h,-w,w,.38,'#fff',1,43,f,20); aero(b,x-.25,y+h+.1,-w*.84,w*.84,.12,KB,0,44,f,16,.8);
+  for(const s of[-1,1]){ kepak(b,s*.3,[[x+.3,y-.05],[x+.02,y-.05],[x-.2,y+h+.06],[x-.02,y+h+.05]],KG,0,41,.02,(X,Y,Z)=>[X,Y,Z+s*(Y-y)*.25]); kepak(b,s*w,[[x-.2,y+h-.13],[x-.42,y+h-.07],[x-.68,y+h+.02],[x-.56,y+h-.16],[x-.4,y+h-.33]],KM,0,42,.02); } b.box(x-.1,y+h*.35,0,.03,.03,.62,KM,2,45); return b.build(); },
+ // Jambatan: bilah penuh lebar yang turun menyatu ke dua fender, dengan sirip jerung di tengah
+ sp22(b,t){ const R=t.rear, x=R+.1, y=.82, h=.34, w=.9, f=z=>{ const u=Math.abs(z)/w; return [-.1+.26*u**5,-(u**6)*h*1.02]; }; aero(b,x,y+h,-w,w,.36,'#fff',1,43,f,30); aero(b,x-.14,y+h*.42,-w*.93,w*.93,.24,KB,0,44,z=>[-.03,0],12,.8);
+  const Y=Math.max(...t.top.map(p=>p[1])), a=t.top[2][0]+.5; kepak(b,0,[[a,Y-.05],[a-.3,Y+.07],[x-.12,y+h+.1],[x-.12,y-.03],[x+.4,y-.03]],KB,0,41,.02); b.box(x-.33,y+h+.052,0,.022,.024,1.2,KM,2,45,(X,Y2,Z)=>[X+f(Z)[0]+.12,Y2+f(Z)[1]+.03,Z]); return b.build(); },
+ // Tiga Cakar: tiga bilah berlapis yang makin tinggi makin ke belakang, plat hujung bercakar
+ sp23(b,t){ const R=t.rear, x=R+.3, y=.84, w=.92; for(let i=0;i<3;i++){ const W=w-i*.02, f=z=>{ const u=Math.abs(z)/w; return [-.08*u*u,.05*u*u]; }; aero(b,x-.06-i*.2,y+.17+i*.17,-W,W,.27-i*.02,i===1?KB:'#fff',i===1?0:1,43+i,f,12); }
+  for(const s of[-1,1]){ for(let i=0;i<3;i++) kepak(b,s*(w+.004),[[x+.16-i*.2,y+.06+i*.17],[x-.1-i*.2,y+.08+i*.17],[x-.42-i*.2,y+.34+i*.17],[x-.2-i*.2,y+.27+i*.17],[x+.1-i*.2,y+.2+i*.17]],i===1?KM:KB,0,46+i,.02); kepak(b,s*.32,[[x+.26,y-.05],[x,y-.05],[x-.5,y+.52],[x-.38,y+.53]],KG,0,41,.02); } return b.build(); }
+});
 // ---- Gagak V8: kit, skirt dan sayap sendiri, semuanya ikut hidung bulat dan fender lebar dia
 function alat(b,t,key){ const U=ukur(key), S=[-1,1], a=t.ax[0]+.46, d=t.ax[1]-.46, Zs=U.mx(a,d), fz=U.fx, rx=U.rx;
   const jalur=(peta,y0,y1,w,col,m,p,naik,w0)=>{ const n=26; for(let i=0;i<n;i++){ const z0=-w+2*w*i/n, z1=z0+2*w/n; if(Math.abs(z0+z1)/2<w0) continue; b.add(ext([[0,y0],[1,y0],[1,y1],[0,y1]],z0,z1),col,m,p,(x,y,z)=>[peta(x,z),y+naik*Math.pow(Math.abs(z)/w,4),z]); } };
