@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {superNo,SUPER,Builder,TYPES,carBody,wheel,WR,modGeo,COMMON,NPC,LOADED,KH,KHUSUS,PANTAI} from './cars.js';
 import {EVH,HMULA,hrJadual,hrTarikh,HGARAJ,hrRng} from './harian.js';
-import {G6,jejak,masa402,spec,DIST,BASE,PERF,PMAX,TREK,landai,tinggi,hadSel,jarakBrek,brek,turun,patutTurun,patutNaik,pandu,masaTrek,jejakTrek,jalanOf,LAP,PUS3,TLAP,perfCost,perfLama,RIVALS,runner,kf,rpm,launch,shift,stepRunner,stats,nos,TUNE,TSLOT,tuneOf,zon} from './race.js';
+import {G6,G7,jejak,masa402,spec,DIST,BASE,PERF,PMAX,TREK,landai,tinggi,hadSel,jarakBrek,brek,turun,patutTurun,patutNaik,pandu,masaTrek,jejakTrek,jalanOf,LAP,PUS3,TLAP,perfCost,perfLama,RIVALS,runner,kf,rpm,launch,shift,stepRunner,stats,nos,TUNE,TSLOT,tuneOf,zon} from './race.js';
 import {online} from './online.js';
 import {live,cleanCode,CAP,jenisMod} from './live.js';
 import {jalan,hiasan,gunung} from './trek.js';
@@ -512,7 +512,7 @@ const kret=(k,sub)=>`<div class="krt"><img src="${THC[k]||''}" alt=""><div><b>${
 let bk0=''; function bkUI(){ const el=$('#bk'); if(S.served<5){ if(!el.hidden) el.hidden=true; return; } const B=BK(), n=ready(B), k=level(B.xp).n+'|'+n; if(k===bk0&&!el.hidden) return; bk0=k; el.hidden=false; el.textContent=level(B.xp).n; el.dataset.n=n||''; el.setAttribute('aria-label',`Buku garaj, tahap ${level(B.xp).n}${n?`, ${n} hadiah menunggu`:''}`); }
 $('#bk').onclick=()=>toggle('bk');
 const tierHTML=k=>TYPES[k]?.lagenda?' <em class="lgd">LEGENDARY</em>':TYPES[k]?.super?' <em class="epk">EPIC</em>':TYPES[k]?.rare?' <em class="rre">RARE</em>':'';
-const specHTML=(k,o,v)=>{ const q=spec(k,o), w=(a,b,up)=>v?`<small class="${a===b?'':(a>b)===up?'up':'dn'}">awak ${b}</small>`:''; return `<div class="cs"><span><b>${q.hp}</b> HP${v?w(q.hp,v.hp,true):''}</span><span><b>${q.top}</b> km/j${G6[k]?'<em>6 gear</em>':''}${v?w(q.top,v.top,true):''}</span><span><i>0-100</i> <b>${q.h.toFixed(1)}</b> s${v?w(+q.h.toFixed(1),+v.h.toFixed(1),false):''}</span></div>`; };
+const specHTML=(k,o,v)=>{ const q=spec(k,o), w=(a,b,up)=>v?`<small class="${a===b?'':(a>b)===up?'up':'dn'}">awak ${b}</small>`:''; return `<div class="cs"><span><b>${q.hp}</b> HP${v?w(q.hp,v.hp,true):''}</span><span><b>${q.top}</b> km/j${G6[k]?`<em>${G7[k]?7:6} gear</em>`:''}${v?w(q.top,v.top,true):''}</span><span><i>0-100</i> <b>${q.h.toFixed(1)}</b> s${v?w(+q.h.toFixed(1),+v.h.toFixed(1),false):''}</span></div>`; };
 // tengok kereta kawan di atas pentas garaj. Hanya paparan: kereta sendiri tak disentuh
 let VK=null, vkBusy='';
 async function visit(id,hal='kawan',ambil=()=>ACC.profil(id)){ if(vkBusy||race||evt||S0) return; if(LIVE.st!=='idle'){ FR.good=false; FR.msg='Awak masih dalam bilik lumba. Keluar bilik dulu untuk melawat.'; sfx.no(); return panel(); } vkBusy=id; FR.msg=''; panel(); const me=ACC.me, r=await ambil(); vkBusy=''; if(ACC.me!==me||race||evt||LIVE.st!=='idle'||open!==hal) return;
