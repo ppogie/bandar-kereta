@@ -24,7 +24,7 @@ T.ColorManagement.enabled=false;
 const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- data: ubah harga dan pilihan di sini ---------- */
-const PAINT=['#c8191d','#eceae4','#11a5ea','#e6bf1f','#2f9e57','#ef6a1f','#6a45b8','#3c4048','#ff6db0','#17171c','#1c3f94','#17b8a6','#9bd62c','#7d1230','#d9b36a','#f29bc0','#8b8f97','#56733a','#8fdcc8','#c4b0f5','#ff8f70','#6b432a','#0f6b54','#b9c6d6']; // warna terakhir hanya untuk edisi terhad
+const PAINT=['#c8191d','#eceae4','#11a5ea','#e6bf1f','#2f9e57','#ef6a1f','#6a45b8','#3c4048','#ff6db0','#17171c','#1c3f94','#17b8a6','#9bd62c','#7d1230','#d9b36a','#f29bc0','#8b8f97','#56733a','#8fdcc8','#c4b0f5','#ff8f70','#6b432a','#0f6b54','#b9c6d6','#fdfeff']; // warna terakhir hanya untuk edisi terhad
 const LTD_PAINT=8, LTD_RIM=4;
 const RIMS=['Empat palang','Jaring','Piring','Lima palang','Kelopak emas','Turbin','Enam palang','Cakera aero','Bintang emas','Sepuluh jari','Bintang Y','Besi retro','Cakera penuh','Pusaran','Jaring emas']; // Bintang emas hanya untuk kereta admin
 const ADM_RIM=8, isAdmin=()=>NET.owner===true||ACC.admin===true;
@@ -190,6 +190,7 @@ void main(){ vec3 N=normalize(vN),L=normalize(vec3(-.35,.75,.6)); float d=dot(N,
   if(abs(N.y)>.55) lv=N.y>0.?(h2(vec2(vP.x*1.6+vP.z*2.2,1.))>.62?3.6:3.):0.; else lv=y>.775?3.:y>.63?2.:y>.42?1.5:.8;
   if(abs(N.z)<.5&&N.y<.55) lv-=.5;
   c=lv>3.3?mix(P,vec3(1.,.9,.74),.3):lv>2.6?mix(P,vec3(1.,.9,.74),.13):lv>1.8?P:lv>1.2?P*.8:lv>.6?P*vec3(.6,.6,.66):P*.42;
+  if(P.b>.999&&P.r>.988&&P.r<.997) c=lv>2.6?vec3(1.):lv>1.8?vec3(.97,.98,1.):lv>1.2?vec3(.89,.915,.95):lv>.6?vec3(.78,.81,.87):vec3(.6,.63,.7);
   if(uFin>.5&&uFin<1.5){ float l2=min(lv,2.); c=(l2>1.8?P:l2>1.2?P*.84:l2>.6?P*.68:P*.5)*.86; c=mix(c,vec3(dot(c,vec3(.33))),.16); }
   else if(uFin>10.5&&uFin<11.5){ float u=vP.x*.9-vP.y*1.4+abs(vP.z)*.5, w=fract(u*.22-uTime*.17), g=smoothstep(.0,.05,w)*(1.-smoothstep(.07,.13,w)), g2=smoothstep(.17,.19,w)*(1.-smoothstep(.2,.225,w)); float k=sin(u*3.1+uTime*.35); c=mix(c,c*vec3(.86,.97,1.12)+vec3(.0,.02,.05),.5+.5*k*.6); if(lv>1.6) c=c*1.04+.03; if(lv>2.6) c=mix(c,vec3(1.),.34); c=mix(c,vec3(1.),clamp(g*.75+g2*.55,0.,1.)); if(h2(floor(vP.xy*30.)+floor(vP.z*20.)+floor(uTime*2.5))>.992) c=vec3(1.); }
   else if(uFin>1.5&&uFin<2.5){ float k=h2(vP.xy*34.+vP.z*21.); if(k>.86) c=mix(c,vec3(1),.34); else if(k<.12) c*=.8; if(lv>2.6) c=mix(c,vec3(1.),.14); }
@@ -583,7 +584,7 @@ function panel(){ const p=$('#panel'); if(open==='set'&&admOn&&['ntT','ntI'].inc
    const ch=own&&['paint','rim',...Object.keys(MODS)].some(k=>D[k]!==own[k]);
    const lab=!own?(cost?`Beli ${rm(cost)}`:t.admin&&!isAdmin()?'Untuk admin sahaja':t.ltd&&!t.admin&&!S.gift?'Kalahkan Raja Bandar dulu':'Ambil percuma'):ch?(cost?`Pasang ${rm(cost)}`:'Pasang percuma'):view===S.cur?'Kereta utama awak':'Jadikan kereta utama'; const dis=S.cash<cost||(!own&&(t.admin?!isAdmin():t.ltd&&!S.gift))||(own&&!ch&&view===S.cur);
    const press=(k,i)=>`data-m="${k}" data-i="${i}" id="${k}${i}" aria-pressed="${D[k]===i}"`, L=()=>'';
-   const sect=k=>{ if(k==='paint') return L('Warna',COST.paint)+`<div class="sw">${PAINT.map((c,i)=>i===LTD_PAINT&&(!t.ltd||t.admin)?'':`<button ${press(k,i)} style="background:${c}" aria-label="Warna ${i+1}"></button>`).join('')}</div>`;
+   const sect=k=>{ if(k==='paint') return L('Warna',COST.paint)+`<div class="sw">${PAINT.map((c,i)=>i===LTD_PAINT&&(!t.ltd||t.admin)?'':`<button ${press(k,i)} style="background:${c}" aria-label="${i===24?'Putih Salji':`Warna ${i+1}`}"></button>`).join('')}</div>`;
     if(k==='rim') return L('Rim',COST.rim)+`<div class="rm t3">${RIMS.map((n,i)=>(i===LTD_RIM&&(!t.ltd||t.admin))||(i===ADM_RIM&&!t.admin)?'':`<button ${press(k,i)}>${n}</button>`).join('')}</div>`; if(!own||hideMod(k,view)) return ''; const m=MODS[k];
     if(m.c&&k!=='gl') return L(m.name,m.cost)+`<div class="sw n6">${m.opt.map((n,i)=>`<button ${press(k,i)} ${i?`style="background:${m.c[i]}"`:'class="auto"'} aria-label="${n}">${i?'':n}</button>`).join('')}</div>`;
     return L(m.name,m.cost)+`<div class="rm t3">${(t.super&&k==='kit'?[0,9,1,2,3]:t.super&&(k==='bn'||k==='rf')?[0,1,2,3,4]:k==='kit'?[0,9,1,2,3,4,5,6,7,8]:k==='bn'?(view==='gagak'?[0,8,9,10,11,12,13,14,15,1,2,3,4,5,6,7]:[0,1,2,3,4,5,6,7]):k==='ex'?(t.super?[0,EXS23,24]:[0]).concat(m.opt.map((_,i)=>i).filter(i=>i&&i<EXS23)):k==='sp'?(t.super?[0,...m.opt.map((_,i)=>i).filter(i=>i>=SPS)]:[0]).concat(m.opt.map((_,i)=>i).filter(i=>i&&i<SPS)):m.opt.map((_,i)=>i)).map(i=>[nmMod(k,i,view),i]).map(([n,i])=>`<button ${isRare(k,i)||(k==='ex'&&i>=EXS23)||(k==='sp'&&i>=SPS)||(k==='kit'&&i===9)||(k==='bn'&&i>7)?'class="rr" ':''}${press(k,i)}><b>${n}</b>${m.xc?.[i]?`<small>${rm(modCost(k,i,view))}</small>`:''}</button>`).join('')}</div>`; };
