@@ -16,7 +16,7 @@ export const zon=r=>{ const b=r.tu?.b||0; return [.88+(b>0?.024:.012)*b,.965-(b>
 const GRIP={gerhana:.45,kenanga:0,seroja:0,panglima:.6,harimau:.5,jebat:.4,rancak:.6,cendera:.5,tedung:.5,geroda:.5,lipan:.5,naga:.5,ombak:.6,ketam:.8,camar:.5,pari:.6,jerung:.5,benua:.9,jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
 export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); s.g6=G6[k]||0; const q=kf(k,o); if(q){ s.grip+=q.g; s.pow*=1+(q.p||0); s.ud=q.ud||0; } return s; };
 // kesan naik taraf kuasa bagi kereta tertentu. Gagak: 250 HP asal, 477 HP bila penuh
-const NAIK={gagak:1.121};
+const NAIK={gagak:1.121,gerhana:1.6619};
 const base=(k,o)=>({pow:BASE[k]*(1+(NAIK[k]||1)*(.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0))),gear:o.gear||0,grip:(o.tyr||0)+(o.sk?.1:0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
 export const nos=(r,l)=>{ if(!r.on||r.fin||r.used||!l) return false; r.used=true; r.nt=(.9+.45*l)*(1+.4*(r.tu?.n||0)); return true; };
 // tahap 5 dan 6 ialah tahap lumba: jauh lebih mahal, untuk kejar masa bawah 10.5 saat

@@ -16,7 +16,7 @@ begin
   if left(coalesce(new.progress, ''), 1) <> '{' then return new; end if;
   p := new.progress::jsonb;
   if jsonb_typeof(p->'best') = 'number' then a := round((p->>'best')::numeric, 3); end if;
-  if a is null or a < 9 or a > 99 then a := null; else ak := p->'run'->'car'->>'type'; end if;
+  if a is null or a < 8 or a > 99 then a := null; else ak := p->'run'->'car'->>'type'; end if;
   if jsonb_typeof(p->'dr') = 'object' then
     select sum(least((e.value->>'b')::numeric, 150000)), (array_agg(e.value->>'k' order by (e.value->>'b')::numeric desc))[1] into b, bk
       from jsonb_each(p->'dr') e where e.key ~ '^[0-9]$' and jsonb_typeof(e.value->'b') = 'number' and (e.value->>'b')::numeric > 0;
