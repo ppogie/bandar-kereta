@@ -25,7 +25,7 @@ export function pencari({LIVE,tanya,tutup,hal,change,jumpa,nota}){
     if(st!==LIVE.st){ if(LIVE.st==='sambung'){ o.kod=LIVE.code; reset(); if(!h.sibuk) jumpa(); } st=LIVE.st; sejak=t; }
     if(h.sibuk){ reset(); return; }
     if(LIVE.st==='idle'){ if(o.kod&&!langkau.has(o.kod)) langkau.set(o.kod,t+60000); if(t>=next) cuba(); }
-    else if(LIVE.st==='cari'){ if(t-sejak>11000){ langkau.set(LIVE.code,t+60000); keluar(); next=0; } }
+    else if(LIVE.st==='cari'){ if(t-sejak>16000){ langkau.set(LIVE.code,t+60000); keluar(); next=0; } }
     else if(LIVE.st==='buka'){ if(t-sejak>15000){ keluar(); next=t+2000; } }
     else if(LIVE.st==='tunggu'){ o.kod=LIVE.code; if(t>=next) cuba(); }
     else if(LIVE.st==='sambung'){ if(LIVE.host&&!LIVE.full&&t>=next) cuba();

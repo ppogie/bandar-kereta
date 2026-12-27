@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><title>uji</title><pre id=o>mula</pre><script src="config.js"></script><script type=module>
-const o=document.getElementById('o'),t0=Date.now(),L=s=>o.textContent+='\n'+(Date.now()-t0)+' '+s;
-const c=window.BK_SUPABASE,u=c.url,k=c.key;L('url '+!!u+' key '+!!k);
-const mk=(n)=>new Promise(r=>{const w=new WebSocket(u.replace('https','wss')+'/realtime/v1/websocket?apikey='+encodeURIComponent(k)+'&vsn=1.0.0');w.onopen=()=>{L(n+' open');w.send(JSON.stringify({topic:'realtime:bk-UJI99',event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}},ref:'1',join_ref:'1'}))};w.onmessage=e=>{const m=JSON.parse(e.data);if(m.event!=='broadcast')L(n+' '+e.data.slice(0,220));else w.got?.(m);if(m.event==='phx_reply'&&m.ref==='1')r(w)};w.onclose=e=>L(n+' close '+e.code+' '+e.reason);w.onerror=()=>L(n+' error')});
-const a=await mk('A'),b=await mk('B');let n=0,sum=0,mx=0;b.got=m=>{const d=Date.now()-m.payload.payload.t;n++;sum+=d;mx=Math.max(mx,d)};
-for(let i=0;i<60;i++){a.send(JSON.stringify({topic:'realtime:bk-UJI99',event:'broadcast',payload:{type:'broadcast',event:'m',payload:{t:Date.now(),i}},ref:String(i+2),join_ref:'1'}));await new Promise(r=>setTimeout(r,120))}
-await new Promise(r=>setTimeout(r,1500));L('SIAP terima '+n+'/60 purata '+Math.round(sum/n)+'ms paling lama '+mx+'ms');
-</script>

@@ -12,13 +12,13 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
   // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
   const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
     get op(){ return o.ps[0]?.p||null; }, get s(){ return o.ps[0]?.s||null; }, get fin(){ return o.ps[0]?.fin||0; }, get full(){ return o.ps.length+1>=CAP[o.mode]; }};
-  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
+  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0,rt=null; const HAD=()=>o.tenang?.()?25000:9000; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
   const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
   const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=(m,laju)=>{ if(cast) return cast(m); for(const p of o.ps) try{ laju&&p.link.laju?p.link.laju(m):p.link.send(m); }catch(e){} }, hostLaju=m=>{ try{ hub?.laju?hub.laju(m):hub?.send(m); }catch(e){} };
   const me=()=>{ const {name,type,ty,vr,mt,look,c4}=hello(); return {name,type,ty,vr,mt,look,c4}; };
   const raw=m=>{ const r={name:m.name,type:m.type,ty:m.ty,vr:m.vr,mt:m.mt,look:m.look,c4:m.c4}; return JSON.stringify(r).length<1500?r:null; };
-  function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} hub=cast=peer=null; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
-  o.leave=()=>{ const p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
+  function drop(err){ const was=o.st, ids=o.ps.map(p=>p.id); run++; clearInterval(beat); clearTimeout(relayT); relayT=0; for(const p of o.ps) try{ p.link?.close(); }catch(e){} try{ hub?.close(); }catch(e){} try{ peer?.destroy(); }catch(e){} rt?.tutup(); hub=cast=peer=rt=null; o.lama=false; rosterSig=''; mine={}; o.ready=false; o.ps=[]; set('idle',err||''); if(was==='sambung'&&err) for(const i of ids) lost(i); }
+  o.leave=()=>{ const z=rt,p=peer,ls=[hub,...o.ps.map(p=>p.link)]; if(o.host) all({t:'by'}); else toHost({t:'by'}); peer=hub=rt=null; for(const q of o.ps) q.link=null; setTimeout(()=>{ try{ z?.tutup(); ls.forEach(l=>l?.close()); p?.destroy(); }catch(e){} },150); drop(); };
   // --- keadaan kereta
   const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
   const tidy=m=>m.t==='s'?([m.r,m.x,m.v].every(num)?{t:'s',r:m.r,x:lim(m.x,0,o.mode==='gabung'||o.mode==='super'?1800:402),v:lim(m.v,0,90),g:m.g|0,n:!!m.n}:null):m.t==='c'?([m.r,m.s,m.d,m.y,m.h,m.v].every(num)?{t:'c',r:m.r,s:lim(m.s,1,900),d:lim(m.d,-7,7),y:lim(m.y,-60,120),h:m.h,v:lim(m.v,-12,30),a:!!m.a}:null):m.t==='d'?([m.r,m.x,m.z,m.h,m.p].every(num)?{t:'d',r:m.r,x:lim(m.x,-90,90),z:lim(m.z,-90,90),h:m.h,p:lim(m.p,0,4e5),o:!!m.o}:null):m.t==='g'?([m.r,m.k].every(num)?{t:'g',r:m.r,k:lim(m.k,0,2000)}:null):null;
@@ -64,8 +64,20 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
     else if(m.t==='u'){ if(m.n===o.n&&Array.isArray(m.a)) for(const x of m.a.slice(0,4)){ const p=o.ps.find(p=>p.id===x?.i); if(!p) continue; if(x.s) take(p,x.s); if(okFin(x.f)) p.fin=x.f; } }
     else if(m.t==='ct'){ if(inn&&m.i!==o.id&&o.ps.some(p=>p.id===m.i)&&ctOk(m.i,m.k,400)) pesan(m.i,m.k); }
     else if(m.t==='by') drop('Tuan bilik dah tutup bilik.'); }
-  function openHost(){ o.ps=[]; seen=Date.now(); clearInterval(beat); beat=setInterval(()=>{ all({t:'pi'}); const now=Date.now(); for(const p of [...o.ps]) if(now-p.seen>9000) gone(p); },1000); set('tunggu'); }
-  function upGuest(l){ hub=l; seen=Date.now(); const hi=()=>toHost({t:'hi',i:o.id,...me()}); hi(); clearInterval(beat); beat=setInterval(()=>{ toHost({t:'pi',k:Date.now()}); if(o.st!=='sambung') hi(); if(Date.now()-seen>9000) drop('Sambungan dengan tuan bilik terputus.'); },1000); }
+  function openHost(){ o.ps=[]; seen=Date.now(); clearInterval(beat); beat=setInterval(()=>{ all({t:'pi'}); const now=Date.now(); for(const p of [...o.ps]) if(now-p.seen>HAD()) gone(p); },1000); set('tunggu'); }
+  function upGuest(l){ hub=l; seen=Date.now(); const hi=()=>toHost({t:'hi',i:o.id,...me()}); hi(); clearInterval(beat); beat=setInterval(()=>{ toHost({t:'pi',k:Date.now()}); if(o.st!=='sambung') hi(); if(Date.now()-seen>HAD()) drop('Sambungan dengan tuan bilik terputus.'); },1000); }
+  // --- laluan kedua: mesej melalui pelayan game (Supabase Realtime). Dipakai bila dua telefon tak dapat bersambung terus, contohnya kedua-duanya guna data mudah alih
+  const RT=()=>globalThis.RT_OPTS||globalThis.BK_SUPABASE;
+  function saluran(kod,terima,naik){ let w=null,mati=false,ref=1,hb=0,cuba=0,siap=false; const topic='realtime:bk-'+kod;
+    const tx=(topic,event,payload,x)=>{ if(w?.readyState===1) w.send(JSON.stringify({topic,event,payload,ref:String(++ref),...x})); };
+    const buka=()=>{ if(mati) return; siap=false; const s=w=new WebSocket(RT().url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RT().key)+'&vsn=1.0.0');
+      s.onopen=()=>{ s.send(JSON.stringify({topic,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}},ref:'1',join_ref:'1'})); clearInterval(hb); hb=setInterval(()=>tx('phoenix','heartbeat',{}),25000); };
+      s.onmessage=e=>{ if(mati||s!==w||typeof e.data!=='string'||e.data.length>9000) return; let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m.event==='phx_reply'&&m.ref==='1'){ if(m.payload?.status==='ok'){ siap=true; cuba=0; naik(); } else s.close(); } else if(m.event==='broadcast'&&m.payload?.payload) terima(m.payload.payload); else if((m.event==='phx_error'||m.event==='phx_close')&&m.topic===topic) s.close(); };
+      s.onclose=()=>{ if(s!==w) return; clearInterval(hb); siap=false; if(!mati) setTimeout(buka,Math.min(8000,600*2**cuba++)); }; };
+    buka(); return {hantar:m=>{ if(siap) tx(topic,'broadcast',{type:'broadcast',event:'m',payload:m},{join_ref:'1'}); },siap:()=>siap,tutup:()=>{ mati=true; clearInterval(hb); try{ w?.close(); }catch(e){} }}; }
+  const talian=(r,k,d)=>{ let t=0; const send=m=>r().hantar({k,...(d?{d}:{}),m}); return {send:m=>{ if(r()) send(m); },laju:m=>{ const n=performance.now(); if(r()&&n-t>=115){ t=n; send(m); } },close:()=>{},cepat:true,lalu:true}; };
+  function rtTuan(my){ if(!RT()) return; const tamu=new Map(); rt=saluran(o.code,q=>{ if(my!==run||q.k!=='h'||typeof q.d!=='string'||q.d.length!==10) return; let g=tamu.get(q.d); if(!g||(g.p&&!o.ps.includes(g.p))){ if(tamu.size>60) tamu.clear(); tamu.set(q.d,g={link:talian(()=>rt,q.d),p:null}); } fromGuest(g,q.m); },()=>{ if(my===run&&o.st==='buka') openHost(); }); }
+  function rtTamu(my){ if(!RT()||rt||hub||my!==run) return; const l=talian(()=>rt,'h',o.id), hi=()=>{ if(my===run&&rt&&!hub) l.send({t:'hi',i:o.id,...me()}); }; rt=saluran(o.code,q=>{ if(my!==run||q.k!==o.id) return; if(!hub) upGuest(l); if(hub===l) fromHost(q.m); },hi); const j=setInterval(()=>{ if(my!==run||hub) return clearInterval(j); hi(); },1200); }
   // --- PeerJS
   let lib; const load=()=>lib??=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='vendor/peerjs.min.js'; s.onload=()=>ok(); s.onerror=()=>{ lib=null; no(Error('x')); }; document.head.append(s); });
   // dua saluran: yang pasti sampai (bilik, mula, tamat) dan yang laju (kedudukan kereta). Paket kedudukan yang hilang dibiarkan sahaja,
@@ -76,12 +88,15 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
     c.open?buka():c.on('open',buka); return w; };
   function guestIn(c,my){ const g={link:wire(c,m=>{ if(my===run) fromGuest(g,m); }),p:null,refuse:()=>setTimeout(()=>c.close(),300)}; c.on('data',m=>{ if(my===run) fromGuest(g,m); }); c.on('close',()=>{ if(my===run&&g.p) gone(g.p); }); }
   async function viaPeer(host,my){ try{ await load(); }catch(e){ return drop('Fail sambungan tak dapat dimuatkan.'); } if(my!==run) return; const P=globalThis.Peer, opt=globalThis.PEER_OPTS||{};
+    if(host&&!rt) rtTuan(my);
+    if(!host){ setTimeout(()=>rtTamu(my),5000); setTimeout(()=>{ if(my===run&&o.st==='cari'){ o.lama=true; change(); } },8000); setTimeout(()=>{ if(my===run&&o.st==='cari') drop('Bilik tak dijumpai. Semak kod, dan minta tuan bilik kekal dalam game.'); },35000); }
+    else setTimeout(()=>{ if(my===run&&o.st==='buka') drop('Tak dapat buka bilik. Semak internet dan cuba lagi.'); },20000);
     peer=host?new P(PRE+o.code,opt):new P(opt); const p=peer; let tries=0, up=false;
-    const call=()=>{ if(my!==run||hub) return; const c=p.connect(PRE+o.code,{reliable:true}); c.on('open',()=>{ if(my===run) upGuest(wire(c,m=>{ if(my===run) fromHost(m); })); }); c.on('data',m=>{ if(my===run) fromHost(m); }); c.on('close',()=>{ if(my===run&&hub) drop('Sambungan dengan tuan bilik terputus.'); }); };
-    p.on('open',()=>{ if(my!==run) return; if(!host) return call(); if(!up){ up=true; openHost(); } });
+    const call=()=>{ if(my!==run||hub||rt) return; const c=p.connect(PRE+o.code,{reliable:true}); c.on('open',()=>{ if(my===run&&(hub||rt)) return c.close(); if(my===run) upGuest(wire(c,m=>{ if(my===run) fromHost(m); })); }); c.on('data',m=>{ if(my===run&&!rt) fromHost(m); }); c.on('close',()=>{ if(my===run&&hub&&!hub.lalu) drop('Sambungan dengan tuan bilik terputus.'); }); };
+    p.on('open',()=>{ if(my!==run) return; if(!host) return call(); if(!up){ up=true; if(o.st==='buka') openHost(); } });
     p.on('connection',c=>{ if(my===run&&host) guestIn(c,my); });
     p.on('disconnected',()=>{ if(my===run&&!p.destroyed) setTimeout(()=>{ if(my===run&&!p.destroyed&&p.disconnected) p.reconnect(); },900); });
-    p.on('error',e=>{ if(my!==run) return; if(e.type==='unavailable-id'&&host&&!up){ p.destroy(); o.code=newCode(); viaPeer(true,my); } else if(e.type==='peer-unavailable'){ if(host) return; if(++tries<10) setTimeout(call,2500); else drop('Bilik tak dijumpai. Semak kod, dan pastikan kawan buka game.'); } else if(!hub&&!up&&['network','server-error','socket-error','browser-incompatible','webrtc'].includes(e.type)) drop('Tak dapat sambung ke pelayan. Semak internet dan cuba lagi.'); }); }
+    p.on('error',e=>{ if(my!==run) return; if(e.type==='unavailable-id'&&host&&!up){ p.destroy(); if(o.st!=='buka') return; rt?.tutup(); rt=null; o.code=newCode(); viaPeer(true,my); } else if(e.type==='peer-unavailable'){ if(host) return; if(RT()) return rtTamu(my); if(++tries<10) setTimeout(call,2500); else drop('Bilik tak dijumpai. Semak kod, dan pastikan kawan buka game.'); } else if(!hub&&!up&&['network','server-error','socket-error','browser-incompatible','webrtc'].includes(e.type)) RT()?!host&&rtTamu(my):drop('Tak dapat sambung ke pelayan. Semak internet dan cuba lagi.'); }); }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(peer&&peer.disconnected&&!peer.destroyed) peer.reconnect?.(); seen=Date.now(); for(const p of o.ps) p.seen=seen; });
   // --- versi claude.ai: satu ruang bersama untuk semua yang sedang buka game. Kehadiran (presence) setiap orang membawa nama, bilik dan mesejnya.
   const KEYS=['ro','hi','pi','po','rd','go','u','s','c','d','g','f','ct','no','by']; let L=null, q=0, onPeers=null; o.net='mula'; o.online=[];
