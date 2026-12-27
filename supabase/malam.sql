@@ -5,6 +5,7 @@ create table if not exists public.malam (
 alter table public.malam enable row level security;
 revoke all on public.malam from public, anon, authenticated;
 
+-- bk_malam versi terkini ada dalam gerhana.sql
 create or replace function public.bk_malam(q jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare me text; h text := encode(extensions.digest(coalesce(q->>'token',''), 'sha256'), 'hex'); kl timestamp := now() at time zone 'Asia/Kuala_Lumpur'; t date; n int;

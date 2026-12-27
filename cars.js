@@ -193,7 +193,7 @@ TYPES.kenanga={name:'Kenanga',desc:'Wagon V12 dua pintu, raja mekap',price:80000
 TYPES.seroja={name:'Auro ST8',desc:'Sedan sport V8 empat pintu, rendah dan lebar',price:60000,npc:true,jual:true,bulat:.28,dp:24,dr:3,rear:-2.16,front:2.18,ax:[-1.36,1.44],tp:.34,lift:-.04,ws:1.17,wz:.9,
   deck:[[-2.12,.85],[-1.46,.905]],cy:.88,nose:[[1.05,.87],[1.5,.85],[1.82,.81],[1.94,.775]],top:[[-1.5,.905],[-.92,1.2],[-.7,1.245],[-.4,1.262],[-.05,1.235],[.08,1.2],[.66,.88]],
   win:[[[-1.16,.955],[-.84,1.145],[-.68,1.18],[-.42,1.192],[-.36,1.192],[-.36,.935]],[[-.3,.935],[-.3,1.185],[-.06,1.175],[.06,1.145],[.38,.935]]],sep:[],doors:[-1.02,-.33,.72],handle:[],spoil:'none',seat:'#a8322c',custom:seroja};
-TYPES.gerhana={name:'Gerhana',desc:'TERHAD, supercar hadiah Raja PRO',price:0,rare:true,super:true,lagenda:true,had:true,bulat:.44,dp:9,dr:14,df:11,drc:'#f2b02e',dbr:'#f2b02e',rear:-2.3,front:2.48,ax:[-1.36,1.42],tp:.46,lift:-.07,ws:1.2,wz:.9,
+TYPES.gerhana={name:'Gerhana',desc:'LEGENDARY terhad, hadiah Raja PRO',price:0,rare:true,super:true,lagenda:true,had:true,bulat:.44,dp:9,dr:14,df:11,drc:'#f2b02e',dbr:'#f2b02e',rear:-2.3,front:2.48,ax:[-1.36,1.42],tp:.46,lift:-.07,ws:1.2,wz:.9,
   deck:[[-2.26,.78],[-1.8,.86]],cy:.72,nose:[[1.24,.71],[1.6,.65],[1.8,.59]],top:[[-2.1,.82],[-1.3,1.0],[-.72,1.105],[-.2,1.14],[.08,1.105],[1.22,.71]],
   win:[[[-.7,.87],[-.52,1.02],[-.16,1.07],[.06,1.04],[.82,.79]]],sep:[],doors:[-.62,.8],handle:[],spoil:'none',seat:'#b5562f',custom:gerhana};
 export const SUPER=Object.keys(TYPES).filter(k=>TYPES[k].super);
