@@ -127,7 +127,7 @@ const shared={uBk:{value:Array.from({length:12},()=>new T.Vector2(1e4,0))},uBn:{
 const VS=`uniform float uId,uBn; uniform vec2 uBk[12]; uniform vec4 uBs;
 vec3 bengkok(vec3 w){ float x=w.x; for(int i=0;i<11;i++){ if(float(i)>=uBn-1.) break; vec2 a=uBk[i],b=uBk[i+1]; float L=b.x-a.x,e=clamp((x-a.x)/L,0.,1.)*L; w.y+=a.y*e+(b.y-a.y)*e*e/(2.*L); }
  if(uBs.w>.5){ float s=x-uBs.x; if(s>0.){ float a=min(s,uBs.y)/uBs.z,e=max(0.,s-uBs.y),z=w.z-5.; w.x=uBs.x+uBs.z*sin(a)+cos(a)*e+sin(a)*z; w.z=5.-uBs.z*(1.-cos(a))-sin(a)*e+cos(a)*z; } } return w; }
-in vec3 aCol; in vec2 aMP; out vec3 vN,vP,vW,vC; flat out vec2 vM;
+in vec3 aCol; in vec2 aMP; out vec3 vN,vP,vW,vC; flat out vec2 vM,vU;
 void main(){ vec4 p=vec4(position,1.); vec3 n=normal; vC=aCol;
 #ifdef USE_INSTANCING
  p=instanceMatrix*p; n=mat3(instanceMatrix)*n;
@@ -135,9 +135,9 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal; vC=aCol;
 #ifdef USE_INSTANCING_COLOR
  vC*=instanceColor;
 #endif
- vP=position; vM=aMP; vec4 w=modelMatrix*p; vW=w.xyz; vN=mat3(modelMatrix)*n; if(uBn>.5&&uId>.5) w.xyz=bengkok(w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`;
+ vP=position; vM=aMP; vU=vec2(modelMatrix[0].y,modelMatrix[1].y); vec4 w=modelMatrix*p; vW=w.xyz; vN=mat3(modelMatrix)*n; if(uBn>.5&&uId>.5) w.xyz=bengkok(w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FS=`precision highp float; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
-in vec3 vN,vP,vW,vC; flat in vec2 vM;
+in vec3 vN,vP,vW,vC; flat in vec2 vM,vU;
 uniform vec3 uPaint,uRimC,uCal,uSeat; uniform float uTy; uniform vec3 uStC,uGlowC; uniform vec3 uLampC[8]; uniform vec4 uTod,uHead; uniform vec3 uTodR,uDir; uniform vec4 uBow; uniform vec4 uGlowP,uIn; uniform float uGlowY,uInF; uniform vec3 uTint,uHl; uniform float uFin,uTn,uTrim,uSt,uId,uDirt,uFoam,uRim,uTime,uCarH[${MAXC}]; uniform vec4 uCarK[${MAXC}]; uniform float uCarN; uniform vec4 uLamp[8],uCar[${MAXC}];
 float h2(vec2 p){ return fract(sin(dot(floor(p),vec2(12.98,78.23)))*43758.5); }
 float bub(vec2 p){ vec2 i=floor(p); float o=9.; for(int x=-1;x<2;x++) for(int y=-1;y<2;y++){ vec2 c=i+vec2(x,y); vec2 q=c+.5+.35*vec2(sin(h2(c)*40.+uTime*2.),cos(h2(c+7.)*40.+uTime*1.6)); o=min(o,length(p-q)/(.45+.5*h2(c+3.))); } return o; }
@@ -177,24 +177,27 @@ vec3 lantai(vec2 p,float k,vec3 A,vec3 B,out vec3 em){ if(k>13.5){ em=vec3(0.); 
  if(k<12.5){ vec2 q=p*.9, f=abs(fract(q)-.5); float l=f.x+f.y; return abs(l-.45)<.045?B:l<.09?B:abs(l-.24)<.035?mix(A,B,.8):max(f.x,f.y)>.46&&min(f.x,f.y)<.08?B:A; }
  vec2 g=floor(p*.6), f=fract(p*.6); if(min(f.x,f.y)<.025) return A*.7; float o=h2(g)*20., v=sin(p.x*1.3+o+2.2*sin(p.y*1.1+o)+.7*sin(p.x*3.7)); return abs(v)<.09?B:abs(v)<.2?mix(A,B,.45):A*(v>.7?1.05:1.); }
 uniform vec2 uGr; float bay(vec2 p){ ivec2 i=ivec2(p+uGr)&1; return (i.x==i.y? (i.x==0?0.:.25):(i.x==0?.75:.5))-.37; }
-vec3 rim(vec2 p){ float r=length(p)/${WR.toFixed(2)},a=atan(p.y,p.x); vec3 k=vec3(.045,.045,.06),c=uRimC;
+// brek di belakang rim, s = kedudukan tetap (tak berpusing), belakang kereta = x negatif: disk logam berlubang dengan kilat, dan kaliper memeluk tepinya
+vec3 brek(vec2 s,float r){ float a=atan(s.y,s.x), b=abs(atan(s.y-s.x*-.18,-s.x)); vec3 o=vec3(.05,.05,.065); if(r<.63&&r>.2){ float g=abs(cos(a-.95)); o=vec3(.3,.31,.35)+vec3(.34,.34,.36)*g*g*g*g; if(r>.585) o*=.55; else if(r<.31) o=vec3(.17,.17,.2); else if(abs(r-.46)<.045&&cos(a*14.)>.55) o*=.42; }
+ if(r>.36&&r<.69&&b<.86){ if(b>.74||r<.395) return vec3(.05,.05,.065); o=uCal*(r>.6?.72:s.y>.02?1.08:.9); if(b<.1&&abs(r-.5)<.05) o=mix(uCal,vec3(1.),.75); } return o; }
+vec3 rim(vec2 p){ float r=length(p)/${WR.toFixed(2)},a=atan(p.y,p.x); vec3 k=vec3(.045,.045,.06),c=uRimC; vec2 u=normalize(vU+vec2(0.,1e-5)), q2=vec2(dot(p,vec2(u.y,-u.x)),dot(p,u)); vec3 dk=brek(q2,r);
  if(r>.8){ vec3 t=r>.93?vec3(.05,.05,.06):vec3(.1,.1,.12); if(uTy>3.5){ if(abs(r-.89)<.03) t=vec3(.35,1.,.6); } else if(uTy>2.5){ if(r<.93) t=vec3(.95,.93,.87); } else if(uTy>1.5){ if(abs(r-.89)<.03) t=vec3(.88,.14,.14); } else if(uTy>.5){ if(abs(r-.885)<.05&&abs(sin(a))>.55&&fract(a*3.6)>.3) t=vec3(.95,.94,.9); } return t; }
- if(uRim>13.5){ if(r>.62) return (r>.76?vec3(.98,.98,1.):r<.65?vec3(.42,.42,.47):vec3(.8,.81,.86))*(p.y+p.x*.6>-.12?1.:.72); float q=abs(sin(a*7.+r*5.)), w=abs(sin(a*7.-r*5.)); vec3 g=q>.72||w>.72?c*(p.y+p.x>0.?1.05:.82):k; if(r<.2) g=c*.7; if(r<.1) g=vec3(.75,.1,.12); return g; }
- if(r>.7&&(uRim<7.5||uRim>8.5)) return c*(p.y+p.x>0.?1.08:.72);
- vec3 o=k; if(uRim>7.5&&uRim<8.5){ if(r>.57){ return r<.6?vec3(.3,.3,.33):r>.66&&r<.69?vec3(.62,.63,.67):vec3(.96,.96,.98)*(p.y+p.x*.5>-.15?1.:.78); } float s=cos(a*5.+1.57); o=s>.5+.45*(r-.3)?c*(s>.86?1.12:.86):k; if(r<.19) o=vec3(.09,.09,.11); if(r<.1) o=vec3(.5,.5,.54); return o; } if(p.x<-.02&&p.y>-.09&&r>.35&&r<.64) o=uCal;
+ if(uRim>13.5){ if(r>.62) return (r>.76?vec3(.98,.98,1.):r<.65?vec3(.42,.42,.47):vec3(.8,.81,.86))*(q2.y+q2.x*.6>-.12?1.:.72); float q=abs(sin(a*7.+r*5.)), w=abs(sin(a*7.-r*5.)); vec3 g=q>.72||w>.72?c*(q2.y+q2.x>0.?1.05:.82):dk; if(r<.2) g=c*.7; if(r<.1) g=vec3(.75,.1,.12); return g; }
+ if(r>.7&&(uRim<7.5||uRim>8.5)) return c*(q2.y+q2.x>0.?1.08:.72);
+ vec3 o=dk; if(uRim>7.5&&uRim<8.5){ if(r>.57){ return r<.6?vec3(.3,.3,.33):r>.66&&r<.69?vec3(.62,.63,.67):vec3(.96,.96,.98)*(q2.y+q2.x*.5>-.15?1.:.78); } float s=cos(a*5.+1.57); o=s>.5+.45*(r-.3)?c*(s>.86?1.12:.86):dk; if(r<.19) o=vec3(.09,.09,.11); if(r<.1) o=vec3(.5,.5,.54); return o; }
  if(uRim>12.5){ float s=sin(a*6.-r*8.); o=s>.25?c:s>-.1?c*.6:o; if(r<.24) o=c*.75; if(r<.12) o=k; }
- else if(uRim>11.5){ o=c*(p.y+p.x>0.?1.:.86); if(abs(r-.52)<.03) o=c*.55; if(r<.3) o=c*.78; if(r<.2) o=c; if(r<.09) o=k; }
- else if(uRim>10.5){ o=c*.94; if(r>.42&&r<.6&&cos(a*8.)>.2) o=k; if(r<.33) o=vec3(.86,.88,.92)*(p.y>0.?1.:.8); if(r<.12) o=c*.6; }
+ else if(uRim>11.5){ o=c*(q2.y+q2.x>0.?1.:.86); if(abs(r-.52)<.03) o=c*.55; if(r<.3) o=c*.78; if(r<.2) o=c; if(r<.09) o=k; }
+ else if(uRim>10.5){ o=c*.94; if(r>.42&&r<.6&&cos(a*8.)>.2) o=dk; if(r<.33) o=vec3(.86,.88,.92)*(q2.y>0.?1.:.8); if(r<.12) o=c*.6; }
  else if(uRim>9.5){ float q=abs(fract(a*.79577+.25)-.5)*2., w=mix(1.,.56,smoothstep(.34,.66,r)); if(abs(q-w)<.17+.05/r) o=c; if(r<.26) o=c*.75; if(r<.13) o=k; }
  else if(uRim>8.5){ if(cos(a*10.)>.0+.35*r) o=c; if(r<.27) o=c*.72; if(r<.14) o=vec3(.8,.12,.12); }
- else if(uRim>6.5){ o=c*(p.y+p.x>0.?1.:.86); if(r>.48&&r<.61&&abs(sin(a*3.))<.42) o=k; if(r<.2) o=c*.6; if(r<.1) o=k; }
+ else if(uRim>6.5){ o=c*(q2.y+q2.x>0.?1.:.86); if(r>.48&&r<.61&&abs(sin(a*3.))<.42) o=dk; if(r<.2) o=c*.6; if(r<.1) o=k; }
  else if(uRim>5.5){ o=cos(a*6.)>.42+.3*r?c:o; if(r<.27) o=c*.75; if(r<.12) o=k; }
- else if(uRim>4.5){ float s=sin(a*9.+r*7.); o=s>.05?c:s>-.35?c*.55:k; if(r<.24) o=c*.7; if(r<.12) o=vec3(.8,.12,.12); }
+ else if(uRim>4.5){ float s=sin(a*9.+r*7.); o=s>.05?c:s>-.35?c*.55:dk; if(r<.24) o=c*.7; if(r<.12) o=vec3(.8,.12,.12); }
  else if(uRim<.5){ if(min(abs(p.x),abs(p.y))<.045) o=c; if(r<.24) o=c*.8; if(r<.13) o=vec3(.8,.12,.12); }
  else if(uRim<1.5){ float s=abs(sin(a*7.)),q=abs(sin(a*7.+r*4.)); if(q>.62||s>.86) o=c*(r>.45?1.:.85); if(r<.3) o=c*.75; if(r<.13) o=vec3(.15,.3,.7); }
- else if(uRim<2.5){ o=c*.93; if(r>.52&&r<.63&&sin(a*9.)>.35) o=k; if(r<.36) o=c*.75; if(r<.27&&sin(a*5.)>.2) o=vec3(.72,.2,.62); if(r<.11) o=k; }
- else if(uRim>3.5){ float s=abs(cos(a*2.5)), q=.34+.34*pow(s,.6); vec3 au=vec3(.96,.75,.28); o=r<q?(s<.22?k:au*(p.y+p.x*.4>0.?1.05:.8)):k; if(r<.2) o=vec3(1.,.45,.68); if(r<.09) o=vec3(1.,.95,.85); }
- else { float s=cos(a*5.); o=p.x<0.&&r>.3?vec3(.7,.1,.1):k; if(s>.35+.4*r-.1) o=c; if(r<.25) o=c*.7; if(r<.12) o=vec3(.95,.78,.2); }
+ else if(uRim<2.5){ o=c*.93; if(r>.52&&r<.63&&sin(a*9.)>.35) o=dk; if(r<.36) o=c*.75; if(r<.27&&sin(a*5.)>.2) o=vec3(.72,.2,.62); if(r<.11) o=k; }
+ else if(uRim>3.5){ float s=abs(cos(a*2.5)), q=.34+.34*pow(s,.6); vec3 au=vec3(.96,.75,.28); o=r<q?(s<.22?k:au*(q2.y+q2.x*.4>0.?1.05:.8)):dk; if(r<.2) o=vec3(1.,.45,.68); if(r<.09) o=vec3(1.,.95,.85); }
+ else { float s=cos(a*5.); o=dk; if(s>.35+.4*r-.1) o=c; if(r<.25) o=c*.7; if(r<.12) o=vec3(.95,.78,.2); }
  return o; }
 void main(){ vec3 N=normalize(vN),L=normalize(vec3(-.35,.75,.6)); float d=dot(N,L); int m=int(vM.x+.5); vec3 c=vC; float part=vM.y;
  if(m==2){ if(part>15.5&&part<17.5&&vP.x>0.&&c.b>.5&&uHl.r+uHl.g+uHl.b>.1) c=uHl; }
