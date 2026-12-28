@@ -26,7 +26,7 @@ const $I={}, $=s=>{ let k=$I[s]; if(k===undefined) k=$I[s]=/^#[\w-]+$/.test(s)?s
 /* ---------- data: ubah harga dan pilihan di sini ---------- */
 const PAINT=['#c8191d','#eceae4','#11a5ea','#e6bf1f','#2f9e57','#ef6a1f','#6a45b8','#3c4048','#ff6db0','#17171c','#1c3f94','#17b8a6','#9bd62c','#7d1230','#d9b36a','#f29bc0','#8b8f97','#56733a','#8fdcc8','#c4b0f5','#ff8f70','#6b432a','#0f6b54','#b9c6d6','#fdfeff']; // warna terakhir hanya untuk edisi terhad
 const LTD_PAINT=8, LTD_RIM=4;
-const RIMS=['Empat palang','Jaring','Piring','Lima palang','Kelopak emas','Turbin','Enam palang','Cakera aero','Bintang emas','Sepuluh jari','Bintang Y','Besi retro','Cakera penuh','Pusaran','Jaring emas']; // Bintang emas hanya untuk kereta admin
+const RIMS=['Empat palang','Jaring','Piring','Lima palang','Kelopak emas','Turbin','Enam palang','Cakera aero','Bintang emas','Sepuluh jari','Bintang Y','Besi retro','Cakera penuh','Pusaran','Jaring emas','Lima kembar','Tiga bilah','Petir','Bibir lebar','Cakar','Cincin neon']; // Bintang emas hanya untuk kereta admin
 const ADM_RIM=8, isAdmin=()=>NET.owner===true||ACC.admin===true;
 const JOBS={cuci:{name:'Cuci kereta',time:8,pay:10},tayar:{name:'Tukar tayar',time:10,pay:25,cost:100},minyak:{name:'Tukar minyak',time:12,pay:48,cost:600},enjin:{name:'Servis enjin',time:16,pay:95,cost:4000},ev:{name:'Servis elektrik',time:15,pay:160,cost:9000}}; const CHG=[null,{n:'Pasang pengecas elektrik',cost:5000,time:40,pay:95},{n:'Cas pantas',cost:18000,time:26,pay:150},{n:'Cas super dan panel suria',cost:60000,time:16,pay:225}]; // cost = harga buka kerja
 // Modifikasi: pilihan pertama = asal (percuma)
@@ -177,11 +177,20 @@ vec3 lantai(vec2 p,float k,vec3 A,vec3 B,out vec3 em){ if(k>13.5){ em=vec3(0.); 
  if(k<12.5){ vec2 q=p*.9, f=abs(fract(q)-.5); float l=f.x+f.y; return abs(l-.45)<.045?B:l<.09?B:abs(l-.24)<.035?mix(A,B,.8):max(f.x,f.y)>.46&&min(f.x,f.y)<.08?B:A; }
  vec2 g=floor(p*.6), f=fract(p*.6); if(min(f.x,f.y)<.025) return A*.7; float o=h2(g)*20., v=sin(p.x*1.3+o+2.2*sin(p.y*1.1+o)+.7*sin(p.x*3.7)); return abs(v)<.09?B:abs(v)<.2?mix(A,B,.45):A*(v>.7?1.05:1.); }
 uniform vec2 uGr; float bay(vec2 p){ ivec2 i=ivec2(p+uGr)&1; return (i.x==i.y? (i.x==0?0.:.25):(i.x==0?.75:.5))-.37; }
+// jarak dari tengah jejari terdekat, untuk rim n jejari
+float jr(float a,float r,float n){ return (fract(a*n/6.28318+.5)-.5)*6.28318/n*r; }
 // brek di belakang rim, s = kedudukan tetap (tak berpusing), belakang kereta = x negatif: disk logam berlubang dengan kilat, dan kaliper memeluk tepinya
 vec3 brek(vec2 s,float r){ float a=atan(s.y,s.x), b=abs(atan(s.y-s.x*-.18,-s.x)); vec3 o=vec3(.05,.05,.065); if(r<.63&&r>.2){ float g=abs(cos(a-.95)); o=vec3(.3,.31,.35)+vec3(.34,.34,.36)*g*g*g*g; if(r>.585) o*=.55; else if(r<.31) o=vec3(.17,.17,.2); else if(abs(r-.46)<.045&&cos(a*14.)>.55) o*=.42; }
  if(r>.36&&r<.69&&b<.86){ if(b>.74||r<.395) return vec3(.05,.05,.065); o=uCal*(r>.6?.72:s.y>.02?1.08:.9); if(b<.1&&abs(r-.5)<.05) o=mix(uCal,vec3(1.),.75); } return o; }
 vec3 rim(vec2 p){ float r=length(p)/${WR.toFixed(2)},a=atan(p.y,p.x); vec3 k=vec3(.045,.045,.06),c=uRimC; vec2 u=normalize(vU+vec2(0.,1e-5)), q2=vec2(dot(p,vec2(u.y,-u.x)),dot(p,u)); vec3 dk=brek(q2,r);
  if(r>.8){ vec3 t=r>.93?vec3(.05,.05,.06):vec3(.1,.1,.12); if(uTy>3.5){ if(abs(r-.89)<.03) t=vec3(.35,1.,.6); } else if(uTy>2.5){ if(r<.93) t=vec3(.95,.93,.87); } else if(uTy>1.5){ if(abs(r-.89)<.03) t=vec3(.88,.14,.14); } else if(uTy>.5){ if(abs(r-.885)<.05&&abs(sin(a))>.55&&fract(a*3.6)>.3) t=vec3(.95,.94,.9); } return t; }
+ if(uRim>14.5){ float lt=q2.y+q2.x>0.?1.06:.82; vec3 g=dk; if(uRim>19.5){ if(r>.72) return k*2.2; if(r>.635) return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))>.15?c*1.15:vec3(.15,.95,1.); float w=jr(a,r,10.); if(abs(w)<.034) g=vec3(.2,.2,.24)*lt; if(r<.24) g=k*3.; if(r<.13) g=c; return g; }
+  if(uRim>18.5){ if(r>.7) return c*lt; float w=jr(a-r*1.15,r,5.), h=.19*(1.-r/.76)+.012; if(w>-h*.55&&w<h) g=w<h*.1?c*.62:c*lt; if(r<.23) g=c*.7; if(r<.12) g=k; return g; }
+  if(uRim>17.5){ if(r>.5){ vec3 l=vec3(.93,.94,.98)*(q2.y+q2.x*.5>-.1?1.:.7); if(r<.535) return k*3.; if(abs(r-.735)<.03&&cos(a*16.)>.55) return vec3(.36,.36,.42); return l*(.66+.45*smoothstep(.5,.72,r)); } float w=jr(a,r,5.); if(abs(w)<.085) g=c*lt; if(r<.17) g=c*.7; if(r<.09) g=vec3(.8,.12,.12); return g; }
+  if(r>.7) return c*lt;
+  if(uRim>16.5){ float w=jr(a+.3*(abs(fract(r*3.1)-.5)*4.-1.)*smoothstep(.2,.3,r),r,6.); if(abs(w)<.058) g=c*lt; if(r<.23) g=c*.72; if(r<.12) g=vec3(.95,.78,.2); return g; }
+  if(uRim>15.5){ float w=abs(jr(a+.52,r,3.)); if(w<.13+.17*smoothstep(.34,.7,r)) g=w<.022?c*.6:c*lt; if(r<.27) g=c*.76; if(r<.13) g=k; return g; }
+  { float w=abs(jr(a,r,5.)); if(abs(w-.082)<.04) g=c*lt; if(r<.25) g=c*.74; if(r<.13) g=vec3(.8,.12,.12); return g; } }
  if(uRim>13.5){ if(r>.62) return (r>.76?vec3(.98,.98,1.):r<.65?vec3(.42,.42,.47):vec3(.8,.81,.86))*(q2.y+q2.x*.6>-.12?1.:.72); float q=abs(sin(a*7.+r*5.)), w=abs(sin(a*7.-r*5.)); vec3 g=q>.72||w>.72?c*(q2.y+q2.x>0.?1.05:.82):dk; if(r<.2) g=c*.7; if(r<.1) g=vec3(.75,.1,.12); return g; }
  if(r>.7&&(uRim<7.5||uRim>8.5)) return c*(q2.y+q2.x>0.?1.08:.72);
  vec3 o=dk; if(uRim>7.5&&uRim<8.5){ if(r>.57){ return r<.6?vec3(.3,.3,.33):r>.66&&r<.69?vec3(.62,.63,.67):vec3(.96,.96,.98)*(q2.y+q2.x*.5>-.15?1.:.78); } float s=cos(a*5.+1.57); o=s>.5+.45*(r-.3)?c*(s>.86?1.12:.86):dk; if(r<.19) o=vec3(.09,.09,.11); if(r<.1) o=vec3(.5,.5,.54); return o; }
@@ -271,7 +280,7 @@ void main(){ vec3 N=normalize(vN),L=normalize(vec3(-.35,.75,.6)); float d=dot(N,
   vec3 b0=c; c*=uTod.rgb; if(uTod.a>.5){ float l=0.; for(int i=0;i<8;i++){ vec3 k=vW-uLamp[i].xyz; if(abs(k.x)>uLamp[i].w||abs(k.z)>uLamp[i].w) continue; k.y*=.7; float e=1.-length(k)/uLamp[i].w+dz; l+=e>.66?.5:e>.42?.33:e>.18?.15:0.; } vec2 k=vW.xz-uHead.xy; k=vec2(k.x*cos(uHead.z)-k.y*sin(uHead.z),k.x*sin(uHead.z)+k.y*cos(uHead.z)); float w=.7+k.x*.34; if(uHead.w>0.&&k.x>0.&&k.x<15.&&abs(k.y)<w&&abs(vW.y-uGlowY)<4.5){ float e=1.-k.x/15.+dz-abs(k.y)/w*.25; l+=e>.6?.85:e>.35?.55:e>.12?.28:0.; } c+=b0*min(l,1.05)*vec3(1.,.82,.55); } }
  else if(m==5){ c=mix(uPaint*.4,vec3(.05),.35); }
  else if(uId>1.5){ c*=d>.75?1.12:d>.3?1.:.72; }
- else { vec3 em=vec3(0.); if(m==8&&N.y>.5){ bool u=vW.y>3.; float k=u?uFl.y:uFl.x; if(k>.5){ c=u?lantai(vW.xz,k,uFlC[2],uFlC[3],em):lantai(vW.xz,k,uFlC[0],uFlC[1],em); part=199.; } }
+ else { vec3 em=vec3(0.); if(m==4&&uRim>19.5&&abs(N.z)>.6){ float q=length(vP.xy)/${WR.toFixed(2)}; if(q>.635&&q<.72) em=c*.6; } if(m==8&&N.y>.5){ bool u=vW.y>3.; float k=u?uFl.y:uFl.x; if(k>.5){ c=u?lantai(vW.xz,k,uFlC[2],uFlC[3],em):lantai(vW.xz,k,uFlC[0],uFlC[1],em); part=199.; } }
   float dz=bay(gl_FragCoord.xy)*.05; float g=d+dz*.4; float t=g>.72?.74:g>.45?.64:g>.1?.5:.38; vec3 li=vec3(t)*vec3(.92,.86,1.06);
   for(int i=0;i<8;i++){ vec3 q=vW-uLamp[i].xyz; float w=uLamp[i].w; if(abs(q.x)>w||abs(q.z)>w||(q.y>.6&&vW.y>4.2)) continue; q.y*=.45; float e=1.-length(q)/w; e+=dz; float s=e>.62?.52:e>.4?.36:e>.18?.18:0.; li+=s*uLampC[i]*(N.y>.5||N.z>.3?1.:.4); }
   if(vW.x>uIn.x&&vW.x<uIn.y&&vW.z>uIn.z&&vW.z<uInF&&vW.y>.02&&vW.y<uIn.w) li+=(vW.z<-5.||uInF>0.?.25:.16)*vec3(1.,.87,.66)*(N.y>.5||N.z>.3?1.:.45);
