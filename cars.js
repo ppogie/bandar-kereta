@@ -1427,6 +1427,13 @@ function skirt(b,t,opt,kit,key){ const {F,W}=dim(t), KA=alat(b,t,key), a=t.ax[0]
   if(opt===8){ side([[a,.09],[c,.09],[c-.05,.2],[a+.05,.24]],BK,0,45); for(const s of[-1,1]){ b.box(mid,.1,s*(z+.01),L-.05,.03,.016,s>0?cy:pk,2,74); for(let i=0;i<5;i++) b.box(a+.2+i*(L-.4)/4,.165,s*(z+.006),.1,.02,.014,s>0?pk:cy,2,75,(X,q,Z)=>[X,q+(X-a-.2-i*(L-.4)/4)*.6,Z]); } lip(BK,0,cy,2); }
   if(opt===9){ side([[a,.1],[c,.1],[c,.22],[a,.25]],CH,0,45); strip(.2,.02,'#8f98ad',0,46); strip(.13,.03,'#ffffff',0,47); lip(CH,0,'#ffffff',0); }
   if(opt===10){ side([[a,.12],[c,.12],[c,.21],[a,.26]],BK,0,45); const n=9; for(let i=0;i<n;i++) for(const s of[-1,1]) b.add(ext([[-.07,.13],[.07,.13],[-.05,.035]],-.02,.02).translate(a+.08+i*(L-.16)/(n-1),0,s*(z-.02)),i%2?GD:CH,0,47); strip(.2,.02,GD,0,48); lip(BK,0,GD,0); }
+  // lima skirt baru: 11 bilah aero, 12 ombak, 13 ekzos sisi, 14 tangga besi, 15 anak panah
+  if(opt===11){ side([[a,.1],[c,.1],[c,.17],[a,.22]],BK,0,45); for(const s of[-1,1]){ b.add(ext([[a-.03,.072],[c-.02,.072],[c-.12,.096],[a-.03,.096]],s>0?z-.08:-z-.1,s>0?z+.1:-z+.08),'#26262e',0,46); b.box(mid-.06,.084,s*(z+.103),L-.16,.03,.014,red,0,47); b.add(ext([[a-.05,.09],[a+.34,.09],[a+.06,.38],[a-.1,.4]],s*(z+.08)-.014,s*(z+.08)+.014),'#fff',1,48); b.add(ext([[a+.0,.13],[a+.2,.13],[a+.03,.3],[a-.04,.31]],s*(z+.095)-.004,s*(z+.095)+.004),BK,0,49); for(let i=0;i<3;i++) b.box(a+.55+i*(L-.75)/2,.135,s*(z+.035),.022,.022,.13,CH,0,50,(X,q,Z)=>[X,q-(Math.abs(Z)-z-.035)*.55,Z]); } lip('#26262e',0,red,0); }
+  if(opt===12){ const n=16, xs=Array.from({length:n+1},(_,i)=>a+L*i/n), tp=x=>{ const k=(c-x)/L; return .165+.27*k*k*k+.022*Math.sin(k*9); }, pita=(o0,o1,col,m,p,e)=>side([...xs.map(x=>[x,tp(x)-o0]),...xs.slice().reverse().map(x=>[x,tp(x)-o1])],col,m,p,z+e); side([[a,.09],[c,.09],...xs.slice().reverse().map(x=>[x,tp(x)])],'#fff',1,45); pita(.062,.036,BK,0,47,.007); side([[a,.085],[c,.085],[c,.108],[a,.108]],GD,0,46,z+.012); lip('#fff',1,GD,0); }
+  if(opt===13){ side([[a,.09],[c,.09],[c,.2],[a,.25]],BK,0,45); for(const s of[-1,1]) for(const [y,q] of[[.125,.045],[.205,.02]]){ const x0=a+.1+(y>.15?.16:0), x1=c-.16, paip=(r,u0,u1,col,p)=>{ const g=new T.CylinderGeometry(r,r,u1-u0,10); g.rotateZ(Math.PI/2); g.translate((u0+u1)/2,y,s*(z+q)); b.add(g,col,0,p); }; paip(.036,x0,x1,CH,47); paip(.05,x0-.06,x0+.1,GD,48); paip(.036,x0-.066,x0-.058,'#07070a',49); b.box(x1+.02,y+.03,s*(z+q-.05),.1,.07,.1,CH,0,50,(X,Y,Z)=>[X,Y+(X-x1)*.3,Z]); }
+    for(const s of[-1,1]){ b.box(mid+.12,.17,s*(z+.075),L*.4,.13,.016,GY,0,51); for(let i=0;i<5;i++) b.box(mid+.12-L*.16+i*L*.08,.17,s*(z+.085),.03,.08,.008,'#07070a',0,52,(X,Y,Z)=>[X+(Y-.17)*.5,Y,Z]); } lip(BK,0,CH,0); }
+  if(opt===14){ side([[a,.12],[c,.12],[c,.18],[a,.2]],BK,0,45); for(const s of[-1,1]){ const Z=s*(z+.1), g=new T.CylinderGeometry(.034,.034,L-.18,10); g.rotateZ(Math.PI/2); g.translate(mid,.15,Z); b.add(g,CH,0,46); for(const x of[a+.09,mid,c-.09]){ const h=new T.CylinderGeometry(.03,.03,.24,8); h.rotateX(Math.PI/2); h.translate(x,.15,s*(z-.01)); b.add(h,CH,0,47); } for(const x of[mid-L*.23,mid+L*.23]){ b.box(x,.187,s*(z+.06),L*.34,.022,.15,GY,0,48); for(let i=-3;i<4;i++) b.box(x+i*L*.045,.202,s*(z+.06),.022,.012,.12,i%2?CH:'#07070a',0,49); } } lip(BK,0,CH,0); }
+  if(opt===15){ side([[a,.09],[c,.09],[c,.16],[a,.2]],BK,0,45); const n=8, j=(L-.06)/n; for(let i=n-1;i>=0;i--){ const k=1+.75*Math.pow(1-i/(n-1),2), x=a+i*j, w=i===n-1?j*1.05:j*1.35, h=.135*k, e=(n-i)*.004; side([[x-.02,.105],[x+w*.55,.105],[x+w,.105+h*.34],[x+w*.6,.105+h*.86],[x-.02,.105+h]],'#fff',1,46+i%2,z+.004+e); for(const s of[-1,1]) b.add(ext([[x+w*.55,.107],[x+w,.105+h*.34],[x+w*.6,.103+h*.86],[x+w*.46,.103+h*.86],[x+w*.82,.105+h*.35],[x+w*.41,.107]],s>0?z+e-.01:-z-e-.01,s>0?z+e+.01:-z-e+.01),i%2?GD:CH,0,48+i%2); } lip(BK,0,GD,0); }
   return b.build(); }
 // skirt khas Jentayu: bibir depan melengkung ikut hidung runcing, sisi mengalir dari fender depan dan naik ke pinggul belakang
 const jnx=(x,z)=>1.32+(x-1.32)*(1-.32*Math.pow(Math.min(1.08,Math.abs(z)/.86),1.2));
@@ -1718,11 +1725,11 @@ export function modGeo(key,slot,opt,noHood,noRoof){
   if(SK[key]&&(slot==='kit'||slot==='bn'||slot==='rf')){ opt=superNo(slot,opt); return (slot==='kit'?superBadan:slot==='bn'?superBonet:superBumbung)(b,t,key,opt); }
   if(slot==='bn'&&opt>7){ if(key==='gagak') return bonetGagak(b,t,opt); opt=opt-7>6?opt-13:opt-7; }
   if(key==='gagak'&&slot==='kit') return kitGagak(b,t,opt,noHood);
-  if(key==='gagak'&&slot==='sk') return skirtGagak(b,t,opt,noHood);
+  if(key==='gagak'&&slot==='sk'&&opt<11) return skirtGagak(b,t,opt,noHood);
   if(key==='gagak'&&slot==='sp'&&SPG.includes(opt)) return sayapGagak(b,t,opt);
   if(key==='matahari'&&slot==='sp'&&opt===14) return sayapMatahari(b,t);
   if(slot==='kit'&&opt===9) return kitKhas(b,t,key);
-  if(slot==='sk') return key==='jentayu'?skirtJ(b,t,opt,noHood):skirt(b,t,opt,noHood,key);
+  if(slot==='sk') return key==='jentayu'&&opt<11?skirtJ(b,t,opt,noHood):skirt(b,t,opt,noHood,key);
   if(RARE_G[slot+opt]) return RARE_G[slot+opt](b,t);
   if(slot==='bn'||slot==='rf'||slot==='ex'||slot==='ac') return extra(b,t,slot,opt);
   if(slot==='kit'&&opt!==3&&opt<8) return kitIkut(b,t,key,opt).build();

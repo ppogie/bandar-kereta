@@ -53,7 +53,7 @@ const MODS={
  gl:{name:'Lampu bawah',cost:120,opt:['Tiada','Biru','Merah jambu','Hijau','Ungu','Pelangi','Merah','Oren','Putih','Tosca','Denyut','Aurora','Cahaya permata'],xc:{5:900,10:900,11:4000},c:['#000000','#1f9dff','#ff3f8e','#37e06a','#9b4dff','#ffffff','#ff2f3d','#ff8a1f','#e8ecff','#20e0cc','#ff3f8e','#3fffb0','#5ff0ff']},
  hl:{name:'Warna lampu depan',cost:90,opt:['Asal','Kuning','Biru','Merah jambu','Hijau','Ungu','Merah','Oren','Putih terang'],h:['#000000','#ffd23a','#6fc4ff','#ff7fc0','#7dff9a','#b48bff','#ff4a4a','#ff9a3c','#ffffff']},
  hn:{name:'Hon',cost:60,opt:['Asal','Lori','Itik','Melodi','Kapal','Kereta api','Anjing','Robot','Tiga nada']},
- sk:{name:'Skirt GT',cost:150,opt:['Tiada','GT lurus','GT bersirip','GT karbon','Dua tingkat','GT tirus','Petak retro','Corong sisi','Neon','Krom','Gigi jerung'],xc:{3:450,4:300,7:500,8:700,9:350,10:400}}}; // bahagian baru mesti di hujung supaya simpanan lama kekal betul
+ sk:{name:'Skirt GT',cost:150,opt:['Tiada','GT lurus','GT bersirip','GT karbon','Dua tingkat','GT tirus','Petak retro','Corong sisi','Neon','Krom','Gigi jerung','Bilah aero','Ombak','Ekzos sisi','Tangga besi','Anak panah'],xc:{3:450,4:300,7:500,8:700,9:350,10:400,11:600,12:350,13:700,14:300,15:650}}}; // bahagian baru mesti di hujung supaya simpanan lama kekal betul
 // Gaya siap: satu tekan, banyak bahagian. Yang tak disebut kembali asal
 const nmMod=(k,i,c)=>(k==='sk'&&c==='jentayu'?SKJ[i]:k==='kit'&&i===9?KH[c]?.n:KHUSUS[c]?.[k]?.[i])||MODS[k].opt[i];
 const SKJ=['Tiada','Bilah nipis','Bulu berlapis','Karbon litar','Dua bilah','Cakar','Corong pinggul','Bara api','Garis emas','Pinggul tinggi','Sayap Jentayu']; // Jentayu guna skirt sendiri, nombor sama dengan MODS.sk
