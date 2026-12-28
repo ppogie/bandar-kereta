@@ -9,13 +9,13 @@ begin
     elsif d = j.tamat then tajuk := 'Raja Mingguan: hari terakhir!'; isi := 'Kejar mata terakhir sebelum 12 malam. Juara dapat RM50,000.'; end if;
     return;
   end if;
-  tajuk := 'Event hari ini: ' || (array['Kelas Kereta Kecil','Drift Hujan','Serbuan Bengkel','Kejar Hantu','Ekspedisi Ribut','Boss KrazyMen','Buru Harta','Garaj Tercantik','2 Lawan 2'])[j.no];
+  tajuk := 'Event hari ini: ' || (array['Kelas Kereta Kecil','Drift Hujan','Serbuan Bengkel','Kejar Hantu','Kelas Kei Truck','Boss KrazyMen','Buru Harta','Garaj Tercantik','2 Lawan 2'])[j.no];
   isi := (array[
     'Lumba kereta kecil sahaja, tanpa had kuasa. Juara dapat RM20,000. Tamat 12 malam.',
     'Litar basah dan licin, markah drift x2. Juara dapat RM20,000. Tamat 12 malam.',
     '5 minit pelanggan laju, bayaran x3. Juara dapat RM20,000. Tamat 12 malam.',
     'Lawan bayang pemain drag terpantas. Satu cubaan sahaja! Tamat 12 malam.',
-    'Daki gunung dalam ribut malam. Juara dapat RM20,000. Tamat 12 malam.',
+    'Semut 660 sahaja, di Turun Gunung. Belum ada lori? Boleh pinjam. Juara dapat RM20,000. Tamat 12 malam.',
     'KrazyMen datang! Semua pemain lawan dia, 10 serangan seorang. Tamat 12 malam.',
     'Cari kotak emas dalam garaj bandar dan garaj kawan. Tamat 12 malam.',
     'Hias garaj, sertai dan undi. Juara dapat RM20,000. Tamat 12 malam.',
