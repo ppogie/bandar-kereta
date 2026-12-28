@@ -34,7 +34,7 @@ begin
   select x.id into me from public.pemain x join public.pemain_rahsia s on s.id = x.id where x.id = q->>'id' and h = any (s.token) and not x.sekat;
   if me is null then return '{"ok":false,"ralat":"sesi"}'; end if;
   -- lumba yang bermula sebelum 12 diberi 10 minit untuk habis
-  t := case when extract(hour from kl) >= 21 then kl::date when extract(hour from kl) = 0 and extract(minute from kl) < 10 then kl::date - 1 end;
+  t := case when extract(hour from kl) >= 20 then kl::date when extract(hour from kl) = 0 and extract(minute from kl) < 10 then kl::date - 1 end;
   if q->>'buat' = 'menang' then
     if t is null then return '{"ok":false,"ralat":"tutup"}'; end if;
     insert into public.malam (id, tarikh) values (me, t) on conflict do nothing; get diagnostics n = row_count;

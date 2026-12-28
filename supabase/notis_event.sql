@@ -1,4 +1,4 @@
--- Notifikasi automatik untuk setiap event: event harian 10 pagi, Drag Malam 8.45 malam (notis.sql), Car Meet bila buka, 2 jam sebelum tamat dan bila tamat
+-- Notifikasi automatik untuk setiap event: event harian 10 pagi, Drag Malam 7.45 malam (notis.sql), Car Meet bila buka, 2 jam sebelum tamat dan bila tamat
 create or replace function public.notis_teks(d date, out tajuk text, out isi text) language plpgsql stable set search_path = '' as $$
 declare j record;
 begin
