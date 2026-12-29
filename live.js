@@ -13,7 +13,7 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
   // ps = pemain lain dalam bilik, ikut turutan masuk. Pemain yang keluar semasa lumba dibuang dari sini; game simpan salinannya sendiri.
   const o={st:'idle',code:'',err:'',host:false,ready:false,lat:.06,mode:'drag',tw:'',id:'',n:0,slot:0,ps:[],
     get op(){ return o.ps[0]?.p||null; }, get s(){ return o.ps[0]?.s||null; }, get fin(){ return o.ps[0]?.fin||0; }, get full(){ return o.ps.length+1>=CAP[o.mode]; }};
-  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0,rt=null; const HAD=()=>o.tenang?.()?25000:9000; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
+  let hub=null,cast=null,peer=null,beat=0,seen=0,run=0,sent=0,relay=0,relayT=0,mine={},rosterSig='',place=0,rt=null,ros='',rdT=0,dg=0; const HAD=()=>o.tenang?.()?25000:9000; o.pos=()=>o.host?0:place; o.cepat=()=>o.host?o.ps.map(p=>!!p.link?.cepat):[!!hub?.cepat];
   const set=(st,err='')=>{ o.st=st; o.err=err; change(); }, uid=()=>newCode()+newCode();
   const toHost=m=>{ try{ hub?.send(m); }catch(e){} }, all=(m,laju)=>{ if(cast) return cast(m); for(const p of o.ps) try{ laju&&p.link.laju?p.link.laju(m):p.link.send(m); }catch(e){} }, hostLaju=m=>{ try{ hub?.laju?hub.laju(m):hub?.send(m); }catch(e){} };
   const me=()=>{ const {name,type,ty,vr,mt,look,c4,hd,tt}=hello(); return {name,type,ty,vr,mt,look,c4,hd,tt}; };
@@ -38,8 +38,8 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
   function roster(){ if(!o.host) return; const m={t:'ro',md:o.mode,tw:hello().tw,full:o.full,a:[{i:o.id,r:o.ready,p:me()},...o.ps.map(p=>({i:p.id,r:p.ready,p:p.raw}))]}, k=JSON.stringify(m); if(k!==rosterSig){ rosterSig=k; all(m); } }
   const settle=()=>{ roster(); set(o.ps.length?'sambung':'tunggu'); };
   function begin(t){ o.ready=false; mine={}; sent=0; for(const p of o.ps){ p.ready=false; p.s=p.c=p.d=p.g=null; p.fin=0; } start(t); change(); }
-  function go(){ if(o.host&&o.ready&&o.ps.length&&o.ps.length<CAP[o.mode]&&o.ps.every(p=>p.ready)){ roster(); o.n++; o.slot=0; all({t:'go',n:o.n,a:[o.id,...o.ps.map(p=>p.id)]}); begin(-3.6); roster(); } }
-  o.setReady=v=>{ o.ready=v; if(o.host){ roster(); change(); go(); } else { toHost({t:'hi',i:o.id,...me()}); toHost({t:'rd',v,md:o.mode}); change(); } };
+  function go(){ if(o.host&&o.ready&&o.ps.length&&o.ps.length<CAP[o.mode]&&o.ps.every(p=>p.ready)){ roster(); o.n++; o.slot=0; { const n=o.n, a=[o.id,...o.ps.map(p=>p.id)], my=run, t0=performance.now(), kirim=()=>{ if(my===run&&o.n===n) all({t:'go',n,a,e:Math.round(performance.now()-t0)}); }; kirim(); for(const d of[350,900,1800,3000]) setTimeout(kirim,d); } begin(-3.6); roster(); } }
+  o.setReady=v=>{ o.ready=v; if(o.host){ roster(); change(); go(); } else { toHost({t:'hi',i:o.id,...me()}); rdT=Date.now(); toHost({t:'rd',v,md:o.mode}); change(); } };
   o.setMode=v=>{ if(!o.host||o.mode===v||o.ps.length+1>CAP[v]) return; o.mode=v; o.ready=false; for(const p of o.ps) p.ready=false; roster(); change(); };
   o.refresh=()=>{ if(o.st!=='sambung') return; if(o.host) roster(); else toHost({t:'hi',i:o.id,...me()}); };
   function gone(p){ if(!o.ps.includes(p)) return; o.ps=o.ps.filter(q=>q!==p); try{ p.link?.close(); }catch(e){} settle(); lost(p.id); go(); }
@@ -50,7 +50,7 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
       g.p={id:m.i,link:g.link,p:q,raw:r,ready:false,s:null,c:null,fin:0,seen:Date.now()}; o.ps=[...o.ps,g.p]; rosterSig=''; settle(); }
     else if(!p) return;
     else if(m.t==='pi'){ if(num(m.k)) try{ p.link.send({t:'po',k:m.k,i:p.id}); }catch(e){} }
-    else if(m.t==='rd'){ if(m.md!==o.mode) return; p.ready=!!m.v; roster(); change(); go(); }
+    else if(m.t==='rd'){ if(m.md!==o.mode){ rosterSig=''; return roster(); } p.ready=!!m.v; roster(); change(); go(); }
     else if(['s','c','d','g'].includes(m.t)&&m.n===o.n){ take(p,m); pass(GAP()); }
     else if(m.t==='f'&&m.n===o.n){ if(okFin(m.f)&&!p.fin){ p.fin=m.f; flush(); } }
     else if(m.t==='ct'){ if(ctOk(p.id,m.k)){ all({t:'ct',i:p.id,k:m.k}); pesan(p.id,m.k); } }
@@ -58,14 +58,14 @@ export function live({hello,check,change,start,lost,pesan=()=>{}}){
   // mesej daripada tuan bilik kepada tetamu
   function fromHost(m){ if(!m||typeof m!=='object') return; seen=Date.now(); const inn=o.st==='sambung';
     if(m.t==='ro'&&Array.isArray(m.a)){ const a=m.a.slice(0,4), k=a.findIndex(x=>x?.i===o.id); if(k<0){ if(inn) drop('Awak dah terkeluar dari bilik.'); else if(m.full) drop('Bilik dah penuh.'); return; }
-      const md=mod(m.md); if(md!==o.mode){ o.mode=md; o.ready=false; } o.tw=String(m.tw||''); const old=o.ps, now=[]; for(const x of a){ if(!x||x.i===o.id||typeof x.i!=='string') continue; const q=check(x.p||{}); if(!q) continue; const w=old.find(p=>p.id===x.i)||{id:x.i,s:null,c:null,fin:0}; w.p=q; w.ready=!!x.r; now.push(w); } o.ps=now; place=k; if(!inn) set('sambung'); else change(); for(const p of old) if(!now.includes(p)) lost(p.id); }
+      const md=mod(m.md); if(md!==o.mode){ o.mode=md; o.ready=false; } o.tw=String(m.tw||''); const old=o.ps, now=[]; for(const x of a){ if(!x||x.i===o.id||typeof x.i!=='string') continue; const q=check(x.p||{}); if(!q) continue; const w=old.find(p=>p.id===x.i)||{id:x.i,s:null,c:null,fin:0}; w.p=q; w.ready=!!x.r; now.push(w); } o.ps=now; place=k; const sg=JSON.stringify(m), lain=sg!==ros; ros=sg; if(!inn) set('sambung'); else if(lain) change(); if(o.ready!==!!a[k].r&&Date.now()-rdT>1500){ rdT=Date.now(); toHost({t:'rd',v:o.ready,md:o.mode}); } for(const p of old) if(!now.includes(p)) lost(p.id); }
     else if(m.t==='po'){ if(m.i===o.id&&num(m.k)) o.lat+=(lim((Date.now()-m.k)/2000,0,.5)-o.lat)*.3; }
     else if(m.t==='no'){ if(!inn) drop('Bilik dah penuh.'); }
-    else if(m.t==='go'){ if(inn&&Array.isArray(m.a)&&num(m.n)&&m.n>o.n&&m.a.includes(o.id)){ o.n=m.n; o.slot=m.a.indexOf(o.id); begin(-3.6+o.lat); } }
+    else if(m.t==='go'){ if(inn&&Array.isArray(m.a)&&num(m.n)&&m.n>o.n&&m.a.includes(o.id)){ o.n=m.n; o.slot=m.a.indexOf(o.id); begin(-3.6+o.lat+(num(m.e)?lim(m.e,0,5000)/1000:0)); } }
     else if(m.t==='u'){ if(m.n===o.n&&Array.isArray(m.a)) for(const x of m.a.slice(0,4)){ const p=o.ps.find(p=>p.id===x?.i); if(!p) continue; if(x.s) take(p,x.s); if(okFin(x.f)) p.fin=x.f; } }
     else if(m.t==='ct'){ if(inn&&m.i!==o.id&&o.ps.some(p=>p.id===m.i)&&ctOk(m.i,m.k,400)) pesan(m.i,m.k); }
     else if(m.t==='by') drop('Tuan bilik dah tutup bilik.'); }
-  function openHost(){ o.ps=[]; seen=Date.now(); clearInterval(beat); beat=setInterval(()=>{ all({t:'pi'}); const now=Date.now(); for(const p of [...o.ps]) if(now-p.seen>HAD()) gone(p); },1000); set('tunggu'); }
+  function openHost(){ o.ps=[]; seen=Date.now(); clearInterval(beat); beat=setInterval(()=>{ all({t:'pi'}); if(++dg%3===0&&o.ps.some(p=>p.link?.lalu)){ rosterSig=''; roster(); } const now=Date.now(); for(const p of [...o.ps]) if(now-p.seen>HAD()) gone(p); },1000); set('tunggu'); }
   function upGuest(l){ hub=l; seen=Date.now(); const hi=()=>toHost({t:'hi',i:o.id,...me()}); hi(); clearInterval(beat); beat=setInterval(()=>{ toHost({t:'pi',k:Date.now()}); if(o.st!=='sambung') hi(); if(Date.now()-seen>HAD()) drop('Sambungan dengan tuan bilik terputus.'); },1000); }
   // --- laluan kedua: mesej melalui pelayan game (Supabase Realtime). Dipakai bila dua telefon tak dapat bersambung terus, contohnya kedua-duanya guna data mudah alih
   const RT=()=>globalThis.RT_OPTS||globalThis.BK_SUPABASE;
