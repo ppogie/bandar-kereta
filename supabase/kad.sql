@@ -13,7 +13,7 @@ begin
   select e into c from jsonb_array_elements(ks) e order by (e->>'jenis' = r->>'utama') desc, array_position(array['matahari','gerhana','harimau','jebat'], e->>'jenis') nulls last, e->>'jenis' limit 1;
   return jsonb_build_object('ok', true, 'id', sid, 'nama', r->>'nama', 'utama', case when c->>'jenis' = r->>'utama' then r->>'utama' else '' end, 'drag', r->'drag', 'n', jsonb_array_length(ks),
     'lg', (select count(*) from jsonb_array_elements(ks) e where e->>'jenis' in ('matahari','gerhana','harimau','jebat')),
-    'kereta', case when c is null then '[]'::jsonb else jsonb_build_array(jsonb_build_object('jenis', c->'jenis', 'rupa', (select coalesce(jsonb_object_agg(f.key, f.value), '{}'::jsonb) from jsonb_each(c->'rupa') f where f.key = any (array['paint','rim','fin','st','stc','tn','sc','ty','br','rc','ht','cb','sm','kit','sp','bn','rf','ac','ex','fl','gl','hl','hn','sk','enj','tur','wgt','gear','tyr','nos'])))) end,
+    'kereta', case when c is null then '[]'::jsonb else jsonb_build_array(jsonb_build_object('jenis', c->'jenis', 'rupa', (select coalesce(jsonb_object_agg(f.key, f.value), '{}'::jsonb) from jsonb_each(c->'rupa') f where f.key = any (array['paint','rim','fin','st','stc','tn','sc','ty','br','rc','ht','cb','sm','kit','sp','bn','rf','ac','ex','fl','gl','hl','hn','sk','bd','kd','fd','ss','bb','mk','ak','pc','enj','tur','wgt','gear','tyr','nos'])))) end,
     'garaj', case when r->'garaj' is null or r->'garaj' = 'null'::jsonb then null else jsonb_build_object('size', r->'garaj'->'size', 'sr', r->'garaj'->'sr') end);
 end $$;
 revoke all on function public.bk_kad(jsonb) from public, anon, authenticated;
