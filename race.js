@@ -18,7 +18,7 @@ export const zon=r=>{ const b=r.tu?.b||0; return [.88+(b>0?.024:.012)*b,.965-(b>
 // statistik kereta: kuasa, gear, cengkaman (kit dan sayap besar tambah cengkaman)
 const GRIP={matahari:1,gerhana:.45,kenanga:0,seroja:0,panglima:.6,harimau:.5,jebat:.4,rancak:.6,cendera:.5,tedung:.5,geroda:.5,lipan:.5,naga:.5,ombak:.6,ketam:.8,camar:.5,pari:.6,jerung:.5,benua:.9,jentayu:.5,belalang:.35,daulat:.8,volta:1.5,helang:.9,halilintar:.9,taufan:.9,kubik:.7,rimba:.5}; // pacuan semua roda
 const TBK={matahari:.0163};
-export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); if(G7[k]) s.tu.k7=1; if(TBK[k]) s.tu.kb=TBK[k]; s.g6=G6[k]||0; const q=kf(k,o); if(q){ s.grip+=q.g; s.pow*=1+(q.p||0); s.ud=q.ud||0; } return s; };
+export const stats=(k,o)=>{ const s=base(k,o); s.grip+=GRIP[k]||0; s.tu=tuneOf(o,'d'); s.td=tuneOf(o,'r'); if(G7[k]) s.tu.k7=1; if(TBK[k]) s.tu.kb=TBK[k]; s.g6=G6[k]||0; const q=kf(k,o); if(q){ s.grip+=q.g; s.pow*=1+(q.p||0); s.ud=q.ud||0; } return s; };
 // kesan naik taraf kuasa bagi kereta tertentu. Gagak: 250 HP asal, 477 HP bila penuh
 const NAIK={semut:1.25,matahari:1.7612,gagak:1.121,gerhana:1.6619,harimau:1.679};
 const base=(k,o)=>({pow:BASE[k]*(1+(NAIK[k]||1)*(.085*(o.enj||0)+.03*(o.tur||0)+.02*(o.wgt||0))),gear:o.gear||0,grip:(o.tyr||0)+(o.sk?.1:0)+([0,.15,.3,.7,.5,.2,.45,.7,.7][o.kit||0]||0)+([0,.15,.2,.5,.08,.18,.15,.45,.5,.5,.55,.12,.3,.08,.3,.45,.4,.3,.35][o.sp||0]||0)});
@@ -55,7 +55,10 @@ const kLandai=(k,x)=>{ let i=0; while(i<k.length-2&&x>k[i+1][0]) i++; const [a,p
 export const landai=(j,x)=>kLandai(j.k,x);
 export function tinggi(j,x){ if(j.kv) j={k:j.kv}; let y=0; for(let i=0;i<j.k.length-1;i++){ const [a,p]=j.k[i],[b,q]=j.k[i+1], e=Math.min(1,Math.max(0,(x-a)/(b-a)))*(b-a); y+=p*e+(q-p)*e*e/(2*(b-a)); } return y; }
 // had laju dalam selekoh ikut cengkaman, dan jarak brek yang diperlukan
-export const hadSel=r=>(20+1.15*Math.min(8,r.tyr))*(r.jl?.lim||1), jarakBrek=r=>{ const v=hadSel(r); return Math.max(0,(r.v*r.v-v*v)/26); };
+// tune drift di Turun Gunung. k stereng: + laju dalam selekoh, - laju di jalan lurus. e diferensial: + tolakan keluar selekoh, - laju dalam selekoh. t tayar: + senang masuk laju, - lebih cengkam. s suspensi: + lebih cengkam, - zon sempurna lebih panjang
+const TD0={k:0,e:0,t:0,s:0}, tdr=r=>r.td&&r.jl?.tg!=null?r.td:TD0;
+export const sudutDrift=r=>{ const u=tdr(r); return Math.min(.95,Math.max(.42,.64+.1*u.t+.12*u.k+.07*u.e)); };
+export const hadSel=r=>{ const u=tdr(r); return (20+1.15*Math.min(8,r.tyr))*(r.jl?.lim||1)*(1+.05*u.k-.03*u.k*u.k-.008*u.e-.012*u.e*u.e-.018*u.t-.018*u.t*u.t+.016*u.s-.016*u.s*u.s); }, jarakBrek=r=>{ const v=hadSel(r); return Math.max(0,(r.v*r.v-v*v)/26); };
 export function brek(r){ const c=r.jl?.sel; if(!c||!r.on||r.fin||r.sp||r.x<c[0]-Math.max(150,r.jl.pus==null&&r.jl.tg==null?0:jarakBrek(r)+45)) return false; r.sp=1; r.sx=0; r.sh=0; return true; }
 // tarikan enjin tanpa boost pada gear g, untuk petunjuk dan lawan komputer
 export const tarik=(r,g)=>{ const n=r.v/gR(r,g); if(n>=1) return 0; return Math.min(7.4*r.pow*(g>4?r.g6:1)*Math.max(.35,1-1.7*(n-.78)**2)*Math.pow(TOP[0]/gR(r,g),.75),5.6+1.1*r.tyr); };
@@ -66,7 +69,7 @@ export const patutTurun=(r,h=.8)=>r.on&&!r.fin&&r.sh<=0&&r.g>0&&rpmTurun(r)<=h&&
 export const patutNaik=r=>r.g<r.last&&(!r.jl||tarik(r,r.g+1)-.0011*r.v*r.v-9.8*landai(r.jl,r.x)>-.35);
 // pemandu automatik: untuk lawan komputer dan masa terbaik. er = berapa meter terlalu awal dia brek
 export function pandu(r,up=.92,er=6){ if(!r.on||r.fin) return 0; const c=r.jl?.sel; if(c&&!r.sp&&r.x<c[0]&&r.x>=c[0]-jarakBrek(r)-er) return brek(r)?3:0; if(r.sh>0) return 0; if(r.jl&&patutTurun(r,Math.min(.8,up-.11))) return turun(r)>0?2:0; if(rpm(r)>=up&&r.sp!==1&&patutNaik(r)){ shift(r); return 1; } return 0; }
-export function masaTrek(k,o,id){ const s=stats(k,o), r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); r.jl=jalanOf(id); const D=r.jl.len||DIST; let t=0; while(r.x<D&&t<200){ if(t>=.1&&!r.on) launch(r,.1); pandu(r); if(r.v>14&&(!r.jl.sel||r.sp===3)) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } return t; }
+export function masaTrek(k,o,id){ const s=stats(k,o), r=runner(s.pow,s.gear,s.grip,s.tu,s.g6,s.ud); r.td=s.td; r.jl=jalanOf(id); const D=r.jl.len||DIST; let t=0; while(r.x<D&&t<200){ if(t>=.1&&!r.on) launch(r,.1); pandu(r); if(r.v>14&&(!r.jl.sel||r.sp===3)) nos(r,o.nos); stepRunner(r,1/120); t+=1/120; } return t; }
 // jejak boss di trek: pilih kuasa supaya masanya hampir dengan best, kemudian skala tepat. kp > 0: guna NOS di hujung
 export function jejakTrek(id,best,kp=0){ const J=jalanOf(id), D=J.len||DIST; const jalan=pow=>{ const r=runner(pow,3,3.6), P=[]; r.jl=J; let t=0; while(r.x<D&&t<200){ if(t>=.12) launch(r,.2); pandu(r); if(kp&&r.x>D*.7) nos(r,kp); P.push([t,r.x]); stepRunner(r,1/60); t+=1/60; } P.push([t,D]); return [t,P]; }; let a=.7,b=4.5,w; for(let i=0;i<12;i++){ const m=(a+b)/2; w=jalan(m); w[0]>best?a=m:b=m; } const [t,P]=w,k=best/t,tr=[]; let i=0; for(let q=0;q<=best+.2;q+=.2){ while(i<P.length-1&&P[i+1][0]*k<q) i++; const A=P[i],B=P[Math.min(i+1,P.length-1)],u=B[0]>A[0]?Math.min(1,Math.max(0,(q/k-A[0])/(B[0]-A[0]))):0; tr.push(Math.round((A[1]+(B[1]-A[1])*u)*100)/100); } return tr; }
 export const runner=(pow,gear=0,tyr=0,tu=null,g6=0,ud=0)=>({g6,ud,last:g6?tu?.k7?6:5:4,tu,tk:1+.085*(tu?.g||0),pow,gear,tyr,x:0,v:0,g:0,sh:0,boost:0,bt:0,on:false,t:0,a:0});
@@ -83,10 +86,10 @@ export function stepRunner(r,dt){ if(!r.on) return; const n=rpm(r), u=r.tu||NOL;
   a-=.0011*(1-.2*u.t)*(1+.16*(u.w||0))*(1-(r.ud||0))*r.v*r.v; if(r.jl) a=stepJalan(r,a,n); r.a=a; r.v=Math.max(0,r.v+a*dt); r.x+=r.v*dt; r.t+=dt; if(r.jl?.lepas&&r.x>=r.jl.habis){ r.jl=r.jl.lepas; r.sp=0; r.sx=0; if(r.jl.isi!==false) r.used=false; } }
 
 // cerun dan selekoh. sp: 0 belum, 1 brek, 2 dalam selekoh, 3 dah lepas. cq: 2 sempurna, 1 bagus, -1 terlalu awal, 0 langgar rel
-function stepJalan(r,a,n){ const c=r.jl.sel; a-=9.8*landai(r.jl,r.x); if(n>1.01) a-=Math.min(9,(n-1.01)*70); if(!c) return a; const v=hadSel(r);
-  if(!r.sp&&r.x>=c[0]||r.sp===1&&r.x>=c[0]){ const ok=r.v<=v*1.24; r.cq=!ok?0:r.v>v*1.07?1:!r.sx||c[0]-r.sx<=18?2:c[0]-r.sx<=45?1:-1; if(!r.sp&&ok) r.cq=1; r.sp=2; r.cev=true; if(!ok){ r.v=v*.35; r.sh=.8; } }
+function stepJalan(r,a,n){ const c=r.jl.sel; a-=9.8*landai(r.jl,r.x); if(n>1.01) a-=Math.min(9,(n-1.01)*70); if(!c) return a; const v=hadSel(r), u=tdr(r), sz=18-5*u.s; if(u.k) a-=.0011*.07*u.k*r.v*r.v;
+  if(!r.sp&&r.x>=c[0]||r.sp===1&&r.x>=c[0]){ const ok=r.v<=v*(1.24+.07*u.t); r.cq=!ok?0:r.v>v*1.07?1:!r.sx||c[0]-r.sx<=sz?2:c[0]-r.sx<=45?1:-1; if(!r.sp&&ok) r.cq=1; r.sp=2; r.cev=true; if(!ok){ r.v=v*.35; r.sh=.8; } }
   if(r.sp===1){ if(r.v>v){ a=-13; } else { if(!r.sx) r.sx=r.x; r.v=v; a=0; } }
-  if(r.sp===2){ const h=v*(r.cq===2?1.08:r.cq?1:.85); if(r.v>=h){ a=Math.min(a,Math.max(-16,(h-r.v)*5)); } if(r.x>=c[1]){ r.sp=3; r.mx=r.g; if(r.cq===2){ r.bt=1; r.boost=1.22; } } }
+  if(r.sp===2){ const h=v*(r.cq===2?1.08:r.cq?1:.85); if(r.v>=h){ a=Math.min(a,Math.max(-16,(h-r.v)*5)); } if(r.x>=c[1]){ r.sp=3; r.mx=r.g; if(r.cq===2){ r.bt=1+.9*u.e; r.boost=1.22; } } }
   return a; }
 
 // masa 402 m terbaik yang kereta ini boleh capai: mula tepat, gear tepat, NOS digunakan

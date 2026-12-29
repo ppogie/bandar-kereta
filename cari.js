@@ -29,7 +29,7 @@ export function pencari({LIVE,tanya,tutup,hal,change,jumpa,nota}){
     else if(LIVE.st==='buka'){ if(t-sejak>15000){ keluar(); next=t+2000; } }
     else if(LIVE.st==='tunggu'){ o.kod=LIVE.code; if(t>=next) cuba(); }
     else if(LIVE.st==='sambung'){ if(LIVE.host&&!LIVE.full&&t>=next) cuba();
-      const n=LIVE.ps.length; if(n!==bil){ bil=n; mula=t+(LIVE.full?4000:9000); if(!LIVE.ready) o.tahan=false; }
+      const n=LIVE.ps.length; if(n!==bil){ bil=n; mula=t+(LIVE.full?4000:o.md==='e6'?22000:9000); if(!LIVE.ready) o.tahan=false; }
       if(LIVE.ready){ o.baki=0; sedia||=t; if(t-sedia>30000){ nota('Lawan belum sedia','Mencari lawan lain'); o.lain(); } }
-      else { sedia=0; if(o.tahan||!h.buka||h.tidur) { mula=t+9000; o.baki=0; } else { o.baki=Math.max(1,Math.ceil((mula-t)/1000)); if(t>=mula) LIVE.setReady(true); } } } };
+      else { sedia=0; if(o.tahan||!h.buka||h.tidur) { mula=t+(o.md==='e6'&&!LIVE.full?22000:9000); o.baki=0; } else { o.baki=Math.max(1,Math.ceil((mula-t)/1000)); if(t>=mula) LIVE.setReady(true); } } } };
   return o; }
