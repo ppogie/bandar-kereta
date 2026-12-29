@@ -21,3 +21,7 @@ do $do$ declare f text; n int; begin
     execute replace(f, 'KrazyMen datang! Semua pemain lawan dia, 10 serangan seorang.', 'Satu bilik, 4 orang lawan KrazyMen di Turun Gunung. 10 serangan seorang.');
   end if;
 end $do$;
+-- Turun Gunung bukan beta lagi: 4 pemain
+do $do$ declare f text := pg_get_functiondef('public.bk_cari(jsonb)'::regprocedure); a text := 'case when bilik = ''bukit'' then 2 else 4 end'; begin
+  if position(a in f) > 0 then execute replace(f, a, '4'); end if;
+end $do$;
