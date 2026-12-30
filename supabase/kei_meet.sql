@@ -1,4 +1,4 @@
--- Event 5 (Kei Truck) jadi Car Meet khas Semut 660, sampai 12 malam. Lumba event 5 ditutup; hadiah masa yang dah direkod kekal.
+-- Event 5 (Kei Truck) jadi Truck Meet khas Semut 660, sampai 12 malam. Lumba event 5 ditutup; hadiah masa yang dah direkod kekal.
 alter table public.meet add column if not exists kelas text check (kelas ~ '^[a-z0-9]{2,16}$');
 
 create or replace function public.bk_meet(q jsonb) returns jsonb
@@ -72,17 +72,18 @@ begin
 end $$;
 
 create or replace function public.notis_meet_semak() returns boolean language plpgsql security definer set search_path = '' as $$
-declare m public.meet; tidur interval;
+declare m public.meet; tidur interval; nm text;
 begin
   select * into m from public.meet order by no desc limit 1;
   if m.no is null then return false; end if;
+  nm := case when m.kelas is null then 'Car Meet' else 'Truck Meet' end;
   tidur := case when m.kelas is null then interval '0' else interval '9 hours' end; -- event tamat 12 malam, notis podium tunggu 9 pagi
   if now() < m.tamat and now() >= m.tamat - interval '2 hours' and m.tamat - m.mula > interval '6 hours'
     and not exists (select 1 from public.notis_log x where x.jenis = 'meetakhir' and x.masa > m.mula) then
-    return public.notis_kirim('meetakhir', 'Car Meet nak tamat!', 'Tinggal kurang 2 jam untuk undi. Juara dapat RM' || to_char(m.juara, 'FM999,999,999') || '.');
+    return public.notis_kirim('meetakhir', nm || ' nak tamat!', 'Tinggal kurang 2 jam untuk undi. Juara dapat RM' || to_char(m.juara, 'FM999,999,999') || '.');
   elsif now() >= m.tamat + tidur and now() < m.tamat + tidur + interval '3 hours'
     and not exists (select 1 from public.notis_log x where x.jenis = 'meettutup' and x.masa > m.mula) then
-    return public.notis_kirim('meettutup', 'Undian Car Meet dah tamat!', 'Tengok podium dan ambil hadiah awak dalam game.');
+    return public.notis_kirim('meettutup', 'Undian ' || nm || ' dah tamat!', 'Tengok podium dan ambil hadiah awak dalam game.');
   end if;
   return false;
 end $$;
@@ -97,8 +98,8 @@ begin
     if e = d then raise exception 'bk_event tak sepadan'; end if; execute e;
   end if;
   select pg_get_functiondef(p.oid) into d from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'notis_teks';
-  if position('Car Meet Kei Truck' in d) = 0 then
-    e := replace(replace(d, $a$'Kelas Kei Truck'$a$, $a$'Car Meet Kei Truck'$a$), $a$'Semut 660 sahaja, di Turun Gunung. Belum ada lori? Boleh pinjam. Juara dapat RM20,000. Tamat 12 malam.'$a$, $a$'Hias Semut 660 awak, masuk Car Meet dan undi yang paling cantik. Juara dapat RM20,000. Tamat 12 malam.'$a$);
-    if position('Hias Semut 660' in e) = 0 or position('Car Meet Kei Truck' in e) = 0 then raise exception 'notis_teks tak sepadan'; end if; execute e;
+  if position('Truck Meet' in d) = 0 then
+    e := replace(replace(d, $a$'Kelas Kei Truck'$a$, $a$'Truck Meet'$a$), $a$'Semut 660 sahaja, di Turun Gunung. Belum ada lori? Boleh pinjam. Juara dapat RM20,000. Tamat 12 malam.'$a$, $a$'Hias Semut 660 awak, hantar ke tapak dan undi yang paling cantik. Juara dapat RM20,000. Tamat 12 malam.'$a$);
+    if position('Hias Semut 660' in e) = 0 or position('Truck Meet' in e) = 0 then raise exception 'notis_teks tak sepadan'; end if; execute e;
   end if;
 end $do$;
