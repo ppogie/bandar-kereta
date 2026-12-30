@@ -30,6 +30,7 @@ export function account({url,supa,state,record,apply,busy,change}){
   o.boss=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_boss'):{ok:false};
   o.event=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_event'):{ok:false};
   o.notis=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_notis'):{ok:false};
+  o.sambut=async buat=>sb&&o.me?post({buat,id:o.me.id,token:o.me.token},'bk_sambut'):{ok:false};
   o.meet=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_meet'):{ok:false};
   o.jaga=async(b={buat:'tengok'})=>sb?post({...b,...(o.me?{id:o.me.id,token:o.me.token}:{})},'bk_jaga'):{ok:false};
   o.urus=async b=>sb&&o.me?post({...b,id:o.me.id,token:o.me.token},'bk_admin'):{ok:false};
